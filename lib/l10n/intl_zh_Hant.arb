@@ -685,7 +685,7 @@
         "type": "String",
         "placeholders": {}
     },
-    "inviteText": "{username} 邀請您使用 FluffyChat\n1. 安裝 FluffyChat：https://fluffychat.im\n2. 登入或註冊\n3. 打開該邀請網址：\n{link}",
+    "inviteText": "{username} 邀請你使用 ZUPI。\n1. 向 {username} 索取 App 與帳號\n2. 登入\n3. 開啟邀請連結：\n{link}",
     "@inviteText": {
         "type": "String",
         "placeholders": {
@@ -832,7 +832,7 @@
         "type": "String",
         "placeholders": {}
     },
-    "newMessageInFluffyChat": "💬 來自 FluffyChat 的新訊息",
+    "newMessageInFluffyChat": "💬 來自 ZUPI 的新訊息",
     "@newMessageInFluffyChat": {
         "type": "String",
         "placeholders": {}
@@ -867,7 +867,7 @@
         "type": "String",
         "placeholders": {}
     },
-    "noGoogleServicesWarning": "未能在你的裝置找到 Firebase Cloud Messaging(FCM). 如果想要收到通知消息的推送，我們建議安裝 ntfy。在有 ntfy 或其他 Unified Push 應用，便能在資料安全的情況下收到通知的推送。你可以在 Play store 或 F-Droid 下載並安裝 ntfy。",
+    "noGoogleServicesWarning": "看起來你手機上沒有 Firebase Cloud Messaging。如果仍希望接收 ZUPI 的推送通知，推薦安裝 ntfy。藉助 ntfy 或另一個 Unified Push 程式，你可以以一種資料安全的方式接收推送通知。你可以從 PlayStore 或 F-Droid 商店下載 ntfy。",
     "@noGoogleServicesWarning": {
         "type": "String",
         "placeholders": {}
@@ -1728,7 +1728,7 @@
     },
     "archiveRoomDescription": "聊天室將被移動到存檔中。其他使用者將能看到您已離開聊天室。",
     "banUserDescription": "該使用者將被禁止進入聊天室，直到他們被解封之前都無法再次進入聊天室。",
-    "searchChatsRooms": "搜尋 #chats, @users...",
+    "searchChatsRooms": "搜尋 #聊天，@使用者…",
     "sendReadReceipts": "傳送已讀回條",
     "formattedMessagesDescription": "使用 markdown 顯示豐富的訊息內容，如粗體文字。",
     "verifyOtherDevice": "🔐 驗證其他裝置",
@@ -1949,7 +1949,7 @@
     },
     "setChatDescription": "設定聊天室描述",
     "groupName": "群組名稱",
-    "searchForUsers": "搜尋 @users...",
+    "searchForUsers": "搜尋 @使用者…",
     "inviteGroupChat": "📨 邀請群組聊天室",
     "knocking": "敲門",
     "sessionLostBody": "您的會話已丟失。請將此錯誤報告給開發人員，網址為 {url}。錯誤訊息為：{error}",
@@ -2415,6 +2415,461 @@
         "type": "String",
         "placeholders": {
             "spaces": {
+                "type": "String"
+            }
+        }
+    },
+    "checkList": "清單",
+    "sentVoiceMessage": "🎙️ {duration} - 來自 {sender} 的語音訊息",
+    "commandHint_logout": "登出當前裝置",
+    "commandHint_logoutall": "登出所有活動裝置",
+    "displayNavigationRail": "在移動裝置上顯示導航欄",
+    "customReaction": "自定義回應",
+    "moreEvents": "更多事件",
+    "declineInvitation": "拒絕邀請",
+    "noMessagesYet": "尚無訊息",
+    "longPressToRecordVoiceMessage": "長按錄製語音訊息。",
+    "pause": "暫停",
+    "resume": "繼續",
+    "removeFromSpaceDescription": "將從空間移除該聊天，但仍出現在聊天列表中。",
+    "countChats": "{chats} 個聊天",
+    "spaceMemberOf": "{spaces} 的空間成員",
+    "spaceMemberOfCanKnock": "{spaces} 的空間成員可以敲門",
+    "startPoll": "啟動投票",
+    "endPoll": "結束投票",
+    "answersVisible": "投票結果可見",
+    "pollQuestion": "投票主題",
+    "answerOption": "選項",
+    "addAnswerOption": "新增選項",
+    "allowMultipleAnswers": "允許多選投票選項",
+    "pollHasBeenEnded": "投票已結束",
+    "countVotes": "{count, plural, =1{票} other{{count} 票}}",
+    "answersWillBeVisibleWhenPollHasEnded": "投票結束後將顯示結果",
+    "thread": "嘟文串",
+    "replyInThread": "在嘟文串中回覆",
+    "countReplies": "{count, plural, =1{則回覆} other{{count} 則回覆}}",
+    "backToMainChat": "返回主聊天",
+    "saveChanges": "儲存更改",
+    "createSticker": "建立貼紙或表情圖片",
+    "useAsSticker": "用作貼紙",
+    "useAsEmoji": "用作表情圖片",
+    "stickerPackNameAlreadyExists": "貼紙包名已存在",
+    "newStickerPack": "新建貼紙包",
+    "stickerPackName": "貼紙包名",
+    "attribution": "作者",
+    "skipChatBackup": "跳過聊天備份",
+    "skipChatBackupWarning": "確定嗎？不開啟聊天備份，如果切換裝置可能無法訪問訊息。",
+    "changedTheChatDescription": "{username} 更改了聊天描述",
+    "changedTheChatName": "{username} 更改了聊天名",
+    "noMoreResultsFound": "未找到更多結果",
+    "chatSearchedUntil": "搜尋了截至 {time} 的聊天記錄",
+    "federationBaseUrl": "聯邦基礎 URL",
+    "clientWellKnownInformation": "Client-Well-Known 資訊：",
+    "baseUrl": "基礎 URL",
+    "identityServer": "身份伺服器：",
+    "versionWithNumber": "版本：{version}",
+    "logs": "日誌",
+    "advancedConfigs": "高階配置",
+    "advancedConfigurations": "高階配置",
+    "signIn": "登入",
+    "createNewAccount": "建立新賬戶",
+    "signUpGreeting": "ZUPI 是去中心化的！選擇您希望建立賬戶的伺服器！",
+    "signInGreeting": "已經有 Matrix 賬戶了？歡迎回來！選擇 homeserver 登入。",
+    "theProcessWasCanceled": "過程被取消。",
+    "join": "加入",
+    "searchOrEnterHomeserverAddress": "搜尋或輸入 homeserver 地址",
+    "matrixId": "Matrix ID",
+    "setPowerLevel": "設定許可權級別",
+    "makeModerator": "協管員",
+    "makeAdmin": "管理員",
+    "removeModeratorRights": "刪除協管員許可權",
+    "removeAdminRights": "刪除管理員許可權",
+    "powerLevel": "許可權級別",
+    "setPowerLevelDescription": "許可權級別定義群成員在這個聊天室中可以做什麼，取值範圍 0 到 100。",
+    "owner": "所有者",
+    "mute": "靜音",
+    "createNewChat": "新建聊天",
+    "reset": "重置",
+    "supportFluffyChat": "支援 ZUPI",
+    "support": "支援",
+    "setLowPriority": "設定低優先順序",
+    "unsetLowPriority": "取消設定低優先順序",
+    "playSoundOnNotification": "播放通知聲音",
+    "addTag": "新增標籤",
+    "removeTag": "刪除標籤",
+    "tagName": "標籤名",
+    "createNewTag": "建立新標籤",
+    "discardEdits": "有未儲存的更改。放棄編輯嗎？",
+    "@discardEdits": {
+        "type": "String",
+        "placeholders": {}
+    },
+    "hideRoomsInSpaces": "隱藏位於空間中的聊天室",
+    "possibleByYou": "ZUPI 是朋友之間的私人聊天 App，以開源的 FluffyChat 為基礎修改。",
+    "showThumbnailsInTimeline": "顯示圖片和影片的縮圖",
+    "appSubtitle": "安全的 [matrix] 通訊",
+    "appDescription": "朋友之間的私人加密聊天 App。",
+    "interactiveVerification": "互動式驗證",
+    "interactiveVerificationDescription": "如果你和聯絡人就在一起或透過安全渠道通訊，你們可以透過比較安全號碼或繪文字同時驗證所有裝置。",
+    "countUnverifiedDevices": "該聊天中有 {count} 臺未驗證裝置。",
+    "@countUnverifiedDevices": {
+        "type": "int",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "encryptedMessage": "加密的訊息",
+    "unencryptedMessage": "未加密的訊息",
+    "publicKey": "公鑰：{key}",
+    "@publicKey": {
+        "type": "String",
+        "placeholders": {
+            "key": {
+                "type": "String"
+            }
+        }
+    },
+    "deviceIdentityKey": "裝置身份金鑰",
+    "showMore": "顯示更多",
+    "showLess": "顯示較少",
+    "restoreBootstrapEmptyDevicesDescription": "請輸入密碼短語或恢復金鑰來驗證此裝置並獲得訪問加密訊息備份的許可權。",
+    "@restoreBootstrapEmptyDevicesDescription": {
+        "type": "String",
+        "placeholders": {}
+    },
+    "restoreBootstrapDevicesDescription": "請選擇其他裝置中的一臺來驗證此會話：",
+    "@restoreBootstrapDevicesDescription": {
+        "type": "String",
+        "placeholders": {}
+    },
+    "resetAccount": "重置賬戶",
+    "@resetAccount": {
+        "type": "String",
+        "placeholders": {}
+    },
+    "restoreCryptoIdentity": "恢復加密身份",
+    "@restoreCryptoIdentity": {
+        "type": "String",
+        "placeholders": {}
+    },
+    "resetCryptoIdentity": "重置加密身份",
+    "@resetCryptoIdentity": {
+        "type": "String",
+        "placeholders": {}
+    },
+    "setUpCryptoIdentity": "設定加密身份",
+    "@setUpCryptoIdentity": {
+        "type": "String",
+        "placeholders": {}
+    },
+    "waitingForKeys": "正在等待金鑰… 請保持另一臺裝置活躍。",
+    "@waitingForKeys": {
+        "type": "String",
+        "placeholders": {}
+    },
+    "noKeysTransmitted": "未傳輸金鑰。請重試。",
+    "@noKeysTransmitted": {
+        "type": "String",
+        "placeholders": {}
+    },
+    "unlock": "解鎖",
+    "@unlock": {
+        "type": "String",
+        "placeholders": {}
+    },
+    "openFile": "開啟檔案",
+    "@openFile": {
+        "type": "String",
+        "placeholders": {}
+    },
+    "resetAccountWarning": "重置賬戶會造成永遠無法訪問舊訊息。需要再次驗證所有當前裝置。請在沒有其他裝置來驗證會話且丟失恢復金鑰和密碼短語時才執行此操作！",
+    "@resetAccountWarning": {
+        "type": "String",
+        "placeholders": {}
+    },
+    "newPassphraseDescription": "ZUPI 使用端到端加密。為了不丟失訊息，請選擇強密碼短語來保護加密身份和加密的訊息備份。",
+    "@newPassphraseDescription": {
+        "type": "String",
+        "placeholders": {}
+    },
+    "newPassphrase": "新密碼短語",
+    "@newPassphrase": {
+        "type": "String",
+        "placeholders": {}
+    },
+    "repeatPassphrase": "重複密碼短語",
+    "@repeatPassphrase": {
+        "type": "String",
+        "placeholders": {}
+    },
+    "passphrasesMatch": "密碼短語匹配",
+    "@passphrasesMatch": {
+        "type": "String",
+        "placeholders": {}
+    },
+    "passphraseLengthRequirement": "長度至少 12 個字元。",
+    "@passphraseLengthRequirement": {
+        "type": "String",
+        "placeholders": {}
+    },
+    "passphraseUpperAndLowerCaseRequirement": "包含大小寫字元。",
+    "@passphraseUpperAndLowerCaseRequirement": {
+        "type": "String",
+        "placeholders": {}
+    },
+    "passphraseSpecialCharactersRequirement": "包含特殊字元。",
+    "@passphraseSpecialCharactersRequirement": {
+        "type": "String",
+        "placeholders": {}
+    },
+    "passphraseNumberRequirement": "包含一個數字。",
+    "@passphraseNumberRequirement": {
+        "type": "String",
+        "placeholders": {}
+    },
+    "storeRecoveryKeyDescription": "請寫下恢復金鑰以便恢復加密訊息和加密身份。",
+    "@storeRecoveryKeyDescription": {
+        "type": "String",
+        "placeholders": {}
+    },
+    "saveAsFile": "儲存為檔案",
+    "@saveAsFile": {
+        "type": "String",
+        "placeholders": {}
+    },
+    "youAreReadyToStart": "可以開始了！",
+    "noUserKeyFound": "未找到使用者金鑰",
+    "@noUserKeyFound": {
+        "type": "String",
+        "placeholders": {}
+    },
+    "unsignedDevice": "未簽名裝置",
+    "@unsignedDevice": {
+        "type": "String",
+        "placeholders": {}
+    },
+    "signedDevice": "已簽名裝置",
+    "@signedDevice": {
+        "type": "String",
+        "placeholders": {}
+    },
+    "noCurve25519KeyFound": "未找到 curve25519 key",
+    "@noCurve25519KeyFound": {
+        "type": "String",
+        "placeholders": {}
+    },
+    "messageNotDecryptable": "訊息不可解密",
+    "knownSince": "初始知曉日期：{date}",
+    "@knownSince": {
+        "type": "String",
+        "placeholders": {
+            "date": {
+                "type": "String"
+            }
+        }
+    },
+    "messageCanOnlyBeReadByUser": "你的訊息是端到端加密的，只能由該使用者讀取：",
+    "messageCanOnlyBeReadByUsers": "你的訊息是端到端加密的，只能由這些使用者讀取：",
+    "today": "今日",
+    "sending": "傳送中",
+    "generatingThumbnail": "正在生成縮圖",
+    "encrypting": "加密中",
+    "uploading": "上傳中",
+    "edited": "(已編輯)",
+    "couldNotBeSent": "無法傳送",
+    "yesterday": "昨天",
+    "resetRecoveryKey": "重置恢復金鑰",
+    "pleaseEnter6Digits": "請輸入 6 位數字來啟用應用鎖。",
+    "disableAppLock": "禁用應用鎖",
+    "disableAppLockAreYouSure": "確定要禁用應用鎖嗎？",
+    "enableBiometrics": "啟用生物識別身份認證",
+    "disableBiometrics": "禁用生物識別身份認證",
+    "biometricsDescription": "藉助生物識別身份認證，你可以用臉或指紋解鎖應用。該功能是否可用取決於你的裝置。",
+    "useAppLock": "使用應用鎖",
+    "unlockWithBiometrics": "用生物識別身份認證解鎖",
+    "resetPin": "重置 pin 碼",
+    "forwardCountMessages": "轉發 {count, plural, =1{條訊息} other{{count} 條訊息}}？",
+    "@forwardCountMessages": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "editImage": "編輯圖片",
+    "@editImage": {
+        "type": "String",
+        "placeholders": {}
+    },
+    "rotateLeft": "左轉",
+    "@rotateLeft": {
+        "type": "String",
+        "placeholders": {}
+    },
+    "rotateRight": "右轉",
+    "@rotateRight": {
+        "type": "String",
+        "placeholders": {}
+    },
+    "mirror": "映象",
+    "@mirror": {
+        "type": "String",
+        "placeholders": {}
+    },
+    "save": "儲存",
+    "@save": {
+        "type": "String",
+        "placeholders": {}
+    },
+    "draw": "繪製",
+    "@draw": {
+        "type": "String",
+        "placeholders": {}
+    },
+    "undo": "撤銷",
+    "@undo": {
+        "type": "String",
+        "placeholders": {}
+    },
+    "clear": "清除",
+    "@clear": {
+        "type": "String",
+        "placeholders": {}
+    },
+    "eraser": "擦除",
+    "@eraser": {
+        "type": "String",
+        "placeholders": {}
+    },
+    "crop": "裁剪",
+    "@crop": {
+        "type": "String",
+        "placeholders": {}
+    },
+    "loadingMessages": "正在載入訊息…",
+    "buildDoesNotSupportFirebase": "此版本不支援 firebase 雲訊息。",
+    "unableToRegisterDeviceForFirebase": "無法註冊裝置用於 firebase 雲訊息。",
+    "unifiedPushDistributors": "Unified Push 分發程式：",
+    "doubleTapToReact": "輕按兩次回應",
+    "doubleTapToReactDescription": "輕按訊息兩次進行回應而非選中文字",
+    "doubleTapReaction": "輕按兩次回應",
+    "sendingFilesDoNotExit": "正傳送 {count} 個檔案… 請不要退出！",
+    "@sendingFilesDoNotExit": {
+        "type": "String",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "compressingVideo": "正在壓縮影片…",
+    "shareCrashReports": "分享崩潰報告",
+    "shareCrashReportsDescription": "自動與開發者分享崩潰報告？",
+    "videoCallsBetaWarning": "視訊通話是測試功能。可能有故障或意外行為。我們可以聆聽您的反饋。",
+    "countActiveCallMembers": "{count} 名活躍通話成員",
+    "@countActiveCallMembers": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "enterCall": "進入通話",
+    "noDevicesFound": "未找到裝置",
+    "incomingCall": "來電",
+    "waitingForParticipant": "等待參與者…",
+    "decline": "拒絕",
+    "videoCall": "視訊通話",
+    "voiceCall": "音訊通話",
+    "missedCall": "未接電話",
+    "callBack": "回呼",
+    "hangUp": "結束通話",
+    "startCall": "開始通話",
+    "selectCamera": "選擇相機",
+    "selectMicrophone": "選擇麥克風",
+    "selectSpeaker": "選擇揚聲器",
+    "toggleMicrophone": "切換麥克風狀態",
+    "toggleCamera": "切換相機狀態",
+    "startScreensharing": "開始螢幕分享",
+    "stopScreensharing": "停止螢幕分享",
+    "raiseHand": "舉手",
+    "stopRaiseHand": "停止舉手",
+    "preferSpeaker": "偏好揚聲器",
+    "unexpectedErrorOccurded": "不幸發生了意外錯誤：{msg}",
+    "@unexpectedErrorOccurded": {
+        "placeholders": {
+            "msg": {
+                "type": "String"
+            }
+        }
+    },
+    "accountsAndSettings": "賬戶和設定",
+    "@accountsAndSettings": {
+        "type": "String",
+        "placeholders": {}
+    },
+    "incomingCallFrom": "{user} 的來電",
+    "@incomingCallFrom": {
+        "placeholders": {
+            "user": {
+                "type": "String"
+            }
+        }
+    },
+    "serverRespondedWithError": "伺服器回覆了錯誤訊息：{error}",
+    "@serverRespondedWithError": {
+        "placeholders": {
+            "error": {
+                "type": "String"
+            }
+        }
+    },
+    "updateAvailable": "有 {version} 版更新可用",
+    "@updateAvailable": {
+        "type": "String",
+        "placeholders": {
+            "version": {
+                "type": "String"
+            }
+        }
+    },
+    "download": "下載",
+    "sharedLocation": "分享位置",
+    "pasteImage": "貼上圖片",
+    "noImageInClipboard": "剪貼簿中無圖片",
+    "doYouAlsoWantToBlock": "你還想封禁該使用者嗎？",
+    "declineAndBlock": "拒絕並封禁",
+    "senderHasInvitedYouToTheChat": "{sender} 已邀請你到名為 '{nameOrAlias}' 的聊天。",
+    "@senderHasInvitedYouToTheChat": {
+        "placeholders": {
+            "sender": {
+                "type": "String"
+            },
+            "nameOrAlias": {
+                "type": "String"
+            }
+        }
+    },
+    "senderHasInvitedYouToTheSpace": "{sender} 已邀請你到 '{nameOrAlias}'空間。",
+    "@senderHasInvitedYouToTheSpace": {
+        "placeholders": {
+            "sender": {
+                "type": "String"
+            },
+            "nameOrAlias": {
+                "type": "String"
+            }
+        }
+    },
+    "senderMessage": "{sender}: {message}",
+    "@senderMessage": {
+        "placeholders": {
+            "sender": {
+                "type": "String"
+            },
+            "message": {
                 "type": "String"
             }
         }

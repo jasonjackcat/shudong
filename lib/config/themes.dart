@@ -48,7 +48,7 @@ abstract class FluffyThemes {
     final colorScheme = ColorScheme.fromSeed(
       brightness: brightness,
       seedColor: seed ?? Color(AppSettings.colorSchemeSeedInt.value),
-      dynamicSchemeVariant: DynamicSchemeVariant.rainbow,
+      dynamicSchemeVariant: DynamicSchemeVariant.tonalSpot,
     );
     final isColumnMode = FluffyThemes.isColumnMode(context);
     final dividerColor = brightness == Brightness.dark
@@ -139,17 +139,13 @@ extension on Brightness {
 }
 
 extension BubbleColorTheme on ThemeData {
-  Color get bubbleColor => brightness == Brightness.light
-      ? colorScheme.primary
-      : colorScheme.primaryContainer;
+  // ZUPI: own messages use the light primary (violet) container, others a neutral
+  // gray.
+  Color get bubbleColor => colorScheme.primaryContainer;
 
-  Color get onBubbleColor => brightness == Brightness.light
-      ? colorScheme.onPrimary
-      : colorScheme.onPrimaryContainer;
+  Color get onBubbleColor => colorScheme.onPrimaryContainer;
 
-  Color get secondaryBubbleColor => HSLColor.fromColor(
-    brightness == Brightness.light
-        ? colorScheme.tertiary
-        : colorScheme.tertiaryContainer,
-  ).withSaturation(0.5).toColor();
+  Color get secondaryBubbleColor => brightness == Brightness.light
+      ? colorScheme.surfaceContainerHighest
+      : colorScheme.surfaceContainerHigh;
 }

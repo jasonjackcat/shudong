@@ -134,8 +134,8 @@ class Message extends StatelessWidget {
 
     final linkColor = ownMessage
         ? theme.brightness == Brightness.light
-              ? theme.colorScheme.primaryFixed
-              : theme.colorScheme.onTertiaryContainer
+              ? theme.colorScheme.primary
+              : theme.colorScheme.onPrimaryContainer
         : theme.colorScheme.primary;
 
     final rowMainAxisAlignment = ownMessage

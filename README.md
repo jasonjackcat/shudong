@@ -5,6 +5,28 @@ SPDX-FileCopyrightText: 2019-Present Contributors to FluffyChat
 SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
+<img src="assets/logo/mini/logo_mini.png" width="96" alt="ZUPI">
+
+# ZUPI
+
+ZUPI 是給一小群朋友用的私人聊天 App，使用 [Matrix](https://matrix.org) 通訊協定，訊息端對端加密，伺服器由我們自己架設。
+不放廣告，也沒有分析追蹤。
+
+ZUPI 是 [FluffyChat](https://github.com/krille-chan/fluffychat) 的分支（fork），依照 **GNU AGPL v3 或更新版本** 授權釋出，原作者是 Christian Kußowski 與 FluffyChat 貢獻者。
+這個分支的原始碼就在這個儲存庫，和原版的差異主要是：
+
+- 名稱、圖示與配色（紫色主題）
+- 仿 LINE 的介面：手機上的「好友／聊天／設定」分頁、好友頁
+- 介面中文一律使用繁體中文
+- 登入與註冊改用我們伺服器的 Matrix Authentication Service（信箱認證碼＋邀請碼）
+- 推播通知改用自己的推播閘道（Sygnal）＋ Firebase Cloud Messaging
+
+隱私說明請見 [PRIVACY.md](PRIVACY.md)。
+
+---
+
+以下是原版 FluffyChat 的說明：
+
 <img src="https://raw.githubusercontent.com/krille-chan/fluffychat/refs/heads/main/assets/logo/img/banner.png">
 
 [FluffyChat](https://fluffychat.im) is an open source, nonprofit and cute [[matrix](https://matrix.org)] client written in [Flutter](https://flutter.dev). The goal of the app is to create an easy to use instant messenger which is open source and accessible for everyone.

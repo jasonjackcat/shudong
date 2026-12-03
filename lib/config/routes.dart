@@ -33,6 +33,8 @@ import 'package:fluffychat/pages/settings_password/settings_password.dart';
 import 'package:fluffychat/pages/settings_security/settings_security.dart';
 import 'package:fluffychat/pages/settings_style/settings_style.dart';
 import 'package:fluffychat/pages/sign_in/sign_in_page.dart';
+import 'package:fluffychat/shudong/friends_page.dart';
+import 'package:fluffychat/shudong/shudong_home.dart';
 import 'package:fluffychat/widgets/config_viewer.dart';
 import 'package:fluffychat/widgets/layouts/empty_page.dart';
 import 'package:fluffychat/widgets/layouts/two_column_layout.dart';
@@ -145,9 +147,12 @@ abstract class AppRoutes {
             state,
             FluffyThemes.isColumnMode(context)
                 ? const EmptyPage()
-                : ChatList(
-                    activeChat: state.pathParameters['roomid'],
-                    activeSpace: state.uri.queryParameters['spaceId'],
+                // ZUPI: phone layout with LINE-style bottom tabs
+                : ShudongRoomsHome(
+                    chatList: ChatList(
+                      activeChat: state.pathParameters['roomid'],
+                      activeSpace: state.uri.queryParameters['spaceId'],
+                    ),
                   ),
           ),
           routes: [
@@ -173,6 +178,23 @@ abstract class AppRoutes {
                 ),
               ],
               redirect: loggedOutRedirect,
+            ),
+            // ZUPI: friend list. Wide screens show it beside the chat list;
+            // phones show it as the first bottom tab on /rooms instead.
+            GoRoute(
+              path: 'friends',
+              redirect: (context, state) {
+                if (FluffyThemes.isColumnMode(context)) {
+                  return loggedOutRedirect(context, state);
+                }
+                ShudongHome.lastRoomsTab.value = ShudongTab.friends;
+                return '/rooms';
+              },
+              pageBuilder: (context, state) => defaultPageBuilder(
+                context,
+                state,
+                FriendsPage(onOpenProfile: () => context.go('/rooms/settings')),
+              ),
             ),
             GoRoute(
               path: 'newprivatechat',
@@ -222,13 +244,18 @@ abstract class AppRoutes {
               routes: [
                 GoRoute(
                   path: 'settings',
-                  pageBuilder: (context, state) => defaultPageBuilder(
-                    context,
-                    state,
-                    FluffyThemes.isColumnMode(context)
-                        ? const EmptyPage()
-                        : const Settings(),
-                  ),
+                  pageBuilder: (context, state) =>
+                      FluffyThemes.isColumnMode(context)
+                      ? defaultPageBuilder(context, state, const EmptyPage())
+                      // ZUPI: settings is the third bottom tab on phones
+                      : noTransitionPageBuilder(
+                          context,
+                          state,
+                          const ShudongHome(
+                            tab: ShudongTab.settings,
+                            chatList: SizedBox.shrink(),
+                          ),
+                        ),
                   routes: [
                     GoRoute(
                       path: 'notifications',

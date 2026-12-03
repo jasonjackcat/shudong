@@ -83,6 +83,14 @@ class FluffyChatApp extends StatelessWidget {
     },
   );
 
+  static const _zhHant = Locale.fromSubtags(
+    languageCode: 'zh',
+    scriptCode: 'Hant',
+  );
+
+  static Locale? _traditionalChinese(Locale? locale) =>
+      locale?.languageCode == 'zh' ? _zhHant : locale;
+
   @override
   Widget build(BuildContext context) {
     return ThemeBuilder(
@@ -90,7 +98,15 @@ class FluffyChatApp extends StatelessWidget {
         title: AppSettings.applicationName.value,
         themeMode: themeMode,
         debugShowCheckedModeBanner: false,
-        locale: locale,
+        // ZUPI: every Chinese locale uses Traditional Chinese, including
+        // Flutter's own strings (copy/paste menu, date pickers, ...).
+        locale: _traditionalChinese(locale),
+        localeListResolutionCallback: (locales, supported) =>
+            locales != null &&
+                locales.isNotEmpty &&
+                locales.first.languageCode == 'zh'
+            ? _zhHant
+            : basicLocaleListResolution(locales, supported),
         theme: FluffyThemes.buildTheme(context, Brightness.light, primaryColor),
         darkTheme: FluffyThemes.buildTheme(
           context,

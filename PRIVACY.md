@@ -1,8 +1,36 @@
 <!--
-SPDX-FileCopyrightText: 2019-Present Christian Kußowski
-SPDX-FileCopyrightText: 2019-Present Contributors to FluffyChat
-
 SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
-Has been moved to https://fluffychat.im/privacy
+# ZUPI 隱私說明
+
+ZUPI 是朋友之間使用的私人聊天 App，伺服器由管理者自己架設，不是商業服務。
+
+## 我們儲存哪些資料
+
+- **帳號資料**：使用者名稱、顯示名稱、大頭貼、註冊用的電子郵件。
+- **訊息與檔案**：存在我們自己的 Matrix 伺服器上。開啟端對端加密的聊天，伺服器只看得到加密後的內容。
+- **技術資料**：登入的裝置名稱、IP 位址與時間，用來維持服務正常與安全。
+
+## 電子郵件
+
+電子郵件只用來寄送註冊／驗證用的認證碼，不會寄廣告，也不會提供給其他人。
+
+## 推播通知
+
+Android 版的通知透過 Google Firebase Cloud Messaging（FCM）送達手機。
+送給 Google 的只有「有一則新通知」以及訊息的識別碼，**不包含訊息內容**；App 收到後會自己向我們的伺服器取得內容並在手機上顯示。
+
+## 我們不做的事
+
+- 不放廣告。
+- 不使用分析或追蹤 SDK。
+- 不販售或分享你的資料。
+
+## 刪除帳號
+
+如果想刪除帳號與資料，請聯絡伺服器管理者。
+
+## 原始碼
+
+ZUPI 是開源軟體（AGPL-3.0-or-later），原始碼：https://github.com/jasonjackcat/shudong

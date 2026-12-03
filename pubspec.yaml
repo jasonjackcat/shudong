@@ -26,6 +26,7 @@ dependencies:
   device_info_plus: ^13.3.0
   dynamic_color: ^2.1.0
   emoji_picker_flutter: ^4.5.4
+  fcm_shared_isolate: 4.0.0
   file_picker: ^13.3.2
   file_selector: ^1.1.0
   flutter:
@@ -127,6 +128,7 @@ flutter_launcher_icons:
   adaptive_icon_background: assets/logo/img/logo_background.png
   adaptive_icon_monochrome: assets/logo/img/logo_mono.png
   ios: true
+  remove_alpha_ios: true
   macos:
     generate: true
   windows:
@@ -135,7 +137,7 @@ flutter_launcher_icons:
     generate: true
     image_path: assets/logo/img/logo_standalone.png
     background_color: "#FFFFFF"
-    theme_color: "#41a2bc"
+    theme_color: "#845EF7"
 
 # Guidelines for adding a dependency override:
 # 1. Don't do it if you can avoid it or fix it upstream in a manageable time

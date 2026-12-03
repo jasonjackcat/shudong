@@ -8,6 +8,7 @@ import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/pages/chat_list/navi_rail_item.dart';
 import 'package:fluffychat/pages/chat_list/start_chat_fab.dart';
+import 'package:fluffychat/shudong/shudong_strings.dart';
 import 'package:fluffychat/utils/matrix_sdk_extensions/matrix_locals.dart';
 import 'package:fluffychat/utils/stream_extension.dart';
 import 'package:fluffychat/widgets/avatar.dart';
@@ -33,6 +34,10 @@ class SpacesNavigationRail extends StatelessWidget {
     final client = Matrix.of(context).client;
     final coloredMode = !FluffyThemes.isColumnMode(context);
     final theme = Theme.of(context);
+    // ZUPI: extra "friends" entry under the chats entry
+    final onFriendsPage = GoRouter.of(
+      context,
+    ).routeInformationProvider.value.uri.path.startsWith('/rooms/friends');
     return Material(
       color: coloredMode ? theme.colorScheme.surfaceContainer : null,
       child: SafeArea(
@@ -56,12 +61,15 @@ class SpacesNavigationRail extends StatelessWidget {
                     child: ListView.builder(
                       padding: EdgeInsets.symmetric(vertical: 4),
                       scrollDirection: Axis.vertical,
-                      itemCount: allSpaces.length + 2,
+                      itemCount: allSpaces.length + 3,
                       itemBuilder: (context, i) {
                         if (i == 0) {
                           return NaviRailItem(
-                            isSelected: activeSpaceId == null,
-                            onTap: onGoToChats,
+                            isSelected: activeSpaceId == null && !onFriendsPage,
+                            onTap: () {
+                              onGoToChats();
+                              if (onFriendsPage) context.go('/rooms');
+                            },
                             icon: const Padding(
                               padding: EdgeInsets.all(12.0),
                               child: Icon(Icons.forum_outlined),
@@ -72,6 +80,22 @@ class SpacesNavigationRail extends StatelessWidget {
                             ),
                             toolTip: L10n.of(context).chats,
                             unreadBadgeFilter: (room) => true,
+                          );
+                        }
+                        i--;
+                        if (i == 0) {
+                          return NaviRailItem(
+                            isSelected: onFriendsPage,
+                            onTap: () => context.go('/rooms/friends'),
+                            icon: const Padding(
+                              padding: EdgeInsets.all(12.0),
+                              child: Icon(Icons.people_outline),
+                            ),
+                            selectedIcon: const Padding(
+                              padding: EdgeInsets.all(12.0),
+                              child: Icon(Icons.people),
+                            ),
+                            toolTip: ShudongStrings.of(context).friendsTab,
                           );
                         }
                         i--;

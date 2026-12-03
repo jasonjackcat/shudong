@@ -98,10 +98,14 @@ class _IntroPagePresenterState extends State<IntroPagePresenter> {
     }
   }
 
-  void _login() {
+  // ZUPI: sign up also goes straight to our own server (MAS registration
+  // page with email code and invite code).
+  void _login({bool signUp = false}) {
     final presetHomeserver = AppSettings.presetHomeserver.value;
     if (presetHomeserver.isEmpty) {
-      context.go('${GoRouterState.of(context).uri.path}/sign_in');
+      context.go(
+        '${GoRouterState.of(context).uri.path}/${signUp ? 'sign_up' : 'sign_in'}',
+      );
       return;
     }
 
@@ -109,7 +113,7 @@ class _IntroPagePresenterState extends State<IntroPagePresenter> {
       PublicHomeserverData(name: presetHomeserver),
       context,
       (snapshot) {},
-      false,
+      signUp,
     );
   }
 
@@ -123,6 +127,7 @@ class _IntroPagePresenterState extends State<IntroPagePresenter> {
           ? null
           : AppSettings.welcomeText.value,
       login: _login,
+      signUp: () => _login(signUp: true),
     );
   }
 }

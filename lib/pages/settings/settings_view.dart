@@ -5,6 +5,7 @@
 
 import 'package:async/async.dart';
 import 'package:fluffychat/config/setting_keys.dart';
+import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/utils/fluffy_share.dart';
 import 'package:fluffychat/utils/platform_infos.dart';
@@ -34,9 +35,11 @@ class SettingsView extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(L10n.of(context).settings),
-        leading: Center(
-          child: BackButton(onPressed: () => context.go('/rooms')),
-        ),
+        // ZUPI: on phones settings is a bottom tab, so no back button there
+        automaticallyImplyLeading: false,
+        leading: FluffyThemes.isColumnMode(context)
+            ? Center(child: BackButton(onPressed: () => context.go('/rooms')))
+            : null,
       ),
       body: ListTileTheme(
         iconColor: theme.colorScheme.onSurface,

@@ -9,6 +9,7 @@ import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/pages/chat_list/chat_list.dart';
 import 'package:fluffychat/pages/chat_list/client_chooser_button.dart';
 import 'package:fluffychat/utils/sync_status_localization.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart';
 
@@ -42,6 +43,17 @@ class ChatListHeader extends StatelessWidget implements PreferredSizeWidget {
           ? theme.colorScheme.surface.withAlpha(240)
           : Colors.transparent,
       automaticallyImplyLeading: false,
+      // ZUPI: new-chat button lives in the top bar on phones (LINE style)
+      actions: isColumnMode || controller.isSearchMode
+          ? null
+          : [
+              IconButton(
+                tooltip: L10n.of(context).newChat,
+                icon: const Icon(Icons.add_comment_outlined),
+                onPressed: () => context.go('/rooms/newprivatechat'),
+              ),
+              const SizedBox(width: 4),
+            ],
       title: StreamBuilder(
         stream: client.onSyncStatus.stream,
         builder: (context, snapshot) {

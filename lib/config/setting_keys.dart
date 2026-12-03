@@ -29,7 +29,9 @@ enum AppSettings<T> {
   unifiedPushEndpoint<String>('chat.fluffy.unifiedpush.endpoint', ''),
   pushNotificationsGatewayUrl<String>(
     'pushNotificationsGatewayUrl',
-    'https://push.fluffychat.im/_matrix/push/v1/notify',
+    // ZUPI: our own Sygnal gateway, reached by Synapse inside the server's
+    // Docker network (see friend-chat-server/docker-compose.yml).
+    'http://sygnal:5000/_matrix/push/v1/notify',
   ),
   pushNotificationsPusherFormat<String>(
     'pushNotificationsPusherFormat',
@@ -52,25 +54,40 @@ enum AppSettings<T> {
   ),
   displayChatDetailsColumn('chat.fluffy.display_chat_details_column', false),
   // AppConfig-mirrored settings
-  applicationName<String>('chat.fluffy.application_name', 'FluffyChat'),
-  defaultHomeserver<String>('chat.fluffy.default_homeserver', 'matrix.org'),
-  // colorSchemeSeed stored as ARGB int
-  colorSchemeSeedInt<int>('chat.fluffy.color_scheme_seed', 0xFF5625BA),
+  // ZUPI branding: app name and our own homeserver
+  applicationName<String>('chat.fluffy.application_name', 'ZUPI'),
+  defaultHomeserver<String>(
+    'chat.fluffy.default_homeserver',
+    'friendchat.tail63d421.ts.net',
+  ),
+  // colorSchemeSeed stored as ARGB int (ZUPI violet)
+  colorSchemeSeedInt<int>('chat.fluffy.color_scheme_seed', 0xFF845EF7),
   emojiSuggestionLocale<String>('emoji_suggestion_locale', ''),
   enableSoftLogout<bool>('chat.fluffy.enable_soft_logout', true),
   enableMatrixNativeOIDC<bool>('chat.fluffy.enable_matrix_native_oidc', true),
-  presetHomeserver<String>('chat.fluffy.preset_homeserver', ''),
+  // ZUPI: lock sign-in and sign-up to our own server (the intro page
+  // hides "login with Matrix ID" when this is set).
+  presetHomeserver<String>(
+    'chat.fluffy.preset_homeserver',
+    'friendchat.tail63d421.ts.net',
+  ),
   welcomeText<String>('chat.fluffy.welcome_text', ''),
-  website<String>('chat.fluffy.website_url', 'https://fluffychat.im'),
+  website<String>(
+    'chat.fluffy.website_url',
+    'https://github.com/jasonjackcat/shudong',
+  ),
   logoUrl<String>(
     'chat.fluffy.logo_url',
-    'https://fluffychat.im/assets/favicon.png',
+    'https://github.com/jasonjackcat/shudong/raw/main/assets/logo/mini/logo_mini.png',
   ),
   privacyPolicy<String>(
     'chat.fluffy.privacy_policy_url',
-    'https://fluffychat.im/privacy',
+    'https://github.com/jasonjackcat/shudong/blob/main/PRIVACY.md',
   ),
-  tos<String>('chat.fluffy.tos_url', 'https://fluffychat.im/tos'),
+  tos<String>(
+    'chat.fluffy.tos_url',
+    'https://github.com/jasonjackcat/shudong/blob/main/README.md',
+  ),
   sendTimelineEventTimeout<int>('chat.fluffy.send_timeline_event_timeout', 15),
   webNotificationSound<bool>('chat.fluffy.web_notification_sound', true),
   chatFilter<String>('chat.fluffy.chat_filter', 'allChats'),

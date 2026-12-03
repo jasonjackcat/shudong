@@ -66,7 +66,9 @@ android {
     }
 
     defaultConfig {
-        applicationId = "chat.fluffy.fluffychat"
+        // ZUPI: own application id. `namespace` above stays chat.fluffy.fluffychat
+        // so Kotlin sources don't move (keeps upstream merges simple).
+        applicationId = "com.jasonjackcat.shudong"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
