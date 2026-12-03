@@ -14,6 +14,7 @@ import 'package:fluffychat/config/app_config.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/pages/chat/image_edit_geometry.dart';
 import 'package:fluffychat/pages/chat/trust_user_key_dialog.dart';
+import 'package:fluffychat/utils/localized_exception_extension.dart';
 import 'package:fluffychat/utils/matrix_sdk_extensions/matrix_file_extension.dart';
 import 'package:fluffychat/utils/other_party_can_receive.dart';
 import 'package:fluffychat/utils/platform_infos.dart';
@@ -52,6 +53,9 @@ class SendFileDialogState extends State<SendFileDialog> {
 
   /// Images smaller than 20kb don't need compression.
   static const int minSizeToCompress = 20 * 1000;
+
+  /// ZUPI: images may be at most 5 MB (the server only relays media).
+  static const int maxImageSize = 5 * 1000 * 1000;
 
   final TextEditingController _labelTextController = TextEditingController();
 
@@ -152,13 +156,37 @@ class SendFileDialogState extends State<SendFileDialog> {
           throw FileTooBigMatrixException(file.bytes.length, maxUploadSize);
         }
 
+        // ZUPI: images may be at most 5 MB. Shrink first (if compression is
+        // on) so normal phone photos still fit, then check the final size.
+        var sendFile = file;
+        var shrinkDimension = compress ? 1600 : null;
+        if (sendFile is MatrixImageFile) {
+          if (shrinkDimension != null) {
+            sendFile = await MatrixImageFile.shrink(
+              bytes: sendFile.bytes,
+              name: sendFile.name,
+              mimeType: sendFile.mimeType,
+              maxDimension: shrinkDimension,
+              customImageResizer: widget.room.client.customImageResizer,
+              nativeImplementations: widget.room.client.nativeImplementations,
+            );
+            shrinkDimension = null;
+          }
+          if (sendFile.bytes.length > maxImageSize) {
+            throw FileTooBigMatrixException(
+              sendFile.bytes.length,
+              maxImageSize,
+            );
+          }
+        }
+
         final label = _labelTextController.text.trim();
 
         try {
           await widget.room.sendFileEvent(
-            file,
+            sendFile,
             thumbnail: thumbnail,
-            shrinkImageMaxDimension: compress ? 1600 : null,
+            shrinkImageMaxDimension: shrinkDimension,
             extraContent: label.isEmpty ? null : {'body': label},
             threadRootEventId: widget.threadRootEventId,
             threadLastEventId: widget.threadLastEventId,
@@ -175,15 +203,24 @@ class SendFileDialogState extends State<SendFileDialog> {
           await Future.delayed(retryAfterDuration);
 
           await widget.room.sendFileEvent(
-            file,
+            sendFile,
             thumbnail: thumbnail,
-            shrinkImageMaxDimension: compress ? 1600 : null,
+            shrinkImageMaxDimension: shrinkDimension,
             extraContent: label.isEmpty ? null : {'body': label},
             threadRootEventId: widget.threadRootEventId,
             threadLastEventId: widget.threadLastEventId,
           );
         }
       }
+    } catch (e) {
+      // ZUPI: the dialog is already closed here, so show why sending failed
+      // (for example an image over 5 MB) instead of failing silently.
+      if (!widget.outerContext.mounted) rethrow;
+      scaffoldMessenger.clearSnackBars();
+      scaffoldMessenger.showSnackBar(
+        SnackBar(content: Text(e.toLocalizedString(widget.outerContext))),
+      );
+      return;
     } finally {
       if (ForegroundServices.platformSupported) {
         await ForegroundServices.stopService('send_files');

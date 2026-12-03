@@ -9,6 +9,7 @@ import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/utils/adaptive_bottom_sheet.dart';
 import 'package:fluffychat/utils/platform_infos.dart';
+import 'package:fluffychat/utils/zupi/media_keeper.dart';
 import 'package:fluffychat/widgets/layouts/max_width_body.dart';
 import 'package:fluffychat/widgets/settings_switch_list_tile.dart';
 import 'package:go_router/go_router.dart';
@@ -132,6 +133,44 @@ class SettingsChatView extends StatelessWidget {
                       await AppSettings.doubleTapReaction.setItem(emoji);
                       controller.updateState();
                     }
+                  },
+                ),
+              if (PlatformInfos.isMobile)
+                ListTile(
+                  // ZUPI: how long received images stay on this phone.
+                  leading: const Icon(Icons.photo_library_outlined),
+                  title: const Text('圖片保留在手機的時間'),
+                  subtitle: Text(MediaKeepDuration.current.description),
+                  trailing: Text(MediaKeepDuration.current.label),
+                  onTap: () async {
+                    final current = MediaKeepDuration.current;
+                    final picked = await showDialog<MediaKeepDuration>(
+                      context: context,
+                      builder: (context) => SimpleDialog(
+                        title: const Text('圖片保留在手機的時間'),
+                        children: [
+                          const Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 24),
+                            child: Text('伺服器只保留 1 天，之後只看得到手機裡存的。'),
+                          ),
+                          for (final d in MediaKeepDuration.values)
+                            ListTile(
+                              leading: Icon(
+                                d == current
+                                    ? Icons.radio_button_checked
+                                    : Icons.radio_button_unchecked,
+                              ),
+                              title: Text(d.label),
+                              subtitle: Text(d.description),
+                              onTap: () => Navigator.of(context).pop(d),
+                            ),
+                        ],
+                      ),
+                    );
+                    if (picked == null || picked == current) return;
+                    await AppSettings.mediaKeepDuration.setItem(picked.name);
+                    controller.updateState();
+                    await cleanOldMedia();
                   },
                 ),
               Divider(color: theme.dividerColor),

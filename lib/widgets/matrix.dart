@@ -17,6 +17,7 @@ import 'package:fluffychat/utils/notifications/push_helper.dart';
 import 'package:fluffychat/utils/notifications/show_local_notification.dart';
 import 'package:fluffychat/utils/platform_infos.dart';
 import 'package:fluffychat/utils/uia_request_manager.dart';
+import 'package:fluffychat/utils/zupi/media_keeper.dart';
 import 'package:fluffychat/widgets/adaptive_dialogs/show_ok_cancel_alert_dialog.dart';
 import 'package:fluffychat/widgets/fluffy_chat_app.dart';
 import 'package:fluffychat/widgets/future_loading_dialog.dart';
@@ -180,6 +181,7 @@ class MatrixState extends State<Matrix> {
   final onReceipts = <String, StreamSubscription>{};
   final onLogoutSub = <String, StreamSubscription<LoginState>>{};
   final onUiaRequest = <String, StreamSubscription<UiaRequest>>{};
+  final onMediaSave = <String, StreamSubscription>{};
 
   String? _cachedPassword;
   Timer? _cachedPasswordClearTimer;
@@ -300,6 +302,12 @@ class MatrixState extends State<Matrix> {
         );
       });
     }
+    // ZUPI: save received images on the phone (the server deletes them
+    // after a day) and remove old ones per the keep-duration setting.
+    onMediaSave[name] ??= c.onTimelineEvent.stream.listen((event) {
+      autoSaveMedia(event);
+      cleanOldMediaThrottled();
+    });
     onReceipts[name] ??= c.onSync.stream.listen(
       (syncUpdate) => cancelNotificationsOnSync(
         syncUpdate,
@@ -323,6 +331,8 @@ class MatrixState extends State<Matrix> {
     onNotification.remove(name);
     onReceipts[name]?.cancel();
     onReceipts.remove(name);
+    onMediaSave[name]?.cancel();
+    onMediaSave.remove(name);
   }
 
   Future<void> initMatrix() async {

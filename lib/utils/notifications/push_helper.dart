@@ -20,6 +20,7 @@ import 'package:fluffychat/utils/notifications/notification_avatar_extension.dar
 import 'package:fluffychat/utils/notifications/notification_background_handler.dart';
 import 'package:fluffychat/utils/platform_infos.dart';
 import 'package:fluffychat/utils/start_push_foreground_service.dart';
+import 'package:fluffychat/utils/zupi/media_keeper.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_callkit_incoming/flutter_callkit_incoming.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -34,6 +35,9 @@ import 'package:synchronized/synchronized.dart';
 final Map<String, DateTime> lastReceivedPushNotification = {};
 
 final _pushLock = Lock();
+
+/// ZUPI: event whose image should be saved after the notification is shown.
+Event? _pendingMediaEvent;
 
 Future<void> pushHelper(
   PushNotification notification, {
@@ -54,6 +58,17 @@ Future<void> pushHelper(
         flutterLocalNotificationsPlugin: flutterLocalNotificationsPlugin,
       ).timeout(const Duration(seconds: 30)),
     );
+    // ZUPI: the push woke us up, so save the received image on the phone now
+    // (the server deletes media after a day).
+    final mediaEvent = _pendingMediaEvent;
+    _pendingMediaEvent = null;
+    if (mediaEvent != null) {
+      await autoSaveMedia(mediaEvent).timeout(
+        const Duration(seconds: 60),
+        onTimeout: () => Logs().w('ZUPI: saving media timed out'),
+      );
+      await cleanOldMedia();
+    }
   } catch (e, s) {
     if (e.toString() == 'Exception: Client is not logged in.') {
       Logs().w('Ignore push notification, when not logged in', e);
@@ -179,6 +194,7 @@ Future<void> _tryPushHelper(
   }
 
   Logs().v('Push helper got notification event of type ${event.type}.');
+  _pendingMediaEvent = event;
 
   if (!client.pushruleEvaluator.match(event).notify) {
     Logs().i('Push helper: filtered by client-side push rules.');

@@ -53,7 +53,10 @@ Future<void> oidcLoginFlow(
   final session = await client.initOidcLoginSession(
     oidcClientData: oidcClientData,
     redirectUri: redirectUrl,
-    prompt: signUp ? 'create' : null,
+    // ZUPI: always ask for username + password ('login') instead of silently
+    // reusing the MAS browser session, which survives an app logout and could
+    // sign the user into whichever account last used the browser.
+    prompt: signUp ? 'create' : 'login',
   );
 
   if (!context.mounted) return;
@@ -76,6 +79,10 @@ Future<void> oidcLoginFlow(
     options: FlutterWebAuth2Options(
       useWebview: PlatformInfos.isMobile,
       windowName: '_self',
+      // ZUPI: private (cookie-less) browser tab, so the MAS sign-in does not
+      // outlive an app logout. Android needs Chrome 141+ (older browsers fall
+      // back to a normal tab); iOS uses an ephemeral ASWebAuthenticationSession.
+      preferEphemeral: true,
     ),
   );
   if (kIsWeb) return; // On Web we return at intro page when app starts again!

@@ -59,6 +59,11 @@ Future<Directory?> getFileStorageLocation() async {
       temporaryDirectory = Directory(containerPath!);
     } else if (PlatformInfos.isLinux) {
       temporaryDirectory = await getApplicationCacheDirectory();
+    } else if (PlatformInfos.isAndroid) {
+      // ZUPI: keep downloaded media out of the cache folder, which Android
+      // may wipe when space is low. The server only keeps media for a day,
+      // so this copy is the one that lasts (see media_keeper.dart).
+      temporaryDirectory = await getApplicationSupportDirectory();
     } else {
       temporaryDirectory = await getTemporaryDirectory();
     }
@@ -128,7 +133,9 @@ Future<MatrixSdkDatabase> _constructDatabase(String clientName) async {
     database: database,
     maxFileSize: 1000 * 1000 * 10,
     fileStorageLocation: fileStorageLocation?.uri,
-    deleteFilesAfterDuration: const Duration(days: 30),
+    // ZUPI: old files are removed by media_keeper.dart according to the
+    // user's "keep media on this phone" setting, not after a fixed 30 days.
+    deleteFilesAfterDuration: null,
     secureStorage: secureStorage == null
         ? null
         : (

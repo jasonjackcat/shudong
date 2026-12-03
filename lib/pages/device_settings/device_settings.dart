@@ -57,6 +57,26 @@ class DevicesSettingsController extends State<DevicesSettings> {
     final matrix = Matrix.of(context);
     final client = Matrix.of(context).client;
 
+    // ZUPI: with MAS (OAuth 2.0 / MSC3861) Synapse refuses /delete_devices, so
+    // open the account management page from the auth metadata instead.
+    final authMetadata = await Result.capture(client.getAuthMetadata());
+    final manageUri = authMetadata.asValue?.value.accountManagementUri;
+    if (manageUri != null) {
+      final params = devices.length == 1
+          ? {
+              'action': 'org.matrix.device_delete',
+              'device_id': devices.single.deviceId,
+            }
+          : {'action': 'org.matrix.devices_list'};
+      launchUrlString(
+        manageUri
+            .replace(queryParameters: {...manageUri.queryParameters, ...params})
+            .toString(),
+        mode: LaunchMode.inAppBrowserView,
+      );
+      return;
+    }
+
     final wellKnown = await Result.capture(client.getWellknown());
     final accountManageUrl = wellKnown.asValue?.value.additionalProperties
         .tryGetMap<String, Object?>('org.matrix.msc2965.authentication')
