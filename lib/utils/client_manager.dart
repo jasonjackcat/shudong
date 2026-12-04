@@ -116,6 +116,7 @@ abstract class ClientManager {
   ) async {
     final shareKeysWith = AppSettings.shareKeysWith.value;
     final enableSoftLogout = AppSettings.enableSoftLogout.value;
+    await CustomHttpClient.initUserAgent();
 
     return Client(
       clientName,
