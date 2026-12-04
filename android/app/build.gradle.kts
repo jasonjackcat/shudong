@@ -73,8 +73,12 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        ndk { // Workaround for https://github.com/flutter/flutter/issues/162153#issuecomment-2612443642
-            abiFilters += listOf("armeabi-v7a", "arm64-v8a", "x86_64", "x86")
+        // Workaround for https://github.com/flutter/flutter/issues/162153#issuecomment-2612443642
+        // Skipped for `flutter build apk --split-per-abi`, which sets its own ABI splits.
+        if (!project.hasProperty("split-per-abi")) {
+            ndk {
+                abiFilters += listOf("armeabi-v7a", "arm64-v8a", "x86_64", "x86")
+            }
         }
     }
 
