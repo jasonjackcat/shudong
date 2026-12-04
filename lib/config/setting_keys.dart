@@ -58,7 +58,7 @@ enum AppSettings<T> {
   applicationName<String>('chat.fluffy.application_name', 'Wumii'),
   defaultHomeserver<String>(
     'chat.fluffy.default_homeserver',
-    'friendchat.tail63d421.ts.net',
+    'wumii.app',
   ),
   // colorSchemeSeed stored as ARGB int (Wumii orange)
   colorSchemeSeedInt<int>('chat.fluffy.color_scheme_seed', 0xFFFF7A5A),
@@ -69,7 +69,7 @@ enum AppSettings<T> {
   // hides "login with Matrix ID" when this is set).
   presetHomeserver<String>(
     'chat.fluffy.preset_homeserver',
-    'friendchat.tail63d421.ts.net',
+    'wumii.app',
   ),
   welcomeText<String>('chat.fluffy.welcome_text', ''),
   website<String>(
