@@ -4,10 +4,12 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 name: fluffychat
-description: Chat with your friends.
+description: Wumii — an open source, lightweight Matrix chat app (fork of FluffyChat).
 publish_to: none
-# On version bump please also increase the build number (for F-Droid)
-version: 2.11.6+3580
+# Wumii version: bump it for every build handed to friends
+# (x.y.z: z = fixes, y = new features). The build number after + must
+# always increase, or Android refuses to install the update.
+version: 1.0.1+3582
 
 environment:
   sdk: ">=3.11.1 <4.0.0"
@@ -115,6 +117,9 @@ flutter:
     - assets/logo/mini/
     - assets/sounds/
     - assets/vodozemac/0.10.0/
+    - PRIVACY.md
+    - WUMII_CHANGELOG.md
+    - TERMS.md
 
 hooks:
   user_defines:

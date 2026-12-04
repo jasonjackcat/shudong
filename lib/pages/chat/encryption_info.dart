@@ -6,6 +6,7 @@
 import 'package:fluffychat/config/app_config.dart';
 import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/l10n/l10n.dart';
+import 'package:fluffychat/shudong/shudong_strings.dart';
 import 'package:flutter/gestures.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -88,7 +89,7 @@ class EncryptionInfo extends StatelessWidget {
                             recognizer: TapGestureRecognizer()
                               ..onTap = () =>
                                   context.go('/rooms/${room.id}/encryption'),
-                            text: 'Check',
+                            text: ShudongStrings.of(context).check,
                           ),
                         ],
                       ),

@@ -8,6 +8,7 @@ import 'dart:convert';
 import 'package:fluffychat/config/app_config.dart';
 import 'package:fluffychat/config/setting_keys.dart';
 import 'package:fluffychat/l10n/l10n.dart';
+import 'package:fluffychat/shudong/markdown_page.dart';
 import 'package:fluffychat/utils/platform_infos.dart';
 import 'package:fluffychat/widgets/adaptive_dialogs/adaptive_dialog_action.dart';
 import 'package:http/http.dart' as http;
@@ -133,7 +134,13 @@ abstract class UpdateNotifier {
               AdaptiveDialogAction(
                 bigButtons: true,
                 targetPlatform: TargetPlatform.android,
-                onPressed: () => launchUrlString(AppConfig.changelogUrl),
+                // Wumii: our own changelog inside the app, not GitHub.
+                onPressed: () {
+                  final navigator = Navigator.of(context);
+                  final route = MarkdownAssetPage.changelog(context);
+                  navigator.pop();
+                  navigator.push(route);
+                },
                 child: Text(l10n.changelog),
               ),
               AdaptiveDialogAction(

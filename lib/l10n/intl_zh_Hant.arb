@@ -489,17 +489,17 @@
         "type": "String",
         "placeholders": {}
     },
-    "emoteExists": "表情已存在！",
+    "emoteExists": "表情符號已存在！",
     "@emoteExists": {
         "type": "String",
         "placeholders": {}
     },
-    "emoteInvalid": "無效的表情快捷鍵！",
+    "emoteInvalid": "無效的表情符號快捷鍵！",
     "@emoteInvalid": {
         "type": "String",
         "placeholders": {}
     },
-    "emoteShortcode": "表情快捷鍵",
+    "emoteShortcode": "表情符號快捷鍵",
     "@emoteShortcode": {
         "type": "String",
         "placeholders": {}
@@ -857,7 +857,7 @@
         "type": "String",
         "placeholders": {}
     },
-    "noEmotesFound": "表情符號不存在。😕",
+    "noEmotesFound": "找不到表情符號。😕",
     "@noEmotesFound": {
         "type": "String",
         "placeholders": {}
@@ -1431,7 +1431,7 @@
         "type": "String",
         "placeholders": {}
     },
-    "writeAMessage": "輸入訊息...…",
+    "writeAMessage": "輸入訊息…",
     "@writeAMessage": {
         "type": "String",
         "placeholders": {}
@@ -1542,7 +1542,7 @@
         "type": "String",
         "description": "Usage hint for the command /unban"
     },
-    "autoplayImages": "自動播放動態貼圖和表情",
+    "autoplayImages": "自動播放動態貼圖和表情符號",
     "@autoplayImages": {
         "type": "String",
         "placeholder": {}
@@ -1575,7 +1575,7 @@
     },
     "invalidServerName": "伺服器名稱錯誤",
     "importFromZipFile": "從 .zip 檔案匯入",
-    "exportEmotePack": "將表情包匯出成 .zip 檔案",
+    "exportEmotePack": "將貼圖包匯出成 .zip 檔案",
     "commandInvalid": "命令無效",
     "@commandInvalid": {
         "type": "String"
@@ -1600,7 +1600,7 @@
         }
     },
     "sendTypingNotifications": "傳送「輸入中」通知",
-    "importEmojis": "匯入表情包",
+    "importEmojis": "匯入貼圖包",
     "confirmMatrixId": "如需刪除你的帳號，請確認你的 Matrix ID。",
     "notAnImage": "不是圖片檔案。",
     "cuddleContent": "{senderName} 摟抱您",
@@ -1636,7 +1636,7 @@
         "type": "String",
         "description": "Usage hint for the command /send"
     },
-    "emoteKeyboardNoRecents": "最近使用的表情將顯示在這裡...",
+    "emoteKeyboardNoRecents": "最近使用的表情符號會顯示在這裡…",
     "@emoteKeyboardNoRecents": {
         "type": "String",
         "placeholders": {}
@@ -1792,7 +1792,7 @@
         "type": "String",
         "description": "Usage hint for the command /react"
     },
-    "createNewSpace": "新建空間",
+    "createNewSpace": "建立新空間",
     "@createNewSpace": {
         "type": "String",
         "placeholders": {}
@@ -2449,13 +2449,13 @@
     "replyInThread": "在嘟文串中回覆",
     "countReplies": "{count, plural, =1{則回覆} other{{count} 則回覆}}",
     "backToMainChat": "返回主聊天",
-    "saveChanges": "儲存更改",
-    "createSticker": "建立貼紙或表情圖片",
-    "useAsSticker": "用作貼紙",
-    "useAsEmoji": "用作表情圖片",
-    "stickerPackNameAlreadyExists": "貼紙包名已存在",
-    "newStickerPack": "新建貼紙包",
-    "stickerPackName": "貼紙包名",
+    "saveChanges": "儲存變更",
+    "createSticker": "新增貼圖或表情符號",
+    "useAsSticker": "當作貼圖",
+    "useAsEmoji": "當作表情符號",
+    "stickerPackNameAlreadyExists": "貼圖包名稱已存在",
+    "newStickerPack": "新增貼圖包",
+    "stickerPackName": "貼圖包名稱",
     "attribution": "作者",
     "skipChatBackup": "跳過聊天備份",
     "skipChatBackupWarning": "確定嗎？不開啟聊天備份，如果切換裝置可能無法存取訊息。",
@@ -2488,7 +2488,7 @@
     "setPowerLevelDescription": "許可權級別定義群成員在這個聊天室中可以做什麼，取值範圍 0 到 100。",
     "owner": "所有者",
     "mute": "靜音",
-    "createNewChat": "新建聊天",
+    "createNewChat": "建立新聊天",
     "reset": "重設",
     "supportFluffyChat": "支援 Wumii",
     "support": "支援",
@@ -2499,7 +2499,7 @@
     "removeTag": "刪除標籤",
     "tagName": "標籤名",
     "createNewTag": "建立新標籤",
-    "discardEdits": "有未儲存的更改。放棄編輯嗎？",
+    "discardEdits": "有未儲存的變更，要放棄編輯嗎？",
     "@discardEdits": {
         "type": "String",
         "placeholders": {}

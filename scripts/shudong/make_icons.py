@@ -105,10 +105,16 @@ def main():
     full.resize((500, 500), Image.LANCZOS).save(MINI / "logo_mini.png")
     mono.resize((500, 500), Image.LANCZOS).save(MINI / "logo_mono_mini.png")
 
-    # Android 通知列圖示（白色剪影）
+    # Android 通知列圖示（白色剪影）。裁掉自適應圖示用的大片留白，
+    # 讓剪影佔滿 24dp 圖示裡建議的 20dp 範圍（四周各留約 1/12），通知上看起來才不會太小。
+    box = mono.getchannel("A").getbbox()
+    mark = mono.crop(box)
+    side = round(max(mark.size) * 12 / 10)
+    notif = Image.new("RGBA", (side, side), (0, 0, 0, 0))
+    notif.paste(mark, ((side - mark.width) // 2, (side - mark.height) // 2))
     res = ROOT / "android" / "app" / "src" / "main" / "res"
     for folder, px in [("mdpi", 24), ("hdpi", 36), ("xhdpi", 48), ("xxhdpi", 72), ("xxxhdpi", 96)]:
-        mono.resize((px, px), Image.LANCZOS).save(res / f"drawable-{folder}" / "notifications_icon.png")
+        notif.resize((px, px), Image.LANCZOS).save(res / f"drawable-{folder}" / "notifications_icon.png")
 
     print("icons written")
 

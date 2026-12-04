@@ -29,4 +29,38 @@ class ShudongStrings {
       ? '今天晚上一起吃飯嗎？我知道一家新開的拉麵店，聽說很好吃！'
       : 'Dinner tonight? I found a new ramen place that is supposed to be great!';
   String get previewReceivedMessage => _zh ? '好啊，幾點見？' : 'Sure, what time?';
+
+  // "Check" link after the unverified devices notice in a chat.
+  String get check => _zh ? '查看' : 'Check';
+
+  // Shown when the server refuses a new friend (wumii_friend_limit.py).
+  String friendLimitReached(int limit) => _zh
+      ? '好友已達上限（$limit 位），無法再加新的好友或接受好友邀請。'
+      : "You have reached the friend limit ($limit). You can't add or accept new friends.";
+
+  // About page.
+  String aboutTitle(String app) => _zh ? '關於 $app' : 'About $app';
+  String get aboutTagline => _zh ? '輕量版聊天軟體' : 'A lightweight chat app';
+  String aboutVersion(String version, String build) =>
+      _zh ? '版本 $version（$build）' : 'Version $version ($build)';
+  String get aboutPrivacySubtitle =>
+      _zh ? '我們如何處理你的資料' : 'How we handle your data';
+  String get aboutChangelogSubtitle =>
+      _zh ? '每個版本改了什麼' : 'What changed in each version';
+  String get termsTitle => _zh ? '使用條款' : 'Terms of use';
+  String get aboutTermsSubtitle =>
+      _zh ? '使用 Wumii 的規則' : 'The rules for using Wumii';
+  String get aboutWebsiteTitle => _zh ? '官方網站' : 'Website';
+  String get aboutCreditsTitle => _zh ? '授權與致謝' : 'License & credits';
+  String aboutCredits(String app, String source) => _zh
+      ? '$app 以開源聊天 App FluffyChat 為基礎修改，依 GNU AGPL v3 或更新版本授權釋出。'
+            '感謝原作者 Christian Kußowski 與所有 FluffyChat 貢獻者。\n\n'
+            '原始碼：$source'
+      : '$app is based on the open source chat app FluffyChat and is released '
+            'under the GNU AGPL v3 or later. Thanks to the original author '
+            'Christian Kußowski and all FluffyChat contributors.\n\n'
+            'Source code: $source';
+  String aboutFooter(String app) => _zh
+      ? '$app・用心打造的輕量聊天 App'
+      : '$app · a lightweight chat app made with care';
 }

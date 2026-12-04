@@ -3,6 +3,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:async/async.dart' show Result;
 import 'package:fluffychat/config/setting_keys.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/widgets/adaptive_dialogs/show_ok_cancel_alert_dialog.dart';
@@ -12,7 +13,8 @@ import 'package:fluffychat/widgets/future_loading_dialog.dart';
 import 'package:fluffychat/widgets/matrix.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:matrix/matrix.dart';
+import 'package:matrix/matrix.dart' hide Result;
+import 'package:url_launcher/url_launcher.dart';
 
 import 'settings_security_view.dart';
 
@@ -107,6 +109,29 @@ class SettingsSecurityController extends State<SettingsSecurity> {
   Future<void> deleteAccountAction() async {
     final l10n = L10n.of(context);
     final matrix = Matrix.of(context);
+
+    // Wumii: with MAS the homeserver refuses /account/deactivate (404), so
+    // open the account page of the account service instead. Its "delete
+    // account" button (at the bottom) asks for the Matrix ID and password
+    // itself, and the app gets logged out once the account is gone.
+    // MAS 1.30 does not support the org.matrix.account_deactivate action yet,
+    // so open the profile page, which is where that button lives.
+    final authMetadata = await Result.capture(matrix.client.getAuthMetadata());
+    final manageUri = authMetadata.asValue?.value.accountManagementUri;
+    if (manageUri != null) {
+      await launchUrl(
+        manageUri.replace(
+          queryParameters: {
+            ...manageUri.queryParameters,
+            'action': 'org.matrix.profile',
+          },
+        ),
+        mode: LaunchMode.inAppBrowserView,
+      );
+      return;
+    }
+    if (!mounted) return;
+
     if (await showOkCancelAlertDialog(
           useRootNavigator: false,
           context: context,

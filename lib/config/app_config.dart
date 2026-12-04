@@ -29,13 +29,15 @@ abstract class AppConfig {
       'https://github.com/jasonjackcat/shudong#readme';
   static const String howDoIGetStickersTutorial =
       'https://github.com/jasonjackcat/shudong#readme';
-  static const String appId = 'im.fluffychat.app';
+  static const String appId = 'com.jasonjackcat.wumii';
   static const String appOpenUrlScheme = 'im.fluffychat';
   static const String appSsoUrlScheme = 'com.github.jasonjackcat.shudong';
   // Identifies the notification activation callback on Windows. Never change!
   static const String windowsNotificationGuid =
       '4894dfda-c70a-4ebc-b139-acae55f3988d';
 
+  // Wumii's official website (served by Caddy on the homeserver domain).
+  static const String websiteUrl = 'https://wumii.app';
   static const String sourceCodeUrl = 'https://github.com/jasonjackcat/shudong';
   static const String supportUrl =
       'https://github.com/jasonjackcat/shudong/issues';

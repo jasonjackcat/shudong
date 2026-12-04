@@ -209,6 +209,16 @@ class MatrixState extends State<Matrix> {
     super.initState();
     _listener = AppLifecycleListener(onStateChange: didChangeAppLifecycleState);
     initMatrix();
+    _clearNotifications();
+  }
+
+  // Wumii: remove the message notifications from the status bar as soon as
+  // the app is opened (cold start or back from the background).
+  void _clearNotifications() {
+    if (!PlatformInfos.isMobile) return;
+    FlutterLocalNotificationsPlugin().cancelAll().catchError(
+      (e, s) => Logs().w('Unable to clear notifications', e, s),
+    );
   }
 
   AppLifecycleListener? _listener;
@@ -397,6 +407,7 @@ class MatrixState extends State<Matrix> {
       backgroundPush?.openRoomFromNotification(newActivity: true);
     }
     final foreground = state == AppLifecycleState.resumed;
+    if (foreground) _clearNotifications();
     for (final client in widget.clients) {
       client.syncPresence = state == AppLifecycleState.resumed
           ? null

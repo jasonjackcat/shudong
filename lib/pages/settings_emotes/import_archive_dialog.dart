@@ -144,15 +144,24 @@ class _ImportEmoteArchiveDialogState extends State<ImportEmoteArchiveDialog> {
       final imageCode = entry.value;
 
       try {
-        var mxcFile = MatrixImageFile(bytes: file.content, name: file.name);
-
-        final thumbnail = (await mxcFile.generateThumbnail(
+        // Wumii: keep PNG/WebP/GIF as they are (the thumbnail step turns
+        // them into JPEG and loses transparency). Only shrink big JPEGs.
+        var mxcFile = await MatrixImageFile.create(
+          bytes: file.content,
+          name: file.name,
           nativeImplementations: ClientManager.nativeImplementations,
-        ));
-        if (thumbnail == null) {
-          Logs().w('Unable to create thumbnail');
-        } else {
-          mxcFile = thumbnail;
+        );
+        if (mxcFile.mimeType == 'image/jpeg' &&
+            ((mxcFile.width ?? 0) > 512 || (mxcFile.height ?? 0) > 512)) {
+          final thumbnail = await mxcFile.generateThumbnail(
+            dimension: 512,
+            nativeImplementations: ClientManager.nativeImplementations,
+          );
+          if (thumbnail == null) {
+            Logs().w('Unable to create thumbnail');
+          } else {
+            mxcFile = thumbnail;
+          }
         }
         final uri = await matrix.client.uploadContent(
           mxcFile.bytes,

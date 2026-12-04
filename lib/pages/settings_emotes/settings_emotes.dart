@@ -298,6 +298,9 @@ class EmotesSettingsController extends State<EmotesSettings> {
     });
   }
 
+  /// Big JPEG photos are shrunk to this size (in pixels) for stickers.
+  static const _maxStickerSize = 512;
+
   Future<void> createStickers() async {
     final matrix = Matrix.of(context);
     final pickedFiles = await selectFiles(
@@ -313,15 +316,25 @@ class EmotesSettingsController extends State<EmotesSettings> {
       futureWithProgress: (setProgress) async {
         for (final (i, pickedFile) in pickedFiles.indexed) {
           setProgress(i / pickedFiles.length);
-          var file = MatrixImageFile(
+          // Wumii: upload stickers as they are. The thumbnail step re-encodes
+          // still images as JPEG, which turns transparent backgrounds black
+          // or white. Only shrink big JPEG photos; PNG, WebP and GIF keep
+          // their transparency and animation. create() only reads the size.
+          var file = await MatrixImageFile.create(
             bytes: await pickedFile.readAsBytes(),
             name: pickedFile.name,
+            nativeImplementations: ClientManager.nativeImplementations,
           );
-          file =
-              await file.generateThumbnail(
-                nativeImplementations: ClientManager.nativeImplementations,
-              ) ??
-              file;
+          if (file.mimeType == 'image/jpeg' &&
+              ((file.width ?? 0) > _maxStickerSize ||
+                  (file.height ?? 0) > _maxStickerSize)) {
+            file =
+                await file.generateThumbnail(
+                  dimension: _maxStickerSize,
+                  nativeImplementations: ClientManager.nativeImplementations,
+                ) ??
+                file;
+          }
           final uri = await matrix.client.uploadContent(
             file.bytes,
             filename: file.name,

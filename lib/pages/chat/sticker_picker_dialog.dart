@@ -5,8 +5,8 @@
 
 import 'package:fluffychat/config/app_config.dart';
 import 'package:fluffychat/l10n/l10n.dart';
-import 'package:fluffychat/utils/url_launcher.dart';
 import 'package:fluffychat/widgets/mxc_image.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart';
 
@@ -80,13 +80,21 @@ class StickerPickerDialogState extends State<StickerPickerDialog> {
                     children: [
                       Text(L10n.of(context).noEmotesFound),
                       const SizedBox(height: 12),
+                      // Wumii: open the sticker settings instead of a
+                      // tutorial link on GitHub.
                       OutlinedButton.icon(
-                        onPressed: () => UrlLauncher(
-                          context,
-                          AppConfig.howDoIGetStickersTutorial,
-                        ).launchUrl(),
-                        icon: const Icon(Icons.explore_outlined),
-                        label: Text(L10n.of(context).discover),
+                        onPressed: () {
+                          final router = GoRouter.of(context);
+                          // The picker is inline in the chat or inside a
+                          // bottom sheet: close only sheets and dialogs.
+                          Navigator.of(
+                            context,
+                            rootNavigator: true,
+                          ).popUntil((route) => route is! PopupRoute);
+                          router.go('/rooms/settings/chat/emotes');
+                        },
+                        icon: const Icon(Icons.add_photo_alternate_outlined),
+                        label: Text(L10n.of(context).createSticker),
                       ),
                     ],
                   ),

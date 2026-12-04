@@ -7,6 +7,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:fluffychat/l10n/l10n.dart';
+import 'package:fluffychat/shudong/shudong_strings.dart';
 import 'package:fluffychat/utils/other_party_can_receive.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart';
@@ -44,6 +45,14 @@ extension LocalizedExceptionExtension on Object {
       return L10n.of(context).otherPartyNotLoggedIn;
     }
     if (this is MatrixException) {
+      // Wumii: friend limit from the server module (wumii_friend_limit.py).
+      final raw = (this as MatrixException).raw;
+      if (raw['org.wumii.error'] == 'friend_limit') {
+        final limit = raw['org.wumii.friend_limit'];
+        return ShudongStrings.of(
+          context,
+        ).friendLimitReached(limit is int ? limit : 100);
+      }
       switch ((this as MatrixException).error) {
         case MatrixError.M_FORBIDDEN:
           if (exceptionContext == ExceptionContext.changePassword) {
