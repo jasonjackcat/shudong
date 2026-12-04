@@ -274,9 +274,7 @@ class ChatInputRow extends StatelessWidget {
                     width: height,
                     alignment: Alignment.center,
                     child:
-                        // ZUPI: no voice messages, always the send button.
-                        false &&
-                            !controller.sendController.text.isNotEmpty &&
+                        !controller.sendController.text.isNotEmpty &&
                             controller.editEvent == null
                         ? HoverBuilder(
                             builder: (context, hovered) => IconButton(
