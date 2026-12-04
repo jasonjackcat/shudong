@@ -10,6 +10,7 @@ import 'package:fluffychat/config/setting_keys.dart';
 import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/pages/chat/events/state_message.dart';
+import 'package:fluffychat/shudong/shudong_strings.dart';
 import 'package:fluffychat/utils/account_config.dart';
 import 'package:fluffychat/utils/color_value.dart';
 import 'package:fluffychat/widgets/avatar.dart';
@@ -234,7 +235,9 @@ class SettingsStyleView extends StatelessWidget {
                                         vertical: 8,
                                       ),
                                       child: Text(
-                                        'Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor',
+                                        ShudongStrings.of(
+                                          context,
+                                        ).previewSentMessage,
                                         style: TextStyle(
                                           color: theme.onBubbleColor,
                                           fontSize: AppConfig.messageFontSize,
@@ -267,7 +270,9 @@ class SettingsStyleView extends StatelessWidget {
                                           vertical: 8,
                                         ),
                                         child: Text(
-                                          'Lorem ipsum dolor sit amet',
+                                          ShudongStrings.of(
+                                            context,
+                                          ).previewReceivedMessage,
                                           style: TextStyle(
                                             color: theme.colorScheme.onSurface,
                                             fontSize: AppConfig.messageFontSize,

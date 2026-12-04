@@ -23,4 +23,10 @@ class ShudongStrings {
   String members(int n) => _zh ? '$n 位成員' : '$n members';
   String get noFriendsYet =>
       _zh ? '還沒有好友，點右上角加好友吧！' : 'No friends yet. Tap + to add one!';
+
+  // Sample chat bubbles on the appearance settings page.
+  String get previewSentMessage => _zh
+      ? '今天晚上一起吃飯嗎？我知道一家新開的拉麵店，聽說很好吃！'
+      : 'Dinner tonight? I found a new ramen place that is supposed to be great!';
+  String get previewReceivedMessage => _zh ? '好啊，幾點見？' : 'Sure, what time?';
 }
