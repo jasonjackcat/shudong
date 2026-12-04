@@ -190,7 +190,7 @@
             }
         }
     },
-    "changedTheGuestAccessRules": "{username} 變更了訪客訪問規則",
+    "changedTheGuestAccessRules": "{username} 變更了訪客存取規則",
     "@changedTheGuestAccessRules": {
         "type": "String",
         "placeholders": {
@@ -199,7 +199,7 @@
             }
         }
     },
-    "changedTheGuestAccessRulesTo": "{username} 變更了訪客訪問規則為：{rules}",
+    "changedTheGuestAccessRulesTo": "{username} 變更了訪客存取規則為：{rules}",
     "@changedTheGuestAccessRulesTo": {
         "type": "String",
         "placeholders": {
@@ -464,7 +464,7 @@
         "type": "String",
         "placeholders": {}
     },
-    "downloadFile": "下載文件",
+    "downloadFile": "下載檔案",
     "@downloadFile": {
         "type": "String",
         "placeholders": {}
@@ -553,7 +553,7 @@
         "type": "String",
         "placeholders": {}
     },
-    "fontSize": "字體大小",
+    "fontSize": "字型大小",
     "@fontSize": {
         "type": "String",
         "placeholders": {}
@@ -862,12 +862,12 @@
         "type": "String",
         "placeholders": {}
     },
-    "noEncryptionForPublicRooms": "您只能在這個聊天室不再被允許公開訪問後，才能啟用加密。",
+    "noEncryptionForPublicRooms": "您只能在這個聊天室不再被允許公開存取後，才能啟用加密。",
     "@noEncryptionForPublicRooms": {
         "type": "String",
         "placeholders": {}
     },
-    "noGoogleServicesWarning": "看起來你手機上沒有 Firebase Cloud Messaging。如果仍希望接收 Wumii 的推送通知，推薦安裝 ntfy。藉助 ntfy 或另一個 Unified Push 程式，你可以以一種資料安全的方式接收推送通知。你可以從 PlayStore 或 F-Droid 商店下載 ntfy。",
+    "noGoogleServicesWarning": "看起來你手機上沒有 Firebase Cloud Messaging。如果仍希望接收 Wumii 的推播通知，建議安裝 ntfy。藉助 ntfy 或另一個 Unified Push 程式，你可以以一種資料安全的方式接收推播通知。你可以從 PlayStore 或 F-Droid 商店下載 ntfy。",
     "@noGoogleServicesWarning": {
         "type": "String",
         "placeholders": {}
@@ -1089,7 +1089,7 @@
         "type": "String",
         "placeholders": {}
     },
-    "sendFile": "傳送文件",
+    "sendFile": "傳送檔案",
     "@sendFile": {
         "type": "String",
         "placeholders": {}
@@ -1109,7 +1109,7 @@
         "type": "String",
         "placeholders": {}
     },
-    "sentAFile": "{username} 傳送了一個文件",
+    "sentAFile": "{username} 傳送了一個檔案",
     "@sentAFile": {
         "type": "String",
         "placeholders": {
@@ -1471,7 +1471,7 @@
         "type": "String",
         "description": "Usage hint for the command /clearcache"
     },
-    "commandHint_create": "建立一個空的群聊\n使用 --no-encryption 選項來停用加密",
+    "commandHint_create": "建立一個空的群組聊天\n使用 --no-encryption 選項來停用加密",
     "@commandHint_create": {
         "type": "String",
         "description": "Usage hint for the command /create"
@@ -1532,7 +1532,7 @@
         }
     },
     "repeatPassword": "再次輸入密碼",
-    "commandHint_myroomavatar": "設定您的聊天室頭貼（通過 mxc-uri）",
+    "commandHint_myroomavatar": "設定您的聊天室頭貼（透過 mxc-uri）",
     "@commandHint_myroomavatar": {
         "type": "String",
         "description": "Usage hint for the command /myroomavatar"
@@ -1564,7 +1564,7 @@
         }
     },
     "commandHint_cuddle": "傳送一個摟抱表情",
-    "supposedMxid": "此處應爲 {mxid}",
+    "supposedMxid": "此處應為 {mxid}",
     "@supposedMxid": {
         "type": "String",
         "placeholders": {
@@ -1601,7 +1601,7 @@
     },
     "sendTypingNotifications": "傳送「輸入中」通知",
     "importEmojis": "匯入表情包",
-    "confirmMatrixId": "如需刪除你的帳戶，請確認你的 Matrix ID。",
+    "confirmMatrixId": "如需刪除你的帳號，請確認你的 Matrix ID。",
     "notAnImage": "不是圖片檔案。",
     "cuddleContent": "{senderName} 摟抱您",
     "@cuddleContent": {
@@ -1622,7 +1622,7 @@
     "discover": "發現",
     "sender": "傳送者",
     "blockUsername": "無視使用者名稱",
-    "noBackupWarning": "警告！如果不啟用聊天室備份，您將失去對加密訊息的訪問。強烈建議在登出前先啟用聊天室備份。",
+    "noBackupWarning": "警告！如果不啟用聊天室備份，您將失去對加密訊息的存取。強烈建議在登出前先啟用聊天室備份。",
     "addChatOrSubSpace": "新增聊天室或子空間",
     "thisDevice": "這個裝置：",
     "commandHint_markasdm": "將給定的 Matrix ID 標示為直接訊息房間",
@@ -1643,14 +1643,14 @@
     },
     "noChatDescriptionYet": "尚未建立聊天室描述。",
     "optionalRedactReason": "（非必填）收回此訊息的原因...",
-    "dehydrateWarning": "此操作不能反悔。請確保安全地存儲備份文件。",
-    "hydrate": "從備份文件恢復",
+    "dehydrateWarning": "此操作不能反悔。請確保安全地儲存備份檔案。",
+    "hydrate": "從備份檔案還原",
     "locationDisabledNotice": "位置服務被停用。請啟用它們以能夠分享您的位置。",
     "@locationDisabledNotice": {
         "type": "String",
         "placeholders": {}
     },
-    "noMatrixServer": "{server1} 不是 Matrix 服務器，改用 {server2} 嗎？",
+    "noMatrixServer": "{server1} 不是 Matrix 伺服器，改用 {server2} 嗎？",
     "@noMatrixServer": {
         "type": "String",
         "placeholders": {
@@ -1708,8 +1708,8 @@
     "reopenChat": "重新開啟聊天室",
     "yourGlobalUserIdIs": "您的全域使用者ID是： ",
     "youAcceptedTheInvitation": "👍 您接受了邀請",
-    "storeSecurlyOnThisDevice": "在此裝置上安全存儲",
-    "countFiles": "{count} 個文件",
+    "storeSecurlyOnThisDevice": "在此裝置上安全儲存",
+    "countFiles": "{count} 個檔案",
     "@countFiles": {
         "placeholders": {
             "count": {
@@ -1726,7 +1726,7 @@
             }
         }
     },
-    "archiveRoomDescription": "聊天室將被移動到存檔中。其他使用者將能看到您已離開聊天室。",
+    "archiveRoomDescription": "聊天室將被移到封存區。其他使用者將能看到您已離開聊天室。",
     "banUserDescription": "該使用者將被禁止進入聊天室，直到他們被解封之前都無法再次進入聊天室。",
     "searchChatsRooms": "搜尋 #聊天，@使用者…",
     "sendReadReceipts": "傳送已讀回條",
@@ -1765,7 +1765,7 @@
     "makeAdminDescription": "一旦您讓這個使用者成為管理員，您可能無法撤銷此操作，因為他們將擁有與您相同的權限。",
     "createGroupAndInviteUsers": "建立群組並邀請使用者",
     "groupCanBeFoundViaSearch": "可以透過搜尋找到群組",
-    "pleaseEnterYourCurrentPassword": "請輸入您當前的密碼",
+    "pleaseEnterYourCurrentPassword": "請輸入您目前的密碼",
     "createGroup": "建立群組",
     "shareLocation": "分享位置",
     "@shareLocation": {
@@ -1849,7 +1849,7 @@
     "messageInfo": "訊息資訊",
     "removeFromSpace": "從空間中移除",
     "emojis": "表情符號",
-    "unsupportedAndroidVersion": "不支持的Android版本",
+    "unsupportedAndroidVersion": "不支援的Android版本",
     "youJoinedTheChat": "您加入了聊天室",
     "youBannedUser": "您封鎖了 {user}",
     "@youBannedUser": {
@@ -1888,10 +1888,10 @@
     "encryptThisChat": "加密此聊天室",
     "sorryThatsNotPossible": "抱歉......這是不可能的",
     "invite": "邀請",
-    "removeDevicesDescription": "您將從這個裝置登出，並將不再能夠接收消息。",
+    "removeDevicesDescription": "您將從這個裝置登出，並將不再能夠接收訊息。",
     "unbanUserDescription": "如果該使用者嘗試，他們將能夠再次進入聊天室。",
     "kickUserDescription": "該使用者被踢出聊天室，但未被禁止。在公開聊天室中，該使用者可以隨時重新加入。",
-    "pushNotificationsNotAvailable": "推送通知不可用",
+    "pushNotificationsNotAvailable": "推播通知不可用",
     "learnMore": "了解更多",
     "nothingFound": "什麼都沒找到......",
     "databaseMigrationBody": "請稍候。這可能需要一點時間。",
@@ -1900,10 +1900,10 @@
     "publicChatAddresses": "公開聊天室地址",
     "leaveEmptyToClearStatus": "留空以清除您的狀態。",
     "select": "選擇",
-    "files": "文件",
+    "files": "檔案",
     "sendTypingNotificationsDescription": "聊天室中的其他參與者可以看到您正在輸入新訊息。",
-    "verifyOtherDeviceDescription": "當您驗證另一個裝置時，這些裝置可以交換密鑰，提升您的整體安全性。💪 當您開始驗證時，一個彈出視窗將在兩個裝置上的應用程式中出現。在那裡，您將看到一系列的表情符號或數字，您需要相互比較。在開始驗證之前最好有兩個裝置在手邊。🤳",
-    "acceptedKeyVerification": "{sender} 接受了密鑰驗證",
+    "verifyOtherDeviceDescription": "當您驗證另一個裝置時，這些裝置可以交換金鑰，提升您的整體安全性。💪 當您開始驗證時，一個彈出視窗將在兩個裝置上的應用程式中出現。在那裡，您將看到一系列的表情符號或數字，您需要相互比較。在開始驗證之前最好有兩個裝置在手邊。🤳",
+    "acceptedKeyVerification": "{sender} 接受了金鑰驗證",
     "@acceptedKeyVerification": {
         "type": "String",
         "placeholders": {
@@ -1912,7 +1912,7 @@
             }
         }
     },
-    "completedKeyVerification": "{sender} 完成了密鑰驗證",
+    "completedKeyVerification": "{sender} 完成了金鑰驗證",
     "@completedKeyVerification": {
         "type": "String",
         "placeholders": {
@@ -1921,7 +1921,7 @@
             }
         }
     },
-    "isReadyForKeyVerification": "{sender} 已準備好進行密鑰驗證",
+    "isReadyForKeyVerification": "{sender} 已準備好進行金鑰驗證",
     "@isReadyForKeyVerification": {
         "type": "String",
         "placeholders": {
@@ -1937,7 +1937,7 @@
     },
     "appLockDescription": "未使用時以密碼鎖定應用程式",
     "globalChatId": "全球聊天室 ID",
-    "accessAndVisibility": "訪問權限和可見性",
+    "accessAndVisibility": "存取權限和可見性",
     "accessAndVisibilityDescription": "誰被允許加入此聊天室以及如何發現聊天室。",
     "chatDescription": "聊天室描述",
     "chatDescriptionHasBeenChanged": "聊天室描述已變更",
@@ -1972,7 +1972,7 @@
         "type": "String",
         "placeholders": {}
     },
-    "oopsPushError": "哎呀！設定推送通知時不幸發生錯誤。",
+    "oopsPushError": "哎呀！設定推播通知時不幸發生錯誤。",
     "@oopsPushError": {
         "type": "String",
         "placeholders": {}
@@ -2001,8 +2001,8 @@
     },
     "confirmEventUnpin": "您確定要永久取消釘選該事件嗎？",
     "noOneCanJoin": "沒有人可以加入",
-    "storeInAndroidKeystore": "存儲在 Android KeyStore",
-    "storeInAppleKeyChain": "存儲在 Apple KeyChain",
+    "storeInAndroidKeystore": "儲存在 Android KeyStore",
+    "storeInAppleKeyChain": "儲存在 Apple KeyChain",
     "wasDirectChatDisplayName": "空的聊天室（原名稱為 {oldDisplayName} ）",
     "@wasDirectChatDisplayName": {
         "type": "String",
@@ -2014,7 +2014,7 @@
     },
     "disableEncryptionWarning": "出於安全原因，您不能在之前已加密的聊天室中停用加密。",
     "fileIsTooBigForServer": "無法發送！該伺服器僅支援最大到 {max} 的附件。",
-    "fileHasBeenSavedAt": "文件已保存在 {path}",
+    "fileHasBeenSavedAt": "檔案已儲存在 {path}",
     "@fileHasBeenSavedAt": {
         "type": "String",
         "placeholders": {
@@ -2030,11 +2030,11 @@
     "report": "報告",
     "pleaseEnterANumber": "請輸入大於 0 的數字",
     "roomUpgradeDescription": "將使用新版本聊天室來重新建立聊天室。所有本聊天室的參與者都會收到通知，他們都需要換到新的聊天室裡。若您想知道有關新版本的更多資訊，請前往 https://spec.matrix.org/latest/rooms/",
-    "wrongRecoveryKey": "抱歉......這似乎不是正確的恢復密鑰。",
+    "wrongRecoveryKey": "抱歉......這似乎不是正確的恢復金鑰。",
     "passwordsDoNotMatch": "密碼不匹配",
     "publicSpaces": "公共空間",
     "initAppError": "初始化應用時發生錯誤",
-    "canceledKeyVerification": "{sender} 取消了密鑰驗證",
+    "canceledKeyVerification": "{sender} 取消了金鑰驗證",
     "@canceledKeyVerification": {
         "type": "String",
         "placeholders": {
@@ -2043,7 +2043,7 @@
             }
         }
     },
-    "startedKeyVerification": "{sender} 開始了密鑰驗證",
+    "startedKeyVerification": "{sender} 開始了金鑰驗證",
     "@startedKeyVerification": {
         "type": "String",
         "placeholders": {
@@ -2121,16 +2121,16 @@
     "openGallery": "開啟畫廊",
     "markAsRead": "標示為已讀",
     "reportUser": "舉報使用者",
-    "unsupportedAndroidVersionLong": "此功能需要較新的 Android 版本。請檢查更新或 Lineage OS 支持。",
+    "unsupportedAndroidVersionLong": "此功能需要較新的 Android 版本。請檢查更新或 Lineage OS 支援。",
     "usersMustKnock": "使用者必須敲門",
     "knock": "敲門",
     "whyIsThisMessageEncrypted": "為什麼這條訊息無法讀取？",
-    "noKeyForThisMessage": "如果訊息是在您登入此裝置之前傳送的，就可能會發生這種情況。\n\n也有可能是傳送者已經封鎖了您的裝置，或者網絡連接出了問題。\n\n如果您能在另一個會話中讀取該訊息，那麼您可以從中轉移訊息！前往設定 > 裝置，並確保您的裝置已相互驗證。當您下次打開房間且兩個會話都在前景時，密鑰將自動傳輸。\n\n不想在登出或切換裝置時丟失密鑰？請確保您已在設定中啟用了聊天室備份。",
+    "noKeyForThisMessage": "如果訊息是在您登入此裝置之前傳送的，就可能會發生這種情況。\n\n也有可能是傳送者已經封鎖了您的裝置，或者網路連接出了問題。\n\n如果您能在另一個會話中讀取該訊息，那麼您可以從中轉移訊息！前往設定 > 裝置，並確保您的裝置已相互驗證。當您下次打開房間且兩個會話都在前景時，金鑰將自動傳輸。\n\n不想在登出或切換裝置時丟失金鑰？請確保您已在設定中啟用了聊天室備份。",
     "newSpaceDescription": "空間允許您整合您的聊天室並建立私人或公開社群。",
     "invalidInput": "無效的輸入！",
     "verifyOtherUser": "🔐 驗證其他使用者",
     "verifyOtherUserDescription": "如果您驗證了另一個使用者，您可以確定您真正與誰通信。💪\n\n當您開始驗證時，您和另一個使用者將在應用程式中看到一個彈出視窗。在那裡，您將看到一系列的表情符號或數字，您需要相互比較。\n\n最好的方式是見面或開始視訊通話。👭",
-    "requestedKeyVerification": "{sender} 請求了密鑰驗證",
+    "requestedKeyVerification": "{sender} 請求了金鑰驗證",
     "@requestedKeyVerification": {
         "type": "String",
         "placeholders": {
@@ -2163,7 +2163,7 @@
             }
         }
     },
-    "userLevel": "{level} - 用戶",
+    "userLevel": "{level} - 使用者",
     "@userLevel": {
         "type": "String",
         "placeholders": {
@@ -2196,7 +2196,7 @@
         }
     },
     "loginWithMatrixId": "以Matrix-ID登入",
-    "inviteOtherUsers": "邀請其他用戶進入本聊天",
+    "inviteOtherUsers": "邀請其他使用者進入本聊天",
     "sendRoomNotifications": "傳送一條 @room 群提醒",
     "updateInstalled": "🎉已成功安裝{version}版本!",
     "@updateInstalled": {
@@ -2228,8 +2228,8 @@
     "calculatingFileSize": "正在計算檔案大小…",
     "setWallpaper": "設定背景樣式",
     "noContactInformationProvided": "伺服器沒有提供任何有效的聯絡資訊",
-    "contactServerAdmin": "聯繫伺服器管理員",
-    "contactServerSecurity": "聯繫伺服器安管",
+    "contactServerAdmin": "聯絡伺服器管理員",
+    "contactServerSecurity": "聯絡伺服器安管",
     "continueText": "繼續",
     "blur": "模糊:",
     "synchronizingPleaseWaitCounter": " 同步中… ({percentage}%)",
@@ -2244,19 +2244,19 @@
     "contentNotificationSettings": "內容通知設定",
     "generalNotificationSettings": "常規通知設定",
     "roomNotificationSettings": "聊天室通知設定",
-    "userSpecificNotificationSettings": "用戶特定通知設定",
+    "userSpecificNotificationSettings": "使用者特定通知設定",
     "otherNotificationSettings": "其他通知設定",
-    "notificationRuleContainsUserName": "包含用户名稱",
-    "notificationRuleContainsUserNameDescription": "當訊息帶有用户名稱時通知用戶。",
+    "notificationRuleContainsUserName": "包含使用者名稱",
+    "notificationRuleContainsUserNameDescription": "當訊息帶有使用者名稱時通知使用者。",
     "notificationRuleMaster": "靜音所有通知",
     "notificationRuleMasterDescription": "覆蓋所有其他規則並禁止所有通知。",
     "notificationRuleInviteForMe": "邀請我",
-    "notificationRuleSuppressNoticesDescription": "隱藏來自bot等的自動化消息。",
-    "notificationRuleSuppressNotices": "隱藏自動化消息",
+    "notificationRuleSuppressNoticesDescription": "隱藏來自機器人等的自動化訊息。",
+    "notificationRuleSuppressNotices": "隱藏自動化訊息",
     "notificationRuleMemberEvent": "成員事件",
     "notificationRuleMemberEventDescription": "隱藏成員事件的通知。",
-    "notificationRuleIsUserMention": "用户提及",
-    "notificationRuleInviteForMeDescription": "當用户被邀請到聊天室時，通知他們。",
+    "notificationRuleIsUserMention": "使用者提及",
+    "notificationRuleInviteForMeDescription": "當使用者被邀請到聊天室時，通知他們。",
     "commandHint_roomupgrade": "升級此聊天室至指定版本",
     "serverInformation": "伺服器資訊 ：",
     "name": "名稱",
@@ -2280,7 +2280,7 @@
     "strikeThrough": "刪除線",
     "pleaseFillOut": "請填充",
     "invalidUrl": "無效 url",
-    "appWantsToUseForLoginDescription": "你特此允許該應用程式和網站分享關於你的信息。",
+    "appWantsToUseForLoginDescription": "你特此允許該應用程式和網站分享關於你的資訊。",
     "open": "打開",
     "waitingForServer": "等待伺服器中...",
     "previous": "上一個",
@@ -2289,25 +2289,25 @@
     "addLink": "插入連結",
     "notificationRuleContainsDisplayName": "包含顯示名稱",
     "notificationRuleRoomnotif": "聊天室通知",
-    "notificationRuleIsRoomMentionDescription": "當有聊天室提及時通知用户。",
-    "notificationRuleRoomOneToOneDescription": "在一對一聊天室中通知用户收到訊息。",
+    "notificationRuleIsRoomMentionDescription": "當有聊天室提及時通知使用者。",
+    "notificationRuleRoomOneToOneDescription": "在一對一聊天室中通知使用者收到訊息。",
     "notificationRuleServerAcl": "隱藏伺服器 ACL 事件",
-    "notificationRuleContainsDisplayNameDescription": "當訊息包含用户的顯示名稱時通知用户。",
+    "notificationRuleContainsDisplayNameDescription": "當訊息包含使用者的顯示名稱時通知使用者。",
     "notificationRuleIsRoomMention": "聊天室提及",
-    "notificationRuleRoomnotifDescription": "當訊息包含 \"@room\" 時通知用户。",
+    "notificationRuleRoomnotifDescription": "當訊息包含 \"@room\" 時通知使用者。",
     "notificationRuleTombstone": "墓碑",
-    "notificationRuleCallDescription": "通知用户有來電。",
+    "notificationRuleCallDescription": "通知使用者有來電。",
     "notificationRuleEncryptedRoomOneToOne": "一對一加密聊天室",
-    "notificationRuleEncryptedRoomOneToOneDescription": "通知用户一對一加密聊天室的訊息。",
+    "notificationRuleEncryptedRoomOneToOneDescription": "通知使用者一對一加密聊天室的訊息。",
     "notificationRuleRoomOneToOne": "一對一聊天室",
     "notificationRuleMessage": "訊息",
     "notificationRuleServerAclDescription": "隱藏伺服器 ACL 事件的通知。",
-    "notificationRuleMessageDescription": "通知用户一般訊息。",
+    "notificationRuleMessageDescription": "通知使用者一般訊息。",
     "notificationRuleEncrypted": "已加密",
-    "notificationRuleEncryptedDescription": "在已加密房間內通知用户訊息。",
+    "notificationRuleEncryptedDescription": "在已加密房間內通知使用者訊息。",
     "notificationRuleJitsi": "Jitsi",
-    "notificationRuleJitsiDescription": "通知用户 Jitsi 小部件事件。",
-    "unknownPushRule": "未知推送規則 '{rule}'",
+    "notificationRuleJitsiDescription": "通知使用者 Jitsi 小工具事件。",
+    "unknownPushRule": "未知推播規則 '{rule}'",
     "@unknownPushRule": {
         "type": "String",
         "placeholders": {
@@ -2327,7 +2327,7 @@
     "takeAPhoto": "拍攝照片",
     "optionalMessage": "(可選）訊息...",
     "notSupportedOnThisDevice": "此裝置不受支援",
-    "notificationRuleTombstoneDescription": "通知用户有關房間解散的訊息。",
+    "notificationRuleTombstoneDescription": "通知使用者有關房間解散的訊息。",
     "notificationRuleReaction": "心情回應",
     "notificationRuleReactionDescription": "關閉心情回應通知。",
     "notificationRuleRoomServerAcl": "聊天室伺服器 ACL",
@@ -2421,9 +2421,9 @@
     },
     "checkList": "清單",
     "sentVoiceMessage": "🎙️ {duration} - 來自 {sender} 的語音訊息",
-    "commandHint_logout": "登出當前裝置",
+    "commandHint_logout": "登出目前裝置",
     "commandHint_logoutall": "登出所有活動裝置",
-    "displayNavigationRail": "在移動裝置上顯示導航欄",
+    "displayNavigationRail": "在行動裝置上顯示導覽列",
     "customReaction": "自定義回應",
     "moreEvents": "更多事件",
     "declineInvitation": "拒絕邀請",
@@ -2458,7 +2458,7 @@
     "stickerPackName": "貼紙包名",
     "attribution": "作者",
     "skipChatBackup": "跳過聊天備份",
-    "skipChatBackupWarning": "確定嗎？不開啟聊天備份，如果切換裝置可能無法訪問訊息。",
+    "skipChatBackupWarning": "確定嗎？不開啟聊天備份，如果切換裝置可能無法存取訊息。",
     "changedTheChatDescription": "{username} 更改了聊天描述",
     "changedTheChatName": "{username} 更改了聊天名",
     "noMoreResultsFound": "未找到更多結果",
@@ -2472,9 +2472,9 @@
     "advancedConfigs": "高階配置",
     "advancedConfigurations": "高階配置",
     "signIn": "登入",
-    "createNewAccount": "建立新賬戶",
-    "signUpGreeting": "Wumii 是去中心化的！選擇您希望建立賬戶的伺服器！",
-    "signInGreeting": "已經有 Matrix 賬戶了？歡迎回來！選擇 homeserver 登入。",
+    "createNewAccount": "建立新帳號",
+    "signUpGreeting": "Wumii 是去中心化的！選擇您希望建立帳號的伺服器！",
+    "signInGreeting": "已經有 Matrix 帳號了？歡迎回來！選擇 homeserver 登入。",
     "theProcessWasCanceled": "過程被取消。",
     "join": "加入",
     "searchOrEnterHomeserverAddress": "搜尋或輸入 homeserver 地址",
@@ -2489,7 +2489,7 @@
     "owner": "所有者",
     "mute": "靜音",
     "createNewChat": "新建聊天",
-    "reset": "重置",
+    "reset": "重設",
     "supportFluffyChat": "支援 Wumii",
     "support": "支援",
     "setLowPriority": "設定低優先順序",
@@ -2534,7 +2534,7 @@
     "deviceIdentityKey": "裝置身份金鑰",
     "showMore": "顯示更多",
     "showLess": "顯示較少",
-    "restoreBootstrapEmptyDevicesDescription": "請輸入密碼短語或恢復金鑰來驗證此裝置並獲得訪問加密訊息備份的許可權。",
+    "restoreBootstrapEmptyDevicesDescription": "請輸入密碼短語或恢復金鑰來驗證此裝置並獲得存取加密訊息備份的許可權。",
     "@restoreBootstrapEmptyDevicesDescription": {
         "type": "String",
         "placeholders": {}
@@ -2544,7 +2544,7 @@
         "type": "String",
         "placeholders": {}
     },
-    "resetAccount": "重置賬戶",
+    "resetAccount": "重設帳號",
     "@resetAccount": {
         "type": "String",
         "placeholders": {}
@@ -2554,7 +2554,7 @@
         "type": "String",
         "placeholders": {}
     },
-    "resetCryptoIdentity": "重置加密身份",
+    "resetCryptoIdentity": "重設加密身份",
     "@resetCryptoIdentity": {
         "type": "String",
         "placeholders": {}
@@ -2584,7 +2584,7 @@
         "type": "String",
         "placeholders": {}
     },
-    "resetAccountWarning": "重置賬戶會造成永遠無法訪問舊訊息。需要再次驗證所有當前裝置。請在沒有其他裝置來驗證會話且丟失恢復金鑰和密碼短語時才執行此操作！",
+    "resetAccountWarning": "重設帳號會造成永遠無法存取舊訊息。需要再次驗證所有目前裝置。請在沒有其他裝置來驗證會話且丟失恢復金鑰和密碼短語時才執行此操作！",
     "@resetAccountWarning": {
         "type": "String",
         "placeholders": {}
@@ -2680,7 +2680,7 @@
     "edited": "(已編輯)",
     "couldNotBeSent": "無法傳送",
     "yesterday": "昨天",
-    "resetRecoveryKey": "重置恢復金鑰",
+    "resetRecoveryKey": "重設恢復金鑰",
     "pleaseEnter6Digits": "請輸入 6 位數字來啟用應用鎖。",
     "disableAppLock": "禁用應用鎖",
     "disableAppLockAreYouSure": "確定要禁用應用鎖嗎？",
@@ -2689,7 +2689,7 @@
     "biometricsDescription": "藉助生物識別身份認證，你可以用臉或指紋解鎖應用。該功能是否可用取決於你的裝置。",
     "useAppLock": "使用應用鎖",
     "unlockWithBiometrics": "用生物識別身份認證解鎖",
-    "resetPin": "重置 pin 碼",
+    "resetPin": "重設 pin 碼",
     "forwardCountMessages": "轉發 {count, plural, =1{條訊息} other{{count} 條訊息}}？",
     "@forwardCountMessages": {
         "placeholders": {
@@ -2767,7 +2767,7 @@
     "compressingVideo": "正在壓縮影片…",
     "shareCrashReports": "分享崩潰報告",
     "shareCrashReportsDescription": "自動與開發者分享崩潰報告？",
-    "videoCallsBetaWarning": "視訊通話是測試功能。可能有故障或意外行為。我們可以聆聽您的反饋。",
+    "videoCallsBetaWarning": "視訊通話是測試功能。可能有故障或意外行為。我們可以聆聽您的回饋。",
     "countActiveCallMembers": "{count} 名活躍通話成員",
     "@countActiveCallMembers": {
         "placeholders": {
@@ -2805,7 +2805,7 @@
             }
         }
     },
-    "accountsAndSettings": "賬戶和設定",
+    "accountsAndSettings": "帳號和設定",
     "@accountsAndSettings": {
         "type": "String",
         "placeholders": {}
