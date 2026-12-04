@@ -32,4 +32,7 @@ class BootstrapViewModelState {
   bool passphraseOrRecoveryKeyEntered = false;
   bool recoveryKeyDownloaded = false;
   bool recoveryKeyStoredInSecureStorage = false;
+
+  /// Wumii: where the recovery key file was saved automatically, if it was.
+  String? recoveryKeySavedPath;
 }

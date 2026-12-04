@@ -5,7 +5,6 @@
 
 import 'package:fluffychat/config/setting_keys.dart';
 import 'package:fluffychat/l10n/l10n.dart';
-import 'package:fluffychat/pages/intro/flows/restore_backup_flow.dart';
 import 'package:fluffychat/utils/platform_infos.dart';
 import 'package:fluffychat/widgets/layouts/login_scaffold.dart';
 import 'package:fluffychat/widgets/matrix.dart';
@@ -46,23 +45,8 @@ class IntroPage extends StatelessWidget {
           PopupMenuButton(
             useRootNavigator: true,
             itemBuilder: (_) => [
-              PopupMenuItem(
-                onTap: isLoading ? null : () => restoreBackupFlow(context),
-                child: Row(
-                  mainAxisSize: .min,
-                  spacing: 12,
-                  children: [
-                    const Icon(Icons.import_export_outlined),
-                    Expanded(
-                      child: Text(
-                        L10n.of(context).hydrate,
-                        maxLines: 1,
-                        overflow: .ellipsis,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              // Wumii: "restore from backup file" removed together with the
+              // session export in the security settings.
               // Wumii: the privacy policy link lives on the About page.
               PopupMenuItem(
                 onTap: () => PlatformInfos.showDialog(context),

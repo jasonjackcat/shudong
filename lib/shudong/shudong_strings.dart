@@ -51,6 +51,12 @@ class ShudongStrings {
   String get aboutTermsSubtitle =>
       _zh ? '使用 Wumii 的規則' : 'The rules for using Wumii';
   String get aboutWebsiteTitle => _zh ? '官方網站' : 'Website';
+  String recoveryKeyAutoSaved(String path) => _zh
+      ? '✓ 已自動存一份到這支手機的「$path」，也存進了這支手機的安全儲存區。手機壞掉或遺失時這兩份都會不見，所以還是要另外備份。'
+      : '✓ A copy was saved automatically to "$path" and to this phone\'s secure storage. Both are lost with the phone, so please keep another copy elsewhere.';
+  String get keyBackupSubtitle => _zh
+      ? '換手機或重裝 App 時，用復原密鑰找回以前的訊息'
+      : 'Restore your old messages with your recovery key on a new device';
   String get aboutCreditsTitle => _zh ? '授權與致謝' : 'License & credits';
   String aboutCredits(String app, String source) => _zh
       ? '$app 以開源聊天 App FluffyChat 為基礎修改，依 GNU AGPL v3 或更新版本授權釋出。'

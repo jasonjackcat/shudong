@@ -6,6 +6,7 @@
 import 'package:async/async.dart';
 import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/l10n/l10n.dart';
+import 'package:fluffychat/shudong/shudong_strings.dart';
 import 'package:fluffychat/utils/fluffy_share.dart';
 import 'package:fluffychat/utils/platform_infos.dart';
 import 'package:fluffychat/widgets/avatar.dart';
@@ -172,6 +173,7 @@ class SettingsView extends StatelessWidget {
               value: controller.cryptoIdentityConnected == true,
               secondary: const Icon(Icons.backup_outlined),
               title: Text(L10n.of(context).chatBackup),
+              subtitle: Text(ShudongStrings.of(context).keyBackupSubtitle),
               onChanged: controller.firstRunBootstrapAction,
               contentPadding: EdgeInsets.only(left: 16, right: 8),
             ),

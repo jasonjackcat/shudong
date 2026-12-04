@@ -5,6 +5,7 @@
 
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/pages/bootstrap/view_model/bootstrap_view_model.dart';
+import 'package:fluffychat/shudong/shudong_strings.dart';
 import 'package:fluffychat/utils/fluffy_share.dart';
 import 'package:fluffychat/utils/platform_infos.dart';
 import 'package:material_ui/material_ui.dart';
@@ -19,6 +20,15 @@ class StoreRecoveryKeyView extends StatelessWidget {
       padding: const EdgeInsets.all(16.0),
       children: [
         Text(L10n.of(context).storeRecoveryKeyDescription),
+        if (viewModel.value.recoveryKeySavedPath != null) ...[
+          const SizedBox(height: 12),
+          Text(
+            ShudongStrings.of(
+              context,
+            ).recoveryKeyAutoSaved(viewModel.value.recoveryKeySavedPath!),
+            style: TextStyle(color: Theme.of(context).colorScheme.primary),
+          ),
+        ],
         const SizedBox(height: 16),
         TextField(
           // TODO: Dispose this

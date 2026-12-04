@@ -310,7 +310,7 @@
         "type": "String",
         "placeholders": {}
     },
-    "chatBackup": "備份聊天室",
+    "chatBackup": "加密金鑰備份",
     "@chatBackup": {
         "type": "String",
         "placeholders": {}
@@ -1622,7 +1622,7 @@
     "discover": "發現",
     "sender": "傳送者",
     "blockUsername": "無視使用者名稱",
-    "noBackupWarning": "警告！如果不啟用聊天室備份，您將失去對加密訊息的存取。強烈建議在登出前先啟用聊天室備份。",
+    "noBackupWarning": "警告！如果不啟用加密金鑰備份，您將失去對加密訊息的存取。強烈建議在登出前先啟用加密金鑰備份。",
     "addChatOrSubSpace": "新增聊天室或子空間",
     "thisDevice": "這個裝置：",
     "commandHint_markasdm": "將給定的 Matrix ID 標示為直接訊息房間",
@@ -2125,7 +2125,7 @@
     "usersMustKnock": "使用者必須敲門",
     "knock": "敲門",
     "whyIsThisMessageEncrypted": "為什麼這條訊息無法讀取？",
-    "noKeyForThisMessage": "如果訊息是在您登入此裝置之前傳送的，就可能會發生這種情況。\n\n也有可能是傳送者已經封鎖了您的裝置，或者網路連接出了問題。\n\n如果您能在另一個會話中讀取該訊息，那麼您可以從中轉移訊息！前往設定 > 裝置，並確保您的裝置已相互驗證。當您下次打開房間且兩個會話都在前景時，金鑰將自動傳輸。\n\n不想在登出或切換裝置時丟失金鑰？請確保您已在設定中啟用了聊天室備份。",
+    "noKeyForThisMessage": "如果訊息是在您登入此裝置之前傳送的，就可能會發生這種情況。\n\n也有可能是傳送者已經封鎖了您的裝置，或者網路連接出了問題。\n\n如果您能在另一個會話中讀取該訊息，那麼您可以從中轉移訊息！前往設定 > 裝置，並確保您的裝置已相互驗證。當您下次打開房間且兩個會話都在前景時，金鑰將自動傳輸。\n\n不想在登出或切換裝置時丟失金鑰？請確保您已在設定中啟用了加密金鑰備份。",
     "newSpaceDescription": "空間允許您整合您的聊天室並建立私人或公開社群。",
     "invalidInput": "無效的輸入！",
     "verifyOtherUser": "🔐 驗證其他使用者",
@@ -2182,7 +2182,7 @@
         }
     },
     "doesNotSeemToBeAValidHomeserver": "似乎不是能匹配的歸屬伺服器。伺服器域名打錯了嗎？",
-    "noticeChatBackupDeviceVerification": "注意：當您將所有裝置連線到聊天備份時，它們會自動驗證。",
+    "noticeChatBackupDeviceVerification": "注意：當您將所有裝置連線到加密金鑰備份時，它們會自動驗證。",
     "sendCanceled": "傳送取消",
     "changelog": "變更日誌",
     "changeTheCanonicalRoomAlias": "變更公開聊天室的主要地址",
@@ -2457,8 +2457,8 @@
     "newStickerPack": "新增貼圖包",
     "stickerPackName": "貼圖包名稱",
     "attribution": "作者",
-    "skipChatBackup": "跳過聊天備份",
-    "skipChatBackupWarning": "確定嗎？不開啟聊天備份，如果切換裝置可能無法存取訊息。",
+    "skipChatBackup": "跳過加密金鑰備份",
+    "skipChatBackupWarning": "確定嗎？不開啟加密金鑰備份，如果切換裝置可能無法存取訊息。",
     "changedTheChatDescription": "{username} 更改了聊天描述",
     "changedTheChatName": "{username} 更改了聊天名",
     "noMoreResultsFound": "未找到更多結果",
@@ -2629,7 +2629,7 @@
         "type": "String",
         "placeholders": {}
     },
-    "storeRecoveryKeyDescription": "請寫下恢復金鑰以便恢復加密訊息和加密身份。",
+    "storeRecoveryKeyDescription": "這組復原密鑰是換手機時找回舊訊息的唯一方法，我們無法幫你找回。請另外存一份到手機以外的地方（例如雲端硬碟、密碼管理器，或抄在紙上）。",
     "@storeRecoveryKeyDescription": {
         "type": "String",
         "placeholders": {}

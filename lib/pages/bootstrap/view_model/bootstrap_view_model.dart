@@ -164,6 +164,8 @@ class BootstrapViewModel extends ValueNotifier<BootstrapViewModelState> {
         Logs().i('Mark all megolm sessions as needing upload...');
         await client.database.markInboundGroupSessionsAsNeedingUpload();
       }
+
+      await _autoSaveRecoveryKey();
     } catch (e, s) {
       if (!context.mounted) return;
       ErrorReporter(
@@ -278,13 +280,51 @@ class BootstrapViewModel extends ValueNotifier<BootstrapViewModelState> {
     if (context.mounted) await unlock(context);
   }
 
+  String get _recoveryKeyFileName {
+    final now = DateTime.now();
+    String two(int n) => n.toString().padLeft(2, '0');
+    final user = client.userID?.localpart ?? 'wumii';
+    return 'Wumii-復原密鑰-$user-'
+        '${now.year}${two(now.month)}${two(now.day)}-${two(now.hour)}${two(now.minute)}.txt';
+  }
+
+  static const _downloadsChannel = MethodChannel(
+    'com.jasonjackcat.wumii/downloads',
+  );
+
+  /// Wumii: right after a new recovery key is created, keep a copy in the
+  /// Android KeyStore and in the phone's "Download/Wumii" folder, so users
+  /// who just tap "next" still have it. The file holds only the key, so it
+  /// can be opened again with "open recovery key file".
+  Future<void> _autoSaveRecoveryKey() async {
+    final key = value.recoveryKey;
+    if (key == null || !PlatformInfos.isAndroid) return;
+    try {
+      await toggleRecoveryKeyStoredInSecureStorage(true);
+    } catch (e, s) {
+      Logs().w('Unable to store recovery key in the keystore', e, s);
+    }
+    try {
+      final path = await _downloadsChannel.invokeMethod<String>('saveText', {
+        'name': _recoveryKeyFileName,
+        'text': key,
+      });
+      if (path != null) {
+        value.recoveryKeySavedPath = path;
+        value.recoveryKeyDownloaded = true;
+      }
+    } catch (e, s) {
+      Logs().w('Unable to save recovery key file', e, s);
+    }
+    notifyListeners();
+  }
+
   Future<void> toggleRecoveryKeyDownloaded(
     bool? downloaded,
     BuildContext context,
   ) async {
     final path = await FilePicker.saveFile(
-      fileName:
-          'Shudong-Recovery-Key-${DateTime.now().toIso8601String()}.txt',
+      fileName: _recoveryKeyFileName,
       bytes: Uint8List.fromList(value.recoveryKey!.codeUnits),
     );
     if (path == null) return;

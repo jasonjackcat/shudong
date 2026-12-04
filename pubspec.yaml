@@ -9,7 +9,7 @@ publish_to: none
 # Wumii version: bump it for every build handed to friends
 # (x.y.z: z = fixes, y = new features). The build number after + must
 # always increase, or Android refuses to install the update.
-version: 1.0.3+3584
+version: 1.0.4+3585
 
 environment:
   sdk: ">=3.11.1 <4.0.0"
