@@ -64,7 +64,7 @@ Future<void> pushHelper(
     _pendingMediaEvent = null;
     if (mediaEvent != null) {
       await autoSaveMedia(mediaEvent).timeout(
-        const Duration(seconds: 60),
+        const Duration(minutes: 2),
         onTimeout: () => Logs().w('ZUPI: saving media timed out'),
       );
       await cleanOldMedia();

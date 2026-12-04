@@ -1,10 +1,10 @@
 {
-    "name": "ZUPI",
-    "short_name": "ZUPI",
+    "name": "Wumii",
+    "short_name": "Wumii",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#FFFFFF",
-    "theme_color": "#845EF7",
+    "theme_color": "#FF7A5A",
     "description": "The cutest messenger in the Matrix network",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,

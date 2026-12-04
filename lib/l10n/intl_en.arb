@@ -986,7 +986,7 @@
         "type": "String",
         "placeholders": {}
     },
-    "inviteText": "{username} invited you to ZUPI.\n1. Ask {username} for the app and your account\n2. Sign in\n3. Open the invite link:\n{link}",
+    "inviteText": "{username} invited you to Wumii.\n1. Ask {username} for the app and your account\n2. Sign in\n3. Open the invite link:\n{link}",
     "@inviteText": {
         "type": "String",
         "placeholders": {
@@ -1147,7 +1147,7 @@
         "type": "String",
         "placeholders": {}
     },
-    "newMessageInFluffyChat": "💬 New message in ZUPI",
+    "newMessageInFluffyChat": "💬 New message in Wumii",
     "@newMessageInFluffyChat": {
         "type": "String",
         "placeholders": {}
@@ -2542,7 +2542,7 @@
     "advancedConfigurations": "Advanced configurations",
     "signIn": "Sign in",
     "createNewAccount": "Create new account",
-    "signUpGreeting": "ZUPI is decentralized! Select a server where you want to create your account and let's go!",
+    "signUpGreeting": "Wumii is decentralized! Select a server where you want to create your account and let's go!",
     "signInGreeting": "You already have an account in Matrix? Welcome back! Select your homeserver and sign in.",
     "theProcessWasCanceled": "The process was canceled.",
     "join": "Join",
@@ -2562,7 +2562,7 @@
     },
     "createNewChat": "Create new chat",
     "reset": "Reset",
-    "supportFluffyChat": "Support ZUPI",
+    "supportFluffyChat": "Support Wumii",
     "support": "Support",
     "setLowPriority": "Set low priority",
     "unsetLowPriority": "Unset low priority",
@@ -2572,7 +2572,7 @@
     "tagName": "Tag name",
     "createNewTag": "Create new tag",
     "hideRoomsInSpaces": "Hide rooms that are in a space",
-    "possibleByYou": "ZUPI is a private chat app for friends, based on the open-source FluffyChat.",
+    "possibleByYou": "Wumii is a private chat app for friends, based on the open-source FluffyChat.",
     "showThumbnailsInTimeline": "Show thumbnails of images and videos",
     "appSubtitle": "Secure [matrix] Communication",
     "appDescription": "A private, encrypted chat app for friends.",
@@ -2656,7 +2656,7 @@
         "type": "String",
         "placeholders": {}
     },
-    "newPassphraseDescription": "ZUPI uses end to end encryption. To not lose your messages, please choose a strong passphrase to secure your crypto identity and your encrypted message backup.",
+    "newPassphraseDescription": "Wumii uses end to end encryption. To not lose your messages, please choose a strong passphrase to secure your crypto identity and your encrypted message backup.",
     "@newPassphraseDescription": {
         "type": "String",
         "placeholders": {}

@@ -766,7 +766,7 @@
         "type": "String",
         "placeholders": {}
     },
-    "inviteText": "{username} вас позива у ZUPI. \n1. Инсталирајте ZUPI: https://github.com/jasonjackcat/shudong \n2. Региструјте се или пријавите \n3. Отворите везу позивнице: {link}",
+    "inviteText": "{username} вас позива у Wumii. \n1. Инсталирајте Wumii: https://github.com/jasonjackcat/shudong \n2. Региструјте се или пријавите \n3. Отворите везу позивнице: {link}",
     "@inviteText": {
         "type": "String",
         "placeholders": {
@@ -913,7 +913,7 @@
         "type": "String",
         "placeholders": {}
     },
-    "newMessageInFluffyChat": "Нова порука — ZUPI",
+    "newMessageInFluffyChat": "Нова порука — Wumii",
     "@newMessageInFluffyChat": {
         "type": "String",
         "placeholders": {}
@@ -948,7 +948,7 @@
         "type": "String",
         "placeholders": {}
     },
-    "noGoogleServicesWarning": "Чини се да немате Гугл услуге на телефону. То је добра одлука за вашу приватност! Да би се протурале нотификације у ZUPI, препоручујемо коришћење https://microg.org/ или https://unifiedpush.org/",
+    "noGoogleServicesWarning": "Чини се да немате Гугл услуге на телефону. То је добра одлука за вашу приватност! Да би се протурале нотификације у Wumii, препоручујемо коришћење https://microg.org/ или https://unifiedpush.org/",
     "@noGoogleServicesWarning": {
         "type": "String",
         "placeholders": {}

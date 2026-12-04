@@ -131,7 +131,9 @@ Future<MatrixSdkDatabase> _constructDatabase(String clientName) async {
   return await MatrixSdkDatabase.init(
     clientName,
     database: database,
-    maxFileSize: 1000 * 1000 * 10,
+    // ZUPI: keep files up to the server's upload limit (50 MB) on the phone,
+    // because the server deletes them after a day.
+    maxFileSize: 1000 * 1000 * 60,
     fileStorageLocation: fileStorageLocation?.uri,
     // ZUPI: old files are removed by media_keeper.dart according to the
     // user's "keep media on this phone" setting, not after a fixed 30 days.

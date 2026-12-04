@@ -714,7 +714,7 @@
             }
         }
     },
-    "inviteText": "{username} v-a invitat la ZUPI.\n1. Instalați ZUPI: https://github.com/jasonjackcat/shudong\n2. Înregistrați-vă sau conectați-vă\n3. Deschideți invitația: {link}",
+    "inviteText": "{username} v-a invitat la Wumii.\n1. Instalați Wumii: https://github.com/jasonjackcat/shudong\n2. Înregistrați-vă sau conectați-vă\n3. Deschideți invitația: {link}",
     "@inviteText": {
         "type": "String",
         "placeholders": {
@@ -1075,7 +1075,7 @@
         "type": "String",
         "placeholders": {}
     },
-    "noGoogleServicesWarning": "Se pare că nu aveți serviciile google pe dispozitivul vostru. Această decizie este bună pentru confidențialitatea voastră! Să primiți notificari push în ZUPI vă recomandăm https://microg.org/ sau https://unifiedpush.org/.",
+    "noGoogleServicesWarning": "Se pare că nu aveți serviciile google pe dispozitivul vostru. Această decizie este bună pentru confidențialitatea voastră! Să primiți notificari push în Wumii vă recomandăm https://microg.org/ sau https://unifiedpush.org/.",
     "@noGoogleServicesWarning": {
         "type": "String",
         "placeholders": {}
@@ -1259,7 +1259,7 @@
         "type": "String",
         "placeholders": {}
     },
-    "newMessageInFluffyChat": "💬 Mesaj nou în ZUPI",
+    "newMessageInFluffyChat": "💬 Mesaj nou în Wumii",
     "@newMessageInFluffyChat": {
         "type": "String",
         "placeholders": {}

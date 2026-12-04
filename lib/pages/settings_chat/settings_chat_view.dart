@@ -42,11 +42,6 @@ class SettingsChatView extends StatelessWidget {
                 setting: AppSettings.renderHtml,
               ),
               SettingsSwitchListTile.adaptive(
-                title: L10n.of(context).hideRedactedMessages,
-                subtitle: L10n.of(context).hideRedactedMessagesBody,
-                setting: AppSettings.hideRedactedEvents,
-              ),
-              SettingsSwitchListTile.adaptive(
                 title: L10n.of(context).hideRoomsInSpaces,
                 setting: AppSettings.hideRoomsInSpaces,
               ),
@@ -139,7 +134,7 @@ class SettingsChatView extends StatelessWidget {
                 ListTile(
                   // ZUPI: how long received images stay on this phone.
                   leading: const Icon(Icons.photo_library_outlined),
-                  title: const Text('圖片保留在手機的時間'),
+                  title: const Text('圖片和檔案保留在手機的時間'),
                   subtitle: Text(MediaKeepDuration.current.description),
                   trailing: Text(MediaKeepDuration.current.label),
                   onTap: () async {
@@ -147,7 +142,7 @@ class SettingsChatView extends StatelessWidget {
                     final picked = await showDialog<MediaKeepDuration>(
                       context: context,
                       builder: (context) => SimpleDialog(
-                        title: const Text('圖片保留在手機的時間'),
+                        title: const Text('圖片和檔案保留在手機的時間'),
                         children: [
                           const Padding(
                             padding: EdgeInsets.symmetric(horizontal: 24),

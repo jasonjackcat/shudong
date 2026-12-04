@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Replace FluffyChat (and our old name 樹洞) in all ARB translation files with ZUPI.
+"""Replace FluffyChat (and our old name 樹洞) in all ARB translation files with Wumii.
 
 Run from the repo root:  python scripts/shudong/rebrand_strings.py
 Safe to run again after merging upstream translations.
@@ -10,7 +10,7 @@ import re
 from collections import OrderedDict
 
 L10N = pathlib.Path("lib/l10n")
-APP = "ZUPI"
+APP = "Wumii"
 # Earlier names of this fork that should also be replaced
 OLD_NAMES = ["樹洞"]
 REPO = "https://github.com/jasonjackcat/shudong"

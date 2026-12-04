@@ -328,8 +328,11 @@ class ChatListItem extends StatelessWidget {
                                 plaintextBody: true,
                                 removeMarkdown: true,
                               );
+                              // ZUPI: no "message deleted" preview either.
+                              if (lastEvent?.redacted == true) body = '';
                               if (lastEvent != null &&
                                   body != null &&
+                                  body.isNotEmpty &&
                                   (!isDirectChat ||
                                       directChatMatrixId !=
                                           room.lastEvent?.senderId)) {

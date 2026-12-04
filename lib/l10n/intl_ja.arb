@@ -697,7 +697,7 @@
         "type": "String",
         "placeholders": {}
     },
-    "inviteText": "{username}があなたをZUPIに招待しました。\n1. ZUPIをインストール:　https://github.com/jasonjackcat/shudong \n2. アカウントの作成、またはサインインを行う\n3. 招待リンクを開く\n {link}",
+    "inviteText": "{username}があなたをWumiiに招待しました。\n1. Wumiiをインストール:　https://github.com/jasonjackcat/shudong \n2. アカウントの作成、またはサインインを行う\n3. 招待リンクを開く\n {link}",
     "@inviteText": {
         "type": "String",
         "placeholders": {
@@ -844,7 +844,7 @@
         "type": "String",
         "placeholders": {}
     },
-    "newMessageInFluffyChat": "💬 ZUPIに新しいメッセージがあります",
+    "newMessageInFluffyChat": "💬 Wumiiに新しいメッセージがあります",
     "@newMessageInFluffyChat": {
         "type": "String",
         "placeholders": {}
@@ -2235,6 +2235,6 @@
     "report": "レポート",
     "signIn": "ログイン",
     "createNewAccount": "アカウントを作成",
-    "signUpGreeting": "ZUPIは分散型です！アカウントを作成したいサーバーを選択して、さあ始めましょう！",
+    "signUpGreeting": "Wumiiは分散型です！アカウントを作成したいサーバーを選択して、さあ始めましょう！",
     "sendReadReceipts": "既読通知を送信"
 }

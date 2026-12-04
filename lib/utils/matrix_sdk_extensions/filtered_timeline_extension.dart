@@ -37,8 +37,8 @@ extension IsStateExtension on Event {
       // event types to hide: redaction and reaction events
       // if a reaction has been redacted we also want it to be hidden in the timeline
       !{EventTypes.Reaction, EventTypes.Redaction}.contains(type) &&
-      // if we enabled to hide all redacted events, don't show those
-      (!AppSettings.hideRedactedEvents.value || !redacted) &&
+      // ZUPI: deleted messages disappear without a "message deleted" notice
+      !redacted &&
       // if we enabled to hide all unknown events, don't show those
       (!AppSettings.hideUnknownEvents.value || isEventTypeKnown);
 

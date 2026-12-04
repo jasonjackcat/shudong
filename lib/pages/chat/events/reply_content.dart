@@ -35,6 +35,8 @@ class ReplyContent extends StatelessWidget {
     final displayEvent = timeline != null
         ? replyEvent.getDisplayEvent(timeline)
         : replyEvent;
+    // ZUPI: a reply to a deleted message shows no quote of it.
+    if (displayEvent.redacted) return const SizedBox.shrink();
     const fontSize = AppConfig.messageFontSize;
     final color = theme.brightness == Brightness.dark
         ? theme.colorScheme.onTertiaryContainer

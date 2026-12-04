@@ -2,9 +2,9 @@
 SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
-# ZUPI 隱私說明
+# Wumii 隱私說明
 
-ZUPI 是朋友之間使用的私人聊天 App，伺服器由管理者自己架設，不是商業服務。
+Wumii 是朋友之間使用的私人聊天 App，伺服器由管理者自己架設，不是商業服務。
 
 ## 我們儲存哪些資料
 
@@ -33,4 +33,4 @@ Android 版的通知透過 Google Firebase Cloud Messaging（FCM）送達手機�
 
 ## 原始碼
 
-ZUPI 是開源軟體（AGPL-3.0-or-later），原始碼：https://github.com/jasonjackcat/shudong
+Wumii 是開源軟體（AGPL-3.0-or-later），原始碼：https://github.com/jasonjackcat/shudong

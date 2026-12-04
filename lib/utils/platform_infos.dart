@@ -64,9 +64,9 @@ abstract class PlatformInfos {
       context: context,
       children: [
         Text(l10n.versionWithNumber(version)),
-        // ZUPI is a fork of FluffyChat (AGPL-3.0-or-later). Keep this notice.
+        // Wumii is a fork of FluffyChat (AGPL-3.0-or-later). Keep this notice.
         const Text(
-          'ZUPI 是以 FluffyChat 為基礎修改的 App，依 AGPL-3.0-or-later 授權釋出。\n'
+          'Wumii 是以 FluffyChat 為基礎修改的 App，依 AGPL-3.0-or-later 授權釋出。\n'
           '原作者：Christian Kußowski 與 FluffyChat 貢獻者\n'
           'https://github.com/krille-chan/fluffychat',
         ),

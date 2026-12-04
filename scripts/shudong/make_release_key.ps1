@@ -1,5 +1,5 @@
 ﻿# SPDX-License-Identifier: AGPL-3.0-or-later
-# 產生 ZUPI 正式版 Android 簽章金鑰（只需要做一次）。
+# 產生 Wumii 正式版 Android 簽章金鑰（只需要做一次）。
 #
 # 用法（在 PowerShell 執行，密碼由你自己輸入，不會顯示在畫面上）：
 #   powershell -ExecutionPolicy Bypass -File scripts\shudong\make_release_key.ps1
@@ -42,14 +42,14 @@ while ($true) {
     break
 }
 
-$env:ZUPI_KS_PASS = $p1
+$env:WUMII_KS_PASS = $p1
 try {
     & $keytool -genkeypair -keystore $KeyStore -storetype PKCS12 `
         -alias $Alias -keyalg RSA -keysize 4096 -validity 36500 `
-        -dname 'CN=ZUPI' -storepass:env ZUPI_KS_PASS -keypass:env ZUPI_KS_PASS | Out-Null
+        -dname 'CN=Wumii' -storepass:env WUMII_KS_PASS -keypass:env WUMII_KS_PASS | Out-Null
     if ($LASTEXITCODE -ne 0) { throw "keytool 失敗（代碼 $LASTEXITCODE）" }
 } finally {
-    Remove-Item Env:ZUPI_KS_PASS -ErrorAction SilentlyContinue
+    Remove-Item Env:WUMII_KS_PASS -ErrorAction SilentlyContinue
 }
 
 $storeFile = $KeyStore -replace '\\', '/'
@@ -66,4 +66,4 @@ Write-Host '完成！' -ForegroundColor Green
 Write-Host "  金鑰：$KeyStore"
 Write-Host "  設定：$props"
 Write-Host '請把金鑰檔和密碼備份到別的地方（例如隨身碟＋密碼管理器）。'
-Write-Host '弄丟的話，朋友手機上的 ZUPI 就無法再更新。'
+Write-Host '弄丟的話，朋友手機上的 Wumii 就無法再更新。'

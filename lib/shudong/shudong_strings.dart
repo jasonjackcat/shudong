@@ -2,7 +2,7 @@
 
 import 'package:material_ui/material_ui.dart';
 
-/// Small set of strings used only by ZUPI's own screens. Kept outside the
+/// Small set of strings used only by Wumii's own screens. Kept outside the
 /// ARB files so upstream translation merges stay simple.
 class ShudongStrings {
   final bool _zh;

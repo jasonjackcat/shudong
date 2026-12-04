@@ -14,12 +14,12 @@ import 'package:matrix/matrix.dart';
 /// app saves received images on the phone right away and keeps them for as
 /// long as the user chose in the chat settings.
 enum MediaKeepDuration {
-  none('不保留', '不自動下載，看過的圖片約 1 小時後從手機刪除'),
-  day('1 天', '收到的圖片自動存到手機，保留 1 天'),
-  week('1 週', '收到的圖片自動存到手機，保留 1 週'),
-  month('1 個月', '收到的圖片自動存到手機，保留 1 個月'),
-  year('1 年', '收到的圖片自動存到手機，保留 1 年'),
-  forever('永久', '收到的圖片自動存到手機，永遠不刪除');
+  none('不保留', '不自動下載，看過的圖片和檔案約 1 小時後從手機刪除'),
+  day('1 天', '收到的圖片和檔案自動存到手機，保留 1 天'),
+  week('1 週', '收到的圖片和檔案自動存到手機，保留 1 週'),
+  month('1 個月', '收到的圖片和檔案自動存到手機，保留 1 個月'),
+  year('1 年', '收到的圖片和檔案自動存到手機，保留 1 年'),
+  forever('永久', '收到的圖片和檔案自動存到手機，永遠不刪除');
 
   final String label;
   final String description;
@@ -43,10 +43,16 @@ enum MediaKeepDuration {
   bool get autoDownload => this != none;
 }
 
-const _autoDownloadTypes = {MessageTypes.Image, MessageTypes.Sticker};
+const _autoDownloadTypes = {
+  MessageTypes.Image,
+  MessageTypes.Sticker,
+  MessageTypes.File,
+  MessageTypes.Video,
+  MessageTypes.Audio,
+};
 
-/// Downloads (and decrypts) the image and its thumbnail of [event] into the
-/// local file store, so it can still be shown after the server deleted it.
+/// Downloads (and decrypts) the attachment (image or file) and its thumbnail
+/// of [event] into the local file store, so it can still be shown after the server deleted it.
 Future<void> autoSaveMedia(Event event) async {
   if (!PlatformInfos.isMobile) return;
   if (!MediaKeepDuration.current.autoDownload) return;

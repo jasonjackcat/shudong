@@ -761,7 +761,7 @@
         "type": "String",
         "placeholders": {}
     },
-    "inviteText": "{username} convidou-te para o ZUPI.\n1. Instala o ZUPI: https://github.com/jasonjackcat/shudong\n2. Regista-te ou inicia sessão.\n3. Abre a ligação de convite: {link}",
+    "inviteText": "{username} convidou-te para o Wumii.\n1. Instala o Wumii: https://github.com/jasonjackcat/shudong\n2. Regista-te ou inicia sessão.\n3. Abre a ligação de convite: {link}",
     "@inviteText": {
         "type": "String",
         "placeholders": {
@@ -918,7 +918,7 @@
         "type": "String",
         "placeholders": {}
     },
-    "newMessageInFluffyChat": "Nova mensagem no ZUPI",
+    "newMessageInFluffyChat": "Nova mensagem no Wumii",
     "@newMessageInFluffyChat": {
         "type": "String",
         "placeholders": {}
@@ -953,7 +953,7 @@
         "type": "String",
         "placeholders": {}
     },
-    "noGoogleServicesWarning": "Parece que não tens nenhuns serviços da Google no seu telemóvel. É uma boa decisão para a sua privacidade! Para receber notificações instantâneas no ZUPI, recomendamos que uses https://microg.org/ ou https://unifiedpush.org/.",
+    "noGoogleServicesWarning": "Parece que não tens nenhuns serviços da Google no seu telemóvel. É uma boa decisão para a sua privacidade! Para receber notificações instantâneas no Wumii, recomendamos que uses https://microg.org/ ou https://unifiedpush.org/.",
     "@noGoogleServicesWarning": {
         "type": "String",
         "placeholders": {}

@@ -685,7 +685,7 @@
         "type": "String",
         "placeholders": {}
     },
-    "inviteText": "{username} 邀請你使用 ZUPI。\n1. 向 {username} 索取 App 與帳號\n2. 登入\n3. 開啟邀請連結：\n{link}",
+    "inviteText": "{username} 邀請你使用 Wumii。\n1. 向 {username} 索取 App 與帳號\n2. 登入\n3. 開啟邀請連結：\n{link}",
     "@inviteText": {
         "type": "String",
         "placeholders": {
@@ -832,7 +832,7 @@
         "type": "String",
         "placeholders": {}
     },
-    "newMessageInFluffyChat": "💬 來自 ZUPI 的新訊息",
+    "newMessageInFluffyChat": "💬 來自 Wumii 的新訊息",
     "@newMessageInFluffyChat": {
         "type": "String",
         "placeholders": {}
@@ -867,7 +867,7 @@
         "type": "String",
         "placeholders": {}
     },
-    "noGoogleServicesWarning": "看起來你手機上沒有 Firebase Cloud Messaging。如果仍希望接收 ZUPI 的推送通知，推薦安裝 ntfy。藉助 ntfy 或另一個 Unified Push 程式，你可以以一種資料安全的方式接收推送通知。你可以從 PlayStore 或 F-Droid 商店下載 ntfy。",
+    "noGoogleServicesWarning": "看起來你手機上沒有 Firebase Cloud Messaging。如果仍希望接收 Wumii 的推送通知，推薦安裝 ntfy。藉助 ntfy 或另一個 Unified Push 程式，你可以以一種資料安全的方式接收推送通知。你可以從 PlayStore 或 F-Droid 商店下載 ntfy。",
     "@noGoogleServicesWarning": {
         "type": "String",
         "placeholders": {}
@@ -2473,7 +2473,7 @@
     "advancedConfigurations": "高階配置",
     "signIn": "登入",
     "createNewAccount": "建立新賬戶",
-    "signUpGreeting": "ZUPI 是去中心化的！選擇您希望建立賬戶的伺服器！",
+    "signUpGreeting": "Wumii 是去中心化的！選擇您希望建立賬戶的伺服器！",
     "signInGreeting": "已經有 Matrix 賬戶了？歡迎回來！選擇 homeserver 登入。",
     "theProcessWasCanceled": "過程被取消。",
     "join": "加入",
@@ -2490,7 +2490,7 @@
     "mute": "靜音",
     "createNewChat": "新建聊天",
     "reset": "重置",
-    "supportFluffyChat": "支援 ZUPI",
+    "supportFluffyChat": "支援 Wumii",
     "support": "支援",
     "setLowPriority": "設定低優先順序",
     "unsetLowPriority": "取消設定低優先順序",
@@ -2505,7 +2505,7 @@
         "placeholders": {}
     },
     "hideRoomsInSpaces": "隱藏位於空間中的聊天室",
-    "possibleByYou": "ZUPI 是朋友之間的私人聊天 App，以開源的 FluffyChat 為基礎修改。",
+    "possibleByYou": "Wumii 是朋友之間的私人聊天 App，以開源的 FluffyChat 為基礎修改。",
     "showThumbnailsInTimeline": "顯示圖片和影片的縮圖",
     "appSubtitle": "安全的 [matrix] 通訊",
     "appDescription": "朋友之間的私人加密聊天 App。",
@@ -2589,7 +2589,7 @@
         "type": "String",
         "placeholders": {}
     },
-    "newPassphraseDescription": "ZUPI 使用端到端加密。為了不丟失訊息，請選擇強密碼短語來保護加密身份和加密的訊息備份。",
+    "newPassphraseDescription": "Wumii 使用端到端加密。為了不丟失訊息，請選擇強密碼短語來保護加密身份和加密的訊息備份。",
     "@newPassphraseDescription": {
         "type": "String",
         "placeholders": {}

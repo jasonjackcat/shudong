@@ -29,7 +29,7 @@ enum AppSettings<T> {
   unifiedPushEndpoint<String>('chat.fluffy.unifiedpush.endpoint', ''),
   pushNotificationsGatewayUrl<String>(
     'pushNotificationsGatewayUrl',
-    // ZUPI: our own Sygnal gateway, reached by Synapse inside the server's
+    // Wumii: our own Sygnal gateway, reached by Synapse inside the server's
     // Docker network (see friend-chat-server/docker-compose.yml).
     'http://sygnal:5000/_matrix/push/v1/notify',
   ),
@@ -54,18 +54,18 @@ enum AppSettings<T> {
   ),
   displayChatDetailsColumn('chat.fluffy.display_chat_details_column', false),
   // AppConfig-mirrored settings
-  // ZUPI branding: app name and our own homeserver
-  applicationName<String>('chat.fluffy.application_name', 'ZUPI'),
+  // Wumii branding: app name and our own homeserver
+  applicationName<String>('chat.fluffy.application_name', 'Wumii'),
   defaultHomeserver<String>(
     'chat.fluffy.default_homeserver',
     'friendchat.tail63d421.ts.net',
   ),
-  // colorSchemeSeed stored as ARGB int (ZUPI violet)
-  colorSchemeSeedInt<int>('chat.fluffy.color_scheme_seed', 0xFF845EF7),
+  // colorSchemeSeed stored as ARGB int (Wumii orange)
+  colorSchemeSeedInt<int>('chat.fluffy.color_scheme_seed', 0xFFFF7A5A),
   emojiSuggestionLocale<String>('emoji_suggestion_locale', ''),
   enableSoftLogout<bool>('chat.fluffy.enable_soft_logout', true),
   enableMatrixNativeOIDC<bool>('chat.fluffy.enable_matrix_native_oidc', true),
-  // ZUPI: lock sign-in and sign-up to our own server (the intro page
+  // Wumii: lock sign-in and sign-up to our own server (the intro page
   // hides "login with Matrix ID" when this is set).
   presetHomeserver<String>(
     'chat.fluffy.preset_homeserver',
@@ -93,7 +93,7 @@ enum AppSettings<T> {
   chatFilter<String>('chat.fluffy.chat_filter', 'allChats'),
   hideRoomsInSpaces<bool>('chat.fluffy.hideRoomsInSpaces', false),
   showThumbnailsInTimeline<bool>('chat.fluffy.showThumbnailsInTimeline', true),
-  // ZUPI: how long received media stays on the phone (the server only keeps
+  // Wumii: how long received media stays on the phone (the server only keeps
   // it for a day). One of none, day, week, month, year, forever.
   mediaKeepDuration<String>('zupi.media_keep_duration', 'year'),
   doubleTapToReact<bool>('chat.fluffy.double_tap_to_react', false),

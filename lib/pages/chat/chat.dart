@@ -473,6 +473,8 @@ class ChatController extends State<ChatPageWithRoom>
   }
 
   Future<void> _checkMatrixRtcCallSupport() async {
+    // ZUPI: text and images only, no calls.
+    return;
     try {
       final urls = await room.client.getLiveKitServiceUrls();
       if (urls.isEmpty) return;
