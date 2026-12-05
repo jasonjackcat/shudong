@@ -36,6 +36,7 @@
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>ShareMedia-$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+				<string>app.wumii</string>
 				<string>im.fluffychat</string>
 				<string>matrix</string>
 			</array>

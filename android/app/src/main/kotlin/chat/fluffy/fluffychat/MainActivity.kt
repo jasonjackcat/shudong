@@ -39,7 +39,13 @@ class MainActivity : FlutterFragmentActivity() {
         var engine: FlutterEngine? = null
         fun provideEngine(context: Context): FlutterEngine {
             engine?.let { return it }
-            val eng = FlutterEngine(context, emptyArray(), true, false)
+            // Wumii: emulators on PCs (x86) emulate Vulkan badly: the screen
+            // turns half black or freezes. Use the older Skia (OpenGL) renderer
+            // there instead ("--impeller-backend" is ignored in release builds).
+            // Real phones (ARM) keep the default.
+            val isX86 = Build.SUPPORTED_ABIS.firstOrNull()?.startsWith("x86") == true
+            val engineArgs = if (isX86) arrayOf("--enable-impeller=false") else emptyArray()
+            val eng = FlutterEngine(context, engineArgs, true, false)
             engine = eng
             registerDownloadsChannel(eng, context.applicationContext)
             registerCrashChannel(eng, context.applicationContext)

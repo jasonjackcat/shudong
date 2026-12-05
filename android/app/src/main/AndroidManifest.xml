@@ -133,7 +133,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="com.github.jasonjackcat.shudong" android:path="/login"/>
+                <data android:scheme="app.wumii" android:path="/login"/>
             </intent-filter>
         </activity>
 

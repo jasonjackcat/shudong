@@ -33,4 +33,4 @@ Android 版的通知透過 Google Firebase Cloud Messaging（FCM）送達手機�
 
 ## 刪除帳號
 
-可以在帳號頁（auth.wumii.app）自行刪除帳號，刪除後無法復原。也可以聯絡 Wumii 團隊協助刪除。
+可以在 App 的「設定」→「安全」，或用瀏覽器到帳號頁（auth.wumii.app）自行刪除帳號，刪除後無法復原。詳細步驟和會刪除哪些資料，請看 [刪除帳號說明](https://wumii.app/delete-account.html)。也可以聯絡 Wumii 團隊協助刪除。

@@ -31,7 +31,9 @@ abstract class AppConfig {
       'https://github.com/jasonjackcat/shudong#readme';
   static const String appId = 'com.jasonjackcat.wumii';
   static const String appOpenUrlScheme = 'im.fluffychat';
-  static const String appSsoUrlScheme = 'com.github.jasonjackcat.shudong';
+  // Wumii: must be wumii.app reversed (client_uri host), or the account
+  // service (MAS) rejects the app's login registration.
+  static const String appSsoUrlScheme = 'app.wumii';
   // Identifies the notification activation callback on Windows. Never change!
   static const String windowsNotificationGuid =
       '4894dfda-c70a-4ebc-b139-acae55f3988d';
