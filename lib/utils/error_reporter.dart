@@ -9,6 +9,7 @@ import 'dart:io';
 import 'package:fluffychat/config/app_config.dart';
 import 'package:fluffychat/config/setting_keys.dart';
 import 'package:fluffychat/l10n/l10n.dart';
+import 'package:fluffychat/shudong/crash_reporter.dart';
 import 'package:fluffychat/utils/platform_infos.dart';
 import 'package:fluffychat/widgets/adaptive_dialogs/adaptive_dialog_action.dart';
 import 'package:fluffychat/widgets/fluffy_chat_app.dart';
@@ -27,6 +28,8 @@ class ErrorReporter {
   const ErrorReporter(this.context, [this.message]);
 
   static void onFlutterError(Object error, [StackTrace? stackTrace]) {
+    // Wumii: keep a copy on the phone for the next crash report.
+    CrashReporter.recordError(error, stackTrace);
     if (AppSettings.autoSendErrorReports.value != true) {
       debugPrint('Exception caught but auto send crash reports is disabled.');
       debugPrint(error.toString());

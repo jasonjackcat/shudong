@@ -4,8 +4,8 @@
     "start_url": ".",
     "display": "standalone",
     "background_color": "#FFFFFF",
-    "theme_color": "#FF7A5A",
-    "description": "The cutest messenger in the Matrix network",
+    "theme_color": "#B8452F",
+    "description": "Wumii：開源的輕量聊天 App，訊息端對端加密。",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

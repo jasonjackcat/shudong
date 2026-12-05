@@ -54,6 +54,9 @@ class ShudongStrings {
   String recoveryKeyAutoSaved(String path) => _zh
       ? '✓ 已自動存一份到這支手機的「$path」，也存進了這支手機的安全儲存區。手機壞掉或遺失時這兩份都會不見，所以還是要另外備份。'
       : '✓ A copy was saved automatically to "$path" and to this phone\'s secure storage. Both are lost with the phone, so please keep another copy elsewhere.';
+  String get forwardToWumiiChat =>
+      _zh ? '轉發到 Wumii 聊天' : 'Forward to a Wumii chat';
+  String get shareToOtherApps => _zh ? '分享到其他 App' : 'Share to other apps';
   String get keyBackupSubtitle => _zh
       ? '換手機或重裝 App 時，用復原密鑰找回以前的訊息'
       : 'Restore your old messages with your recovery key on a new device';

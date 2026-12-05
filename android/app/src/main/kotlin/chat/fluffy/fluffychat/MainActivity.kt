@@ -5,6 +5,8 @@ import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.engine.dart.DartExecutor.DartEntrypoint
 
+import android.app.ActivityManager
+import android.app.ApplicationExitInfo
 import android.content.ContentValues
 import android.content.Context
 import android.os.Build
@@ -40,6 +42,8 @@ class MainActivity : FlutterFragmentActivity() {
             val eng = FlutterEngine(context, emptyArray(), true, false)
             engine = eng
             registerDownloadsChannel(eng, context.applicationContext)
+            registerCrashChannel(eng, context.applicationContext)
+            installCrashCatcher(context.applicationContext)
             return eng
         }
 
@@ -76,6 +80,143 @@ class MainActivity : FlutterFragmentActivity() {
                         result.success(null)
                     }
                 }
+        }
+
+        private const val JAVA_CRASH_FILE = "wumii_java_crash.txt"
+        private var crashCatcherInstalled = false
+
+        // Wumii: when the app crashes in Java/Kotlin code, write the error and
+        // its stack trace to a file first, so the next crash report can say
+        // what went wrong (Android itself only records "crash").
+        fun installCrashCatcher(context: Context) {
+            if (crashCatcherInstalled) return
+            crashCatcherInstalled = true
+            val previous = Thread.getDefaultUncaughtExceptionHandler()
+            Thread.setDefaultUncaughtExceptionHandler { thread, error ->
+                try {
+                    val text = StringBuilder()
+                        .append(android.os.Process.myPid()).append(' ')
+                        .append(System.currentTimeMillis()).append('\n')
+                        .append("thread: ").append(thread.name).append('\n')
+                        .append(android.util.Log.getStackTraceString(error))
+                        .toString()
+                    java.io.File(context.filesDir, JAVA_CRASH_FILE)
+                        .writeText(text.take(12000), Charsets.UTF_8)
+                } catch (_: Throwable) {
+                }
+                previous?.uncaughtException(thread, error)
+            }
+        }
+
+        private fun readJavaCrash(context: Context, pid: Int, crashTime: Long): String? {
+            return try {
+                val file = java.io.File(context.filesDir, JAVA_CRASH_FILE)
+                if (!file.exists()) return null
+                val text = file.readText(Charsets.UTF_8)
+                val header = text.substringBefore('\n').split(' ')
+                val writtenPid = header.getOrNull(0)?.toIntOrNull() ?: return null
+                val written = header.getOrNull(1)?.toLongOrNull() ?: return null
+                // Only use it if it belongs to this crash: same process, and
+                // written before Android recorded the end of that process
+                // (which can be much later when a crash dialog was shown).
+                if (writtenPid != pid) return null
+                if (written > crashTime + 5_000 || crashTime - written > 86_400_000) return null
+                text.substringAfter('\n')
+            } catch (_: Exception) {
+                null
+            }
+        }
+
+        // Readable text pieces of a native crash record (it is binary data):
+        // the abort message and the names of the functions in the backtrace.
+        private fun printableStrings(bytes: ByteArray, n: Int): String {
+            val out = StringBuilder()
+            val run = StringBuilder()
+            fun flush() {
+                if (run.length >= 6) out.append(run).append('\n')
+                run.setLength(0)
+            }
+            for (i in 0 until n) {
+                val c = bytes[i].toInt() and 0xff
+                if (c in 0x20..0x7e) run.append(c.toChar()) else flush()
+                if (out.length > 6000) break
+            }
+            flush()
+            return out.toString()
+        }
+
+        // Wumii: tells the app why its process ended the last times (crash,
+        // native crash, "not responding", ...), so it can send a crash report
+        // after it is opened again. Android 11+ only.
+        private fun registerCrashChannel(eng: FlutterEngine, context: Context) {
+            MethodChannel(eng.dartExecutor.binaryMessenger, "com.jasonjackcat.wumii/crash")
+                .setMethodCallHandler { call, result ->
+                    if (call.method != "getExitReasons") {
+                        result.notImplemented()
+                        return@setMethodCallHandler
+                    }
+                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+                        result.success(emptyList<Map<String, Any?>>())
+                        return@setMethodCallHandler
+                    }
+                    try {
+                        val since = (call.argument<Number>("since") ?: 0).toLong()
+                        val am = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+                        val infos = am.getHistoricalProcessExitReasons(context.packageName, 0, 10)
+                        result.success(infos.filter { it.timestamp > since }.map { exitInfoToMap(context, it) })
+                    } catch (e: Exception) {
+                        result.success(emptyList<Map<String, Any?>>())
+                    }
+                }
+        }
+
+        private fun exitInfoToMap(context: Context, info: ApplicationExitInfo): Map<String, Any?> {
+            val reason = when (info.reason) {
+                ApplicationExitInfo.REASON_CRASH -> "crash"
+                ApplicationExitInfo.REASON_CRASH_NATIVE -> "crash_native"
+                ApplicationExitInfo.REASON_ANR -> "anr"
+                ApplicationExitInfo.REASON_INITIALIZATION_FAILURE -> "initialization_failure"
+                ApplicationExitInfo.REASON_LOW_MEMORY -> "low_memory"
+                ApplicationExitInfo.REASON_EXIT_SELF -> "exit_self"
+                ApplicationExitInfo.REASON_SIGNALED -> "signaled"
+                ApplicationExitInfo.REASON_USER_REQUESTED -> "user_requested"
+                ApplicationExitInfo.REASON_USER_STOPPED -> "user_stopped"
+                ApplicationExitInfo.REASON_OTHER -> "other"
+                else -> "reason_${info.reason}"
+            }
+            var trace: String? = null
+            try {
+                when (info.reason) {
+                    ApplicationExitInfo.REASON_CRASH ->
+                        trace = readJavaCrash(context, info.pid, info.timestamp)
+                    ApplicationExitInfo.REASON_ANR, ApplicationExitInfo.REASON_CRASH_NATIVE ->
+                        info.traceInputStream?.use { stream ->
+                            val buf = ByteArray(64000)
+                            var n = 0
+                            while (n < buf.size) {
+                                val r = stream.read(buf, n, buf.size - n)
+                                if (r <= 0) break
+                                n += r
+                            }
+                            trace = if (info.reason == ApplicationExitInfo.REASON_ANR) {
+                                String(buf, 0, minOf(n, 8000), Charsets.UTF_8)
+                            } else {
+                                printableStrings(buf, n)
+                            }
+                        }
+                }
+            } catch (e: Exception) {
+                trace = null
+            }
+            return mapOf(
+                "timestamp" to info.timestamp,
+                "reason" to reason,
+                "description" to info.description,
+                "process" to info.processName,
+                "importance" to info.importance,
+                "status" to info.status,
+                "trace" to trace,
+            )
         }
 
         // Make push services run in the same engine.

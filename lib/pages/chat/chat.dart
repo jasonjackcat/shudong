@@ -19,6 +19,7 @@ import 'package:fluffychat/pages/chat/start_poll_bottom_sheet.dart';
 import 'package:fluffychat/pages/chat/trust_user_key_dialog.dart';
 import 'package:fluffychat/pages/chat/utils/web_file_to_x_file.dart';
 import 'package:fluffychat/pages/chat_details/chat_details.dart';
+import 'package:fluffychat/shudong/shudong_strings.dart';
 import 'package:fluffychat/utils/adaptive_bottom_sheet.dart';
 import 'package:fluffychat/utils/error_reporter.dart';
 import 'package:fluffychat/utils/file_selector.dart';
@@ -30,6 +31,7 @@ import 'package:fluffychat/utils/ogg_opus_remuxer.dart';
 import 'package:fluffychat/utils/other_party_can_receive.dart';
 import 'package:fluffychat/utils/platform_infos.dart';
 import 'package:fluffychat/utils/show_scaffold_dialog.dart';
+import 'package:fluffychat/widgets/adaptive_dialogs/show_modal_action_popup.dart';
 import 'package:fluffychat/widgets/adaptive_dialogs/show_ok_cancel_alert_dialog.dart';
 import 'package:fluffychat/widgets/adaptive_dialogs/show_text_input_dialog.dart';
 import 'package:fluffychat/widgets/future_loading_dialog.dart';
@@ -45,6 +47,7 @@ import 'package:matrix/matrix.dart';
 import 'package:mime/mime.dart';
 import 'package:pasteboard/pasteboard.dart';
 import 'package:scroll_to_index/scroll_to_index.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:universal_html/universal_html.dart' as web;
 
 import '../../utils/account_bundles.dart';
@@ -629,7 +632,12 @@ class ChatController extends State<ChatPageWithRoom>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state != AppLifecycleState.resumed) return;
+    // Wumii: on web the tab coming back into view is enough (see setReadMarker).
+    final visibleAgain = kIsWeb
+        ? state == AppLifecycleState.inactive ||
+              state == AppLifecycleState.resumed
+        : state == AppLifecycleState.resumed;
+    if (!visibleAgain) return;
     if (!mounted) return;
     setReadMarker();
   }
@@ -638,7 +646,14 @@ class ChatController extends State<ChatPageWithRoom>
 
   void setReadMarker({String? eventId}) {
     // Do not send read markers when app is not in foreground
-    if (WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
+    if (kIsWeb) {
+      // Wumii: in the browser the app counts as "inactive" whenever the
+      // window has no keyboard focus (e.g. another window is in front but
+      // the chat is still on screen), so messages never got marked as read.
+      // Only skip while the tab is really hidden.
+      if (web.document.visibilityState == 'hidden') return;
+    } else if (WidgetsBinding.instance.lifecycleState !=
+        AppLifecycleState.resumed) {
       return;
     }
 
@@ -1253,6 +1268,30 @@ class ChatController extends State<ChatPageWithRoom>
     final timeline = this.timeline;
     if (timeline == null) return;
 
+    // Wumii: let users choose between another Wumii chat and other apps.
+    if (PlatformInfos.isMobile) {
+      final strings = ShudongStrings.of(context);
+      final toOtherApps = await showModalActionPopup<bool>(
+        context: context,
+        title: L10n.of(context).forward,
+        cancelLabel: L10n.of(context).cancel,
+        actions: [
+          AdaptiveModalAction(
+            value: false,
+            label: strings.forwardToWumiiChat,
+            icon: const Icon(Icons.chat_bubble_outline),
+          ),
+          AdaptiveModalAction(
+            value: true,
+            label: strings.shareToOtherApps,
+            icon: const Icon(Icons.share_outlined),
+          ),
+        ],
+      );
+      if (toOtherApps == null || !mounted) return;
+      if (toOtherApps) return _shareEventsToOtherApps(timeline);
+    }
+
     final forwardEvents = List<Event>.from(
       selectedEvents,
     ).map((event) => event.getDisplayEvent(timeline)).toList();
@@ -1267,6 +1306,62 @@ class ChatController extends State<ChatPageWithRoom>
               ),
             )
             .toList(),
+      ),
+    );
+    if (!mounted) return;
+    setState(() => selectedEvents.clear());
+  }
+
+  /// Wumii: shares the selected messages with other apps through the system
+  /// share sheet. Text is sent as text, photos/videos/files are downloaded
+  /// and decrypted first and sent as files.
+  Future<void> _shareEventsToOtherApps(Timeline timeline) async {
+    final events =
+        selectedEvents.map((event) => event.getDisplayEvent(timeline)).toList()
+          ..sort((a, b) => a.originServerTs.compareTo(b.originServerTs));
+    final l10n = L10n.of(context);
+    final box = context.findRenderObject() as RenderBox?;
+
+    final result = await showFutureLoadingDialog(
+      context: context,
+      future: () async {
+        final texts = <String>[];
+        final files = <XFile>[];
+        for (final event in events) {
+          if (event.hasAttachment) {
+            final file = await event.downloadAndDecryptAttachment();
+            files.add(
+              XFile.fromData(
+                file.bytes,
+                name: file.name,
+                mimeType: file.mimeType,
+              ),
+            );
+          } else {
+            texts.add(
+              event.calcLocalizedBody(
+                MatrixLocals(l10n),
+                hideReply: true,
+                plaintextBody: true,
+                removeMarkdown: true,
+              ),
+            );
+          }
+        }
+        return (texts: texts, files: files);
+      },
+    );
+    final shared = result.result;
+    if (shared == null || !mounted) return;
+
+    final text = shared.texts.join('\n\n');
+    await SharePlus.instance.share(
+      ShareParams(
+        text: text.isEmpty ? null : text,
+        files: shared.files.isEmpty ? null : shared.files,
+        sharePositionOrigin: box == null
+            ? null
+            : box.localToGlobal(Offset.zero) & box.size,
       ),
     );
     if (!mounted) return;

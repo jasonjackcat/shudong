@@ -74,8 +74,11 @@ class _IntroPagePresenterState extends State<IntroPagePresenter> {
       final queryParameters = returnUrl.hasFragment
           ? Uri.parse(returnUrl.fragment).queryParameters
           : returnUrl.queryParameters;
-      final code = queryParameters['code'] as String;
-      final state = queryParameters['state'] as String;
+      final code = queryParameters['code'];
+      final state = queryParameters['state'];
+      // Wumii: a sign-in that was started but not finished leaves a stored
+      // session behind; just show the start page again instead of an error.
+      if (code == null || state == null) return;
 
       final client = await Matrix.of(context).getLoginClient();
       await client.checkHomeserver(homeserverUrl);

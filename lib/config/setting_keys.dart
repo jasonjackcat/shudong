@@ -74,19 +74,19 @@ enum AppSettings<T> {
   welcomeText<String>('chat.fluffy.welcome_text', ''),
   website<String>(
     'chat.fluffy.website_url',
-    'https://github.com/jasonjackcat/shudong',
+    'https://wumii.app',
   ),
   logoUrl<String>(
     'chat.fluffy.logo_url',
-    'https://github.com/jasonjackcat/shudong/raw/main/assets/logo/mini/logo_mini.png',
+    'https://wumii.app/logo.png',
   ),
   privacyPolicy<String>(
     'chat.fluffy.privacy_policy_url',
-    'https://github.com/jasonjackcat/shudong/blob/main/PRIVACY.md',
+    'https://wumii.app/privacy.html',
   ),
   tos<String>(
     'chat.fluffy.tos_url',
-    'https://github.com/jasonjackcat/shudong/blob/main/README.md',
+    'https://wumii.app/terms.html',
   ),
   sendTimelineEventTimeout<int>('chat.fluffy.send_timeline_event_timeout', 15),
   webNotificationSound<bool>('chat.fluffy.web_notification_sound', true),

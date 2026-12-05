@@ -8,6 +8,7 @@ import 'dart:convert';
 
 import 'package:collection/collection.dart';
 import 'package:fluffychat/l10n/l10n.dart';
+import 'package:fluffychat/shudong/crash_reporter.dart';
 import 'package:fluffychat/utils/client_manager.dart';
 import 'package:fluffychat/utils/init_with_restore.dart';
 import 'package:fluffychat/utils/matrix_sdk_extensions/matrix_file_extension.dart';
@@ -210,6 +211,12 @@ class MatrixState extends State<Matrix> {
     _listener = AppLifecycleListener(onStateChange: didChangeAppLifecycleState);
     initMatrix();
     _clearNotifications();
+    // Wumii: if the app crashed last time, report it once we are online.
+    Future.delayed(const Duration(seconds: 15), () {
+      if (!mounted) return;
+      final client = widget.clients.firstWhereOrNull((c) => c.isLogged());
+      if (client != null) CrashReporter.checkAndReport(client);
+    });
   }
 
   // Wumii: remove the message notifications from the status bar as soon as
