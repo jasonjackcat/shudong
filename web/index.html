@@ -35,6 +35,7 @@
   <title>Wumii</title>
   <link rel="manifest" href="manifest.json">
   <script src="Imaging.js"></script>
+  <script src="wumii_push.js"></script>
 
   <!-- This script adds the flutter initialization JS code -->
   <script src="flutter.js" defer></script>
@@ -46,10 +47,9 @@
       {{flutter_js}}
       {{flutter_build_config}}
 
+      // Wumii: no Flutter service worker (it only unregisters itself and
+      // would remove the push one, web/wumii_sw.js).
       _flutter.loader.load({
-        serviceWorker: {
-          serviceWorkerVersion: {{flutter_service_worker_version}},
-        },
       onEntrypointLoaded: function (engineInitializer) {
         engineInitializer.initializeEngine({ useColorEmoji: true }).then(function (appRunner) {
           appRunner.runApp();

@@ -11,6 +11,7 @@ import 'package:fluffychat/config/routes.dart';
 import 'package:fluffychat/config/setting_keys.dart';
 import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/l10n/l10n.dart';
+import 'package:fluffychat/shudong/contact_card.dart';
 import 'package:fluffychat/widgets/app_lock.dart';
 import 'package:fluffychat/widgets/layouts/call_overlay.dart';
 import 'package:fluffychat/widgets/theme_builder.dart';
@@ -78,6 +79,13 @@ class FluffyChatApp extends StatelessWidget {
       // Pass deep links to app:
       if (state.uri.toString().startsWith(AppConfig.deepLinkPrefix)) {
         return '/rooms/newprivatechat#${state.uri}';
+      }
+
+      // Wumii: contact card links https://wumii.app/u/<name> open that
+      // person's profile.
+      final contactUserId = ContactCard.userIdFromLink(state.uri);
+      if (contactUserId != null) {
+        return '/rooms/newprivatechat#$contactUserId';
       }
       return null;
     },

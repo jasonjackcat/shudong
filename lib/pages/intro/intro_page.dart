@@ -121,10 +121,10 @@ class IntroPage extends StatelessWidget {
                               children: [
                                 ElevatedButton(
                                   style: ElevatedButton.styleFrom(
-                                    backgroundColor:
-                                        theme.colorScheme.secondary,
+                                    // Wumii: 用主色（紫色），secondary 會偏灰
+                                    backgroundColor: theme.colorScheme.primary,
                                     foregroundColor:
-                                        theme.colorScheme.onSecondary,
+                                        theme.colorScheme.onPrimary,
                                   ),
                                   onPressed: signUp,
                                   child: Text(

@@ -4,7 +4,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:file_picker/file_picker.dart';
+import 'package:fluffychat/config/app_config.dart';
 import 'package:fluffychat/config/setting_keys.dart';
+import 'package:fluffychat/shudong/chat_theme.dart';
 import 'package:fluffychat/utils/account_config.dart';
 import 'package:fluffychat/utils/file_selector.dart';
 import 'package:fluffychat/widgets/future_loading_dialog.dart';
@@ -111,6 +113,28 @@ class SettingsStyleController extends State<SettingsStyle> {
       const ApplicationAccountConfig(wallpaperUrl: null, wallpaperBlur: null),
     ),
   );
+
+  /// Wumii: built-in theme = purple colors and the starry chat background.
+  /// It keeps the user's light/dark choice; the background has a picture
+  /// for each mode.
+  Future<void> applyWumiiStarryTheme() async {
+    setChatColor(AppConfig.chatColor);
+    await showFutureLoadingDialog(
+      context: context,
+      future: () => Matrix.of(context).client.updateApplicationAccountConfig(
+        ApplicationAccountConfig(
+          wallpaperUrl: WumiiChatThemes.starry,
+          wallpaperOpacity: 1.0,
+          wallpaperBlur: 0.0,
+        ),
+      ),
+    );
+    if (!mounted) return;
+    setState(() {
+      _wallpaperOpacity = null;
+      _wallpaperBlur = null;
+    });
+  }
 
   ThemeMode get currentTheme => ThemeController.of(context).themeMode;
   Color? get currentColor => ThemeController.of(context).primaryColor;

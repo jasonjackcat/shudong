@@ -2572,7 +2572,7 @@
     "tagName": "Tag name",
     "createNewTag": "Create new tag",
     "hideRoomsInSpaces": "Hide rooms that are in a space",
-    "possibleByYou": "Wumii is a private chat app for friends, based on the open-source FluffyChat.",
+    "possibleByYou": "Wumii is an open-source lightweight chat app run by the Wumii team, based on FluffyChat.",
     "showThumbnailsInTimeline": "Show thumbnails of images and videos",
     "appSubtitle": "A lightweight chat app",
     "appDescription": "Chat with friends. Messages are end-to-end encrypted, only the people in the chat can read them.",

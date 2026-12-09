@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:fluffychat/l10n/l10n.dart';
+import 'package:fluffychat/shudong/contact_card.dart';
 import 'package:fluffychat/shudong/shudong_strings.dart';
 import 'package:fluffychat/utils/matrix_sdk_extensions/matrix_locals.dart';
 import 'package:fluffychat/utils/stream_extension.dart';
@@ -121,6 +122,14 @@ class _MyProfileTile extends StatelessWidget {
             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
           subtitle: Text(mxid),
+          trailing: IconButton(
+            tooltip: ShudongStrings.of(context).shareContactCard,
+            icon: Icon(Icons.adaptive.share),
+            onPressed: () => ContactCard.showShareSheet(
+              context,
+              snapshot.data ?? Profile(userId: mxid),
+            ),
+          ),
           onTap: onTap,
         );
       },

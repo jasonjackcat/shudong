@@ -30,6 +30,31 @@ class ShudongStrings {
       : 'Dinner tonight? I found a new ramen place that is supposed to be great!';
   String get previewReceivedMessage => _zh ? '好啊，幾點見？' : 'Sure, what time?';
 
+  // Built-in chat themes on the appearance settings page.
+  String get chatThemes => _zh ? '聊天主題' : 'Chat themes';
+  String get wumiiStarryTheme => _zh ? 'Wumii 星夜' : 'Wumii Starry Night';
+  String get wumiiStarryThemeSubtitle => _zh
+      ? '紫色極光背景，深色、淺色模式都好閱讀'
+      : 'Purple aurora background, easy to read in dark and light mode';
+  // Browser notifications (web version).
+  String get webNotificationsTitle => _zh ? '網頁通知' : 'Browser notifications';
+  String get webNotificationsBanner => _zh
+      ? '開啟通知，有新訊息時會提醒你，網頁關掉也收得到。'
+      : 'Turn on notifications to hear about new messages, even when Wumii is closed.';
+  String get webNotificationsOn => _zh
+      ? '已開啟。有新訊息會通知你，網頁關掉也收得到。'
+      : 'On. You get notified about new messages, even when Wumii is closed.';
+  String get webNotificationsBlocked => _zh
+      ? '瀏覽器封鎖了 wumii.app 的通知，請到瀏覽器的網站設定改成「允許」。'
+      : 'Your browser blocks notifications from wumii.app. Allow them in the site settings of your browser.';
+  String get webNotificationsUnsupported => _zh
+      ? '這個瀏覽器不能顯示通知。iPhone（iOS 16.4 以上）請在 Safari 按「分享 → 加入主畫面」，從主畫面的 Wumii 開啟後再開通知。'
+      : 'This browser cannot show notifications. On iPhone (iOS 16.4 or later), tap Share → Add to Home Screen in Safari, open Wumii from the home screen, then turn them on.';
+  String get turnOnNotifications => _zh ? '開啟通知' : 'Turn on';
+  String get notNow => _zh ? '以後再說' : 'Not now';
+  String get applyTheme => _zh ? '套用' : 'Apply';
+  String get themeInUse => _zh ? '使用中' : 'In use';
+
   // "Check" link after the unverified devices notice in a chat.
   String get check => _zh ? '查看' : 'Check';
 
@@ -72,4 +97,20 @@ class ShudongStrings {
   String aboutFooter(String app) => _zh
       ? '$app・用心打造的輕量聊天 App'
       : '$app · a lightweight chat app made with care';
+
+  // Contact cards (contact_card.dart).
+  String get contactCard => _zh ? '名片' : 'Contact card';
+  String get shareContactCard => _zh ? '分享名片' : 'Share contact';
+  String shareContactCardTitle(String name) =>
+      _zh ? '分享「$name」的名片' : 'Share $name\'s contact card';
+  String get shareContactToChat => _zh ? '傳到 Wumii 聊天' : 'Send to a Wumii chat';
+  String get shareContactToOtherApps =>
+      _zh ? '分享到其他 App' : 'Share to other apps';
+  String get copyContactLink => _zh ? '複製名片連結' : 'Copy contact link';
+  String get addFriendOrMessage => _zh ? '加好友／傳訊息' : 'Add friend / message';
+  String get viewContactCard => _zh ? '查看' : 'View';
+  String contactCardMessage(String name, String userId, String link) =>
+      _zh ? '【名片】$name（$userId）\n$link' : '[Contact] $name ($userId)\n$link';
+  String contactShareText(String name, String link) =>
+      _zh ? '在 Wumii 加「$name」為好友：$link' : 'Add $name on Wumii: $link';
 }

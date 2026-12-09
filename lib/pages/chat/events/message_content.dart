@@ -10,6 +10,7 @@ import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/pages/chat/events/poll.dart';
 import 'package:fluffychat/pages/chat/events/video_player.dart';
 import 'package:fluffychat/pages/image_viewer/image_viewer.dart';
+import 'package:fluffychat/shudong/contact_card.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart';
 
@@ -166,6 +167,15 @@ class MessageContent extends StatelessWidget {
                 buttonTextColor: buttonTextColor,
                 onInfoTab: onInfoTab,
                 fontSize: fontSize,
+              );
+            }
+            // Wumii: contact cards ("名片").
+            final contactUserId = ContactCard.userIdOf(event);
+            if (contactUserId != null) {
+              return ContactCardBubble(
+                event: event,
+                userId: contactUserId,
+                textColor: textColor,
               );
             }
             var html = AppSettings.renderHtml.value && event.isRichMessage

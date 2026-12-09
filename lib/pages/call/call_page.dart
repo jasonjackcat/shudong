@@ -433,25 +433,29 @@ class CallPage extends StatelessWidget {
                               : Icons.screen_share_outlined,
                         ),
                       ),
-                    IconButton(
-                      tooltip: ownHandRaised
-                          ? L10n.of(context).stopRaiseHand
-                          : L10n.of(context).raiseHand,
-                      style: ownHandRaised
-                          ? iconButtonStyleActive
-                          : iconButtonStyle,
-                      onPressed: () => showFutureLoadingDialog(
-                        context: context,
-                        future: () => ownHandRaised
-                            ? room.lowerHandInMatrixRtcCall(viewModel.timeline!)
-                            : room.raiseHandInMatrixRtcCall(),
+                    // Wumii: one-to-one calls only, no need to raise a hand.
+                    if (!room.isDirectChat)
+                      IconButton(
+                        tooltip: ownHandRaised
+                            ? L10n.of(context).stopRaiseHand
+                            : L10n.of(context).raiseHand,
+                        style: ownHandRaised
+                            ? iconButtonStyleActive
+                            : iconButtonStyle,
+                        onPressed: () => showFutureLoadingDialog(
+                          context: context,
+                          future: () => ownHandRaised
+                              ? room.lowerHandInMatrixRtcCall(
+                                  viewModel.timeline!,
+                                )
+                              : room.raiseHandInMatrixRtcCall(),
+                        ),
+                        icon: Icon(
+                          ownHandRaised
+                              ? Icons.front_hand
+                              : Icons.front_hand_outlined,
+                        ),
                       ),
-                      icon: Icon(
-                        ownHandRaised
-                            ? Icons.front_hand
-                            : Icons.front_hand_outlined,
-                      ),
-                    ),
                   ] else ...[
                     Center(
                       child: Padding(

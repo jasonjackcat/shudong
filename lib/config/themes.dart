@@ -48,7 +48,8 @@ abstract class FluffyThemes {
     final colorScheme = ColorScheme.fromSeed(
       brightness: brightness,
       seedColor: seed ?? Color(AppSettings.colorSchemeSeedInt.value),
-      dynamicSchemeVariant: DynamicSchemeVariant.tonalSpot,
+      // Wumii: fidelity 讓按鈕、標題列的紫色跟圖示一樣鮮豔（tonalSpot 會偏灰）
+      dynamicSchemeVariant: DynamicSchemeVariant.fidelity,
     );
     final isColumnMode = FluffyThemes.isColumnMode(context);
     final dividerColor = brightness == Brightness.dark

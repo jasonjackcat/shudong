@@ -11,6 +11,8 @@ import 'package:fluffychat/pages/chat_list/chat_list_item.dart';
 import 'package:fluffychat/pages/chat_list/dummy_chat_list_item.dart';
 import 'package:fluffychat/pages/chat_list/search_title.dart';
 import 'package:fluffychat/pages/chat_list/space_view.dart';
+import 'package:fluffychat/shudong/rebuild_on_font_load.dart';
+import 'package:fluffychat/shudong/web_notifications.dart';
 import 'package:fluffychat/utils/stream_extension.dart';
 import 'package:fluffychat/widgets/adaptive_dialogs/public_room_dialog.dart';
 import 'package:fluffychat/widgets/avatar.dart';
@@ -81,6 +83,8 @@ class ChatListViewBody extends StatelessWidget {
             ChatListHeader(controller: controller),
             SliverList(
               delegate: SliverChildListDelegate([
+                if (!controller.isSearchMode)
+                  const WumiiWebNotificationBanner(),
                 if (controller.isSearchMode) ...[
                   SearchTitle(
                     title: L10n.of(context).publicRooms,
@@ -129,51 +133,54 @@ class ChatListViewBody extends StatelessWidget {
                   ),
                 ],
                 if (client.rooms.isNotEmpty && !controller.isSearchMode)
-                  Container(
-                    height: 36 + 8 + 8,
-                    padding: EdgeInsets.symmetric(vertical: 8),
-                    child: ListView(
-                      padding: const EdgeInsets.symmetric(horizontal: 12.0),
-                      shrinkWrap: true,
-                      scrollDirection: Axis.horizontal,
-                      children: [
-                        ...ActiveFilter.values
-                            .where((filter) => filter != ActiveFilter.tag)
-                            .map(
-                              (filter) => Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 4.0,
-                                ),
-                                child: Center(
-                                  child: FilterChip(
-                                    selected: filter == controller.activeFilter,
-                                    onSelected: (_) => controller
-                                        .setActiveFilter(filter, null),
-                                    label: Text(
-                                      filter.toLocalizedString(context),
+                  RebuildOnFontLoad(
+                    child: Container(
+                      height: 36 + 8 + 8,
+                      padding: EdgeInsets.symmetric(vertical: 8),
+                      child: ListView(
+                        padding: const EdgeInsets.symmetric(horizontal: 12.0),
+                        shrinkWrap: true,
+                        scrollDirection: Axis.horizontal,
+                        children: [
+                          ...ActiveFilter.values
+                              .where((filter) => filter != ActiveFilter.tag)
+                              .map(
+                                (filter) => Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 4.0,
+                                  ),
+                                  child: Center(
+                                    child: FilterChip(
+                                      selected:
+                                          filter == controller.activeFilter,
+                                      onSelected: (_) => controller
+                                          .setActiveFilter(filter, null),
+                                      label: Text(
+                                        filter.toLocalizedString(context),
+                                      ),
                                     ),
                                   ),
                                 ),
                               ),
-                            ),
-                        ...controller.roomTags.entries.map(
-                          (entry) => Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 4.0,
-                            ),
-                            child: Center(
-                              child: FilterChip(
-                                selected: entry.key == controller.activeTag,
-                                onSelected: (_) => controller.setActiveFilter(
-                                  ActiveFilter.tag,
-                                  entry.key,
+                          ...controller.roomTags.entries.map(
+                            (entry) => Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 4.0,
+                              ),
+                              child: Center(
+                                child: FilterChip(
+                                  selected: entry.key == controller.activeTag,
+                                  onSelected: (_) => controller.setActiveFilter(
+                                    ActiveFilter.tag,
+                                    entry.key,
+                                  ),
+                                  label: Text(entry.key.replaceFirst('u.', '')),
                                 ),
-                                label: Text(entry.key.replaceFirst('u.', '')),
                               ),
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 if (controller.isSearchMode)

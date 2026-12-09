@@ -6,7 +6,7 @@
 import 'dart:ui';
 
 abstract class AppConfig {
-  static const Color primaryColor = Color(0xFFB8452F);
+  static const Color primaryColor = Color(0xFF7C4BDA);
 
   static const Color chatColor = primaryColor;
   static const double messageFontSize = 16.0;

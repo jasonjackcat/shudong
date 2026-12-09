@@ -1,0 +1,68 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Wumii: background script that shows push notifications for the web
+// version (also the iPhone home screen app), even when Wumii is closed.
+// Pushes come from our Sygnal gateway (see wumii-server/setup-webpush.sh).
+// Messages are end-to-end encrypted, so the push only says who wrote.
+'use strict';
+
+self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));
+
+const ua = self.navigator.userAgent || '';
+const isIOS = /iPad|iPhone|iPod/.test(ua) ||
+  (/Macintosh/.test(ua) && self.navigator.maxTouchPoints > 1);
+const zh = (self.navigator.language || '').toLowerCase().startsWith('zh');
+const text = zh
+  ? { newMessage: '傳來新訊息', call: '來電', said: (who, what) => `${who}：${what}` }
+  : { newMessage: 'New message', call: 'Incoming call', said: (who, what) => `${who}: ${what}` };
+
+self.addEventListener('push', (event) => {
+  event.waitUntil((async () => {
+    let d = {};
+    try { d = event.data ? event.data.json() : {}; } catch (_) {}
+
+    // A Wumii page that is on screen shows its own notification (with the
+    // decrypted text). iPhone always needs one shown here, or it may turn
+    // pushes off for the app.
+    if (!isIOS) {
+      const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      if (windows.some((w) => w.visibilityState === 'visible')) return;
+    }
+
+    const type = d.type || '';
+    const content = d.content || {};
+    let body = text.newMessage;
+    if (/call|rtc/i.test(type)) body = text.call;
+    else if (type === 'm.room.message' && typeof content.body === 'string') body = content.body;
+
+    const sender = d.sender_display_name;
+    const title = d.room_name || sender || 'Wumii';
+    if (d.room_name && sender && d.room_name !== sender) body = text.said(sender, body);
+
+    await self.registration.showNotification(title, {
+      body,
+      tag: d.room_id || 'wumii',
+      renotify: true,
+      icon: 'icons/Icon-192.png',
+      data: { roomId: d.room_id || null },
+    });
+  })());
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const roomId = event.notification.data && event.notification.data.roomId;
+  const url = new URL(roomId ? `./#/rooms/${roomId}` : './', self.registration.scope).href;
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const w of windows) {
+      if (!('focus' in w)) continue;
+      await w.focus();
+      if (roomId && 'navigate' in w) {
+        try { await w.navigate(url); } catch (_) {}
+      }
+      return;
+    }
+    await self.clients.openWindow(url);
+  })());
+});

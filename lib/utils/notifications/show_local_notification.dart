@@ -5,6 +5,8 @@
 
 import 'package:fluffychat/config/setting_keys.dart';
 import 'package:fluffychat/l10n/l10n.dart';
+import 'package:fluffychat/shudong/web_notifications.dart';
+import 'package:fluffychat/shudong/web_push.dart';
 import 'package:fluffychat/utils/client_download_content_extension.dart';
 import 'package:fluffychat/utils/matrix_sdk_extensions/matrix_locals.dart';
 import 'package:fluffychat/utils/notifications/notification_background_handler.dart';
@@ -44,8 +46,15 @@ Future<void> showLocalNotification(
     });
   }
 
+  // Wumii: also safe on browsers without notifications (iPhone Safari).
+  if (kIsWeb && !WumiiWebNotifications.granted) {
+    return;
+  }
+  // Wumii: with web pushes on, the background script (web/wumii_sw.js)
+  // notifies when the page is not on screen, and always on iPhone.
   if (kIsWeb &&
-      WebFlutterLocalNotificationsPlugin().permissionStatus != .granted) {
+      WumiiWebPush.active &&
+      (WumiiWebPush.isIOS || html.document.visibilityState != 'visible')) {
     return;
   }
 

@@ -13,6 +13,8 @@ import 'package:fluffychat/config/app_config.dart';
 import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/pages/chat_list/chat_list_view.dart';
+import 'package:fluffychat/shudong/contact_card.dart';
+import 'package:fluffychat/shudong/shudong_strings.dart';
 import 'package:fluffychat/utils/error_reporter.dart';
 import 'package:fluffychat/utils/localized_exception_extension.dart';
 import 'package:fluffychat/utils/matrix_sdk_extensions/matrix_locals.dart';
@@ -339,11 +341,22 @@ class ChatListController extends State<ChatList>
 
   String? get activeChat => widget.activeChat;
 
+  static bool _isContactLink(String text) {
+    final uri = Uri.tryParse(text.trim());
+    return uri != null &&
+        uri.scheme == 'https' &&
+        uri.host == ContactCard.linkHost &&
+        ContactCard.userIdFromLink(uri) != null;
+  }
+
   void _processIncomingSharedMedia(List<SharedMediaFile> files) {
     files.removeWhere(
       (file) =>
           file.path.startsWith(AppConfig.deepLinkPrefix) ||
-          Uri.tryParse(file.path)?.scheme == 'matrix',
+          Uri.tryParse(file.path)?.scheme == 'matrix' ||
+          // Wumii: a tapped contact card link (https://wumii.app/u/NAME) is
+          // opened by the router, not shared into a chat.
+          _isContactLink(file.path),
     );
     if (files.isEmpty) return;
 
@@ -560,6 +573,19 @@ class ChatListController extends State<ChatList>
             ),
           ),
         if (room.membership == Membership.join) ...[
+          // Wumii: share the friend's contact card ("名片").
+          if (room.directChatMatrixID != null)
+            PopupMenuItem(
+              value: ChatContextAction.shareContact,
+              child: Row(
+                mainAxisSize: .min,
+                children: [
+                  Icon(Icons.adaptive.share),
+                  const SizedBox(width: 12),
+                  Text(ShudongStrings.of(context).shareContactCard),
+                ],
+              ),
+            ),
           PopupMenuItem(
             value: ChatContextAction.mute,
             child: Row(
@@ -742,6 +768,19 @@ class ChatListController extends State<ChatList>
     if (!mounted) return;
 
     switch (action) {
+      case ChatContextAction.shareContact:
+        final userId = room.directChatMatrixID;
+        if (userId == null) return;
+        final user = room.unsafeGetUserFromMemoryOrFallback(userId);
+        await ContactCard.showShareSheet(
+          context,
+          Profile(
+            userId: userId,
+            displayName: user.displayName,
+            avatarUrl: user.avatarUrl,
+          ),
+        );
+        return;
       case ChatContextAction.goToSpace:
         setActiveSpace(space!.id);
         return;
@@ -1081,6 +1120,7 @@ class ChatListController extends State<ChatList>
 enum EditBundleAction { addToBundle, removeFromBundle }
 
 enum ChatContextAction {
+  shareContact,
   goToSpace,
   favorite,
   lowPriority,

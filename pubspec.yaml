@@ -9,7 +9,7 @@ publish_to: none
 # Wumii version: bump it for every build handed to friends
 # (x.y.z: z = fixes, y = new features). The build number after + must
 # always increase, or Android refuses to install the update.
-version: 1.0.12+3593
+version: 1.0.20+3601
 
 environment:
   sdk: ">=3.11.1 <4.0.0"
@@ -115,6 +115,7 @@ flutter:
   assets:
     - assets/
     - assets/logo/mini/
+    - assets/themes/
     - assets/sounds/
     - assets/vodozemac/0.10.0/
     - PRIVACY.md
@@ -132,6 +133,8 @@ flutter_launcher_icons:
   adaptive_icon_foreground: assets/logo/img/logo_foreground.png
   adaptive_icon_background: assets/logo/img/logo_background.png
   adaptive_icon_monochrome: assets/logo/img/logo_mono.png
+  # Wumii: 前景圖已經把圖案放在安全範圍內，不要再縮小
+  adaptive_icon_foreground_inset: 0
   ios: true
   remove_alpha_ios: true
   macos:
@@ -141,8 +144,8 @@ flutter_launcher_icons:
   web:
     generate: true
     image_path: assets/logo/img/logo_standalone.png
-    background_color: "#FFFFFF"
-    theme_color: "#FF7A5A"
+    background_color: "#171037"
+    theme_color: "#171037"
 
 # Guidelines for adding a dependency override:
 # 1. Don't do it if you can avoid it or fix it upstream in a manageable time

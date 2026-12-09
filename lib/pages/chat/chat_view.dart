@@ -14,11 +14,11 @@ import 'package:fluffychat/pages/chat/chat_app_bar_title.dart';
 import 'package:fluffychat/pages/chat/chat_event_list.dart';
 import 'package:fluffychat/pages/chat/pinned_events.dart';
 import 'package:fluffychat/pages/chat/reply_display.dart';
+import 'package:fluffychat/shudong/chat_theme.dart';
 import 'package:fluffychat/utils/account_config.dart';
 import 'package:fluffychat/utils/matrix_live_kit_calls/matrix_live_kit_call.dart';
 import 'package:fluffychat/widgets/chat_settings_popup_menu.dart';
 import 'package:fluffychat/widgets/matrix.dart';
-import 'package:fluffychat/widgets/mxc_image.dart';
 import 'package:fluffychat/widgets/pulsating_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart';
@@ -247,11 +247,21 @@ class ChatView extends StatelessWidget {
                         ),
                       )
                     else if (controller.room.hasPermissionForMatrixRtcCall &&
-                        controller.supportLiveKitCalls)
+                        controller.supportLiveKitCalls) ...[
+                      // Wumii: like LINE, one button per call type
                       IconButton(
-                        icon: Icon(Icons.call_outlined),
-                        onPressed: controller.startOrJoinVideoCall,
+                        tooltip: L10n.of(context).voiceCall,
+                        icon: const Icon(Icons.call_outlined),
+                        onPressed: () =>
+                            controller.startCall(MatrixRtcCallIntent.voice),
                       ),
+                      IconButton(
+                        tooltip: L10n.of(context).videoCall,
+                        icon: const Icon(Icons.videocam_outlined),
+                        onPressed: () =>
+                            controller.startCall(MatrixRtcCallIntent.video),
+                      ),
+                    ],
                     ChatSettingsPopupMenu(controller.room, true),
                   ],
                 ],
@@ -345,14 +355,10 @@ class ChatView extends StatelessWidget {
                                 sigmaX: accountConfig.wallpaperBlur ?? 0.0,
                                 sigmaY: accountConfig.wallpaperBlur ?? 0.0,
                               ),
-                              child: MxcImage(
-                                cacheKey: accountConfig.wallpaperUrl.toString(),
+                              child: WumiiWallpaper(
                                 uri: accountConfig.wallpaperUrl,
-                                fit: BoxFit.cover,
                                 height: MediaQuery.sizeOf(context).height,
                                 width: MediaQuery.sizeOf(context).width,
-                                isThumbnail: false,
-                                placeholder: (_) => Container(),
                               ),
                             ),
                           ),

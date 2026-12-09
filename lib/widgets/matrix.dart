@@ -9,6 +9,7 @@ import 'dart:convert';
 import 'package:collection/collection.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/shudong/crash_reporter.dart';
+import 'package:fluffychat/shudong/web_push.dart';
 import 'package:fluffychat/utils/client_manager.dart';
 import 'package:fluffychat/utils/init_with_restore.dart';
 import 'package:fluffychat/utils/matrix_sdk_extensions/matrix_file_extension.dart';
@@ -305,9 +306,9 @@ class MatrixState extends State<Matrix> {
     final flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
     if (PlatformInfos.isWeb || PlatformInfos.isDesktop) {
       c.onSync.stream.first.then((s) {
-        if (kIsWeb) {
-          WebFlutterLocalNotificationsPlugin().requestNotificationsPermission();
-        }
+        // Wumii: renew web pushes the user already allowed. Asking for
+        // permission needs a tap (Safari), see WumiiWebNotificationBanner.
+        if (kIsWeb) WumiiWebPush.enable(c);
         onNotification[name] ??= c.onNotification.stream.listen(
           (event) => showLocalNotification(
             event,

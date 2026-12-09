@@ -61,7 +61,7 @@ enum AppSettings<T> {
     'wumii.app',
   ),
   // colorSchemeSeed stored as ARGB int (Wumii orange)
-  colorSchemeSeedInt<int>('chat.fluffy.color_scheme_seed', 0xFFFF7A5A),
+  colorSchemeSeedInt<int>('chat.fluffy.color_scheme_seed', 0xFF7C4BDA),
   emojiSuggestionLocale<String>('emoji_suggestion_locale', ''),
   enableSoftLogout<bool>('chat.fluffy.enable_soft_logout', true),
   enableMatrixNativeOIDC<bool>('chat.fluffy.enable_matrix_native_oidc', true),

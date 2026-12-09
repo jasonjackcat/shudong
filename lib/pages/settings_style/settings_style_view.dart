@@ -10,13 +10,13 @@ import 'package:fluffychat/config/setting_keys.dart';
 import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/pages/chat/events/state_message.dart';
+import 'package:fluffychat/shudong/chat_theme.dart';
 import 'package:fluffychat/shudong/shudong_strings.dart';
 import 'package:fluffychat/utils/account_config.dart';
 import 'package:fluffychat/utils/color_value.dart';
 import 'package:fluffychat/widgets/avatar.dart';
 import 'package:fluffychat/widgets/layouts/max_width_body.dart';
 import 'package:fluffychat/widgets/matrix.dart';
-import 'package:fluffychat/widgets/mxc_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart';
 
@@ -185,10 +185,9 @@ class SettingsStyleView extends StatelessWidget {
                                     sigmaX: controller.wallpaperBlur,
                                     sigmaY: controller.wallpaperBlur,
                                   ),
-                                  child: MxcImage(
+                                  child: WumiiWallpaper(
                                     key: ValueKey(accountConfig.wallpaperUrl),
                                     uri: accountConfig.wallpaperUrl,
-                                    fit: BoxFit.cover,
                                     isThumbnail: true,
                                     width: FluffyThemes.columnWidth * 2,
                                     height: 212,
@@ -287,6 +286,49 @@ class SettingsStyleView extends StatelessWidget {
                           ],
                         ),
                       ),
+                    ),
+                    Divider(color: theme.dividerColor),
+                    ListTile(
+                      title: Text(
+                        ShudongStrings.of(context).chatThemes,
+                        style: TextStyle(
+                          color: theme.colorScheme.secondary,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                    ListTile(
+                      leading: ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: Image.asset(
+                          WumiiChatThemes.thumbnailFor(
+                            WumiiChatThemes.starry,
+                            theme.brightness,
+                          ),
+                          width: 40,
+                          height: 64,
+                          fit: BoxFit.cover,
+                          excludeFromSemantics: true,
+                        ),
+                      ),
+                      title: Text(ShudongStrings.of(context).wumiiStarryTheme),
+                      subtitle: Text(
+                        ShudongStrings.of(context).wumiiStarryThemeSubtitle,
+                      ),
+                      trailing:
+                          accountConfig.wallpaperUrl == WumiiChatThemes.starry
+                          ? Text(
+                              ShudongStrings.of(context).themeInUse,
+                              style: TextStyle(
+                                color: theme.colorScheme.primary,
+                              ),
+                            )
+                          : FilledButton(
+                              onPressed: controller.applyWumiiStarryTheme,
+                              child: Text(
+                                ShudongStrings.of(context).applyTheme,
+                              ),
+                            ),
                     ),
                     Divider(color: theme.dividerColor),
                     ListTile(

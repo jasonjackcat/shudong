@@ -5,8 +5,9 @@
 
 import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/l10n/l10n.dart';
+import 'package:fluffychat/shudong/contact_card.dart';
+import 'package:fluffychat/shudong/shudong_strings.dart';
 import 'package:fluffychat/utils/date_time_extension.dart';
-import 'package:fluffychat/utils/fluffy_share.dart';
 import 'package:fluffychat/widgets/adaptive_dialogs/adaptive_dialog_action.dart';
 import 'package:fluffychat/widgets/adaptive_dialogs/show_text_input_dialog.dart';
 import 'package:fluffychat/widgets/avatar.dart';
@@ -237,12 +238,10 @@ class UserDialog extends StatelessWidget {
                           },
                   ),
                   AdaptiveIconTextButton(
-                    label: L10n.of(context).share,
+                    // Wumii: share a contact card to a chat or another app.
+                    label: ShudongStrings.of(context).shareContactCard,
                     icon: Icons.adaptive.share,
-                    onTap: () => FluffyShare.share(
-                      'https://matrix.to/#/${profile.userId}',
-                      context,
-                    ),
+                    onTap: () => ContactCard.showShareSheet(context, profile),
                   ),
                 ],
               ),

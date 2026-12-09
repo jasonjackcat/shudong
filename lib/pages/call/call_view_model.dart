@@ -9,6 +9,7 @@ import 'dart:math';
 
 import 'package:collection/collection.dart';
 import 'package:fluffychat/l10n/l10n.dart';
+import 'package:fluffychat/shudong/call_access.dart';
 import 'package:fluffychat/utils/error_reporter.dart';
 import 'package:fluffychat/utils/matrix_live_kit_calls/call_keys_event_content.dart';
 import 'package:fluffychat/utils/matrix_live_kit_calls/matrix_live_kit_call.dart';
@@ -26,6 +27,11 @@ import 'package:livekit_client/livekit_client.dart' as lk;
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
+
+/// Wumii: camera resolution for calls (see the room options below).
+const _wumiiCameraOptions = lk.CameraCaptureOptions(
+  params: lk.VideoParametersPresets.h540_169,
+);
 
 class CallViewModelState {
   lk.Room? room;
@@ -212,6 +218,20 @@ class CallViewModel extends ValueNotifier<CallViewModelState> {
         defaultAudioOutputOptions: lk.AudioOutputOptions(
           speakerOn: PlatformInfos.isMobile,
         ),
+        // Wumii: one-to-one calls, mostly on mobile data. The default sends
+        // three copies of the camera (180p + 360p + 720p, about 2.3 Mbps),
+        // which clogs the upload, so video stutters and the voice lags
+        // behind. Send 540p (max 700 kbps) plus one small 180p copy for
+        // weak connections.
+        defaultCameraCaptureOptions: _wumiiCameraOptions,
+        defaultVideoPublishOptions: const lk.VideoPublishOptions(
+          simulcast: true,
+          videoEncoding: lk.VideoEncoding(
+            maxBitrate: 700 * 1000,
+            maxFramerate: 24,
+          ),
+          videoSimulcastLayers: [lk.VideoParametersPresets.h180_169],
+        ),
         encryption: lk.E2EEOptions(keyProvider: baseKeyProvider),
       ),
     );
@@ -251,7 +271,15 @@ class CallViewModel extends ValueNotifier<CallViewModelState> {
 
     liveKitRoom.addListener(notifyListeners);
 
+    final directIntent = WumiiCallAccess.takeDirectStart(room.id);
     if (room.isDirectChat && room.hasActiveMatrixRtcCall) {
+      await connect();
+    } else if (directIntent != null) {
+      // Wumii: voice or video button in the chat, call right away.
+      if (directIntent == .video) {
+        value.localVideoTrack = await _tryCreateCameraTrack();
+        value.localVideoTrack?.addListener(notifyListeners);
+      }
       await connect();
     } else {
       value.localVideoTrack = await _tryCreateCameraTrack();
@@ -325,7 +353,7 @@ class CallViewModel extends ValueNotifier<CallViewModelState> {
   /// Returns null when no camera is available, so calls still work audio-only.
   Future<lk.LocalVideoTrack?> _tryCreateCameraTrack() async {
     try {
-      return await lk.LocalVideoTrack.createCameraTrack();
+      return await lk.LocalVideoTrack.createCameraTrack(_wumiiCameraOptions);
     } on lk.TrackCreateException catch (e) {
       Logs().w('Unable to create camera track', e);
       return null;

@@ -7,6 +7,7 @@ import 'package:cross_file/cross_file.dart';
 import 'package:fluffychat/config/app_config.dart';
 import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/l10n/l10n.dart';
+import 'package:fluffychat/shudong/contact_card.dart';
 import 'package:fluffychat/utils/matrix_sdk_extensions/matrix_locals.dart';
 import 'package:fluffychat/widgets/adaptive_dialogs/show_ok_cancel_alert_dialog.dart';
 import 'package:fluffychat/widgets/avatar.dart';
@@ -59,7 +60,15 @@ class _ShareScaffoldDialogState extends State<ShareScaffoldDialog> {
         'Started forward action before room was selected. This should never happen.',
       );
     }
-    if (widget.items.any((item) => item is! FileShareItem)) {
+    // Wumii: a contact card was already chosen on purpose, no need to ask.
+    final onlyContactCard =
+        widget.items.length == 1 &&
+        widget.items.single is ContentShareItem &&
+        (widget.items.single as ContentShareItem).value.containsKey(
+          ContactCard.contactCardKey,
+        );
+    if (!onlyContactCard &&
+        widget.items.any((item) => item is! FileShareItem)) {
       final consent = await showOkCancelAlertDialog(
         context: context,
         title: L10n.of(context).forwardCountMessages(widget.items.length),

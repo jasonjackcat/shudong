@@ -2506,10 +2506,10 @@
         "placeholders": {}
     },
     "hideRoomsInSpaces": "隱藏位於空間中的聊天室",
-    "possibleByYou": "Wumii 是朋友之間的私人聊天 App，以開源的 FluffyChat 為基礎修改。",
+    "possibleByYou": "Wumii 是開源的輕量聊天 App，由 Wumii 團隊營運，以 FluffyChat 為基礎修改。",
     "showThumbnailsInTimeline": "顯示圖片和影片的縮圖",
     "appSubtitle": "安全的 [matrix] 通訊",
-    "appDescription": "朋友之間的私人加密聊天 App。",
+    "appDescription": "跟朋友輕鬆聊天，訊息全程加密，只有聊天的人看得到。",
     "interactiveVerification": "互動式驗證",
     "interactiveVerificationDescription": "如果你和聯絡人就在一起或透過安全渠道通訊，你們可以透過比較安全號碼或繪文字同時驗證所有裝置。",
     "countUnverifiedDevices": "該聊天中有 {count} 臺未驗證裝置。",

@@ -19,6 +19,7 @@ import 'package:fluffychat/pages/chat/start_poll_bottom_sheet.dart';
 import 'package:fluffychat/pages/chat/trust_user_key_dialog.dart';
 import 'package:fluffychat/pages/chat/utils/web_file_to_x_file.dart';
 import 'package:fluffychat/pages/chat_details/chat_details.dart';
+import 'package:fluffychat/shudong/call_access.dart';
 import 'package:fluffychat/shudong/shudong_strings.dart';
 import 'package:fluffychat/utils/adaptive_bottom_sheet.dart';
 import 'package:fluffychat/utils/error_reporter.dart';
@@ -476,11 +477,12 @@ class ChatController extends State<ChatPageWithRoom>
   }
 
   Future<void> _checkMatrixRtcCallSupport() async {
-    // ZUPI: text and images only, no calls.
-    return;
+    // Wumii: one-to-one calls only, and only for users our call server allows
+    // to start calls (VIP). Answering a call does not need this button.
+    if (!room.isDirectChat) return;
     try {
-      final urls = await room.client.getLiveKitServiceUrls();
-      if (urls.isEmpty) return;
+      final allowed = await WumiiCallAccess.canStartCalls(room.client);
+      if (!allowed || !mounted) return;
       setState(() {
         supportLiveKitCalls = true;
       });
@@ -1778,6 +1780,12 @@ class ChatController extends State<ChatPageWithRoom>
   });
 
   void startOrJoinVideoCall() {
+    Matrix.of(context).activeCallRoomId.value = room.id;
+  }
+
+  /// Wumii: separate voice and video buttons that call right away.
+  void startCall(MatrixRtcCallIntent intent) {
+    WumiiCallAccess.requestDirectStart(room.id, intent);
     Matrix.of(context).activeCallRoomId.value = room.id;
   }
 

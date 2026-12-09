@@ -558,7 +558,7 @@
         "type": "String",
         "placeholders": {}
     },
-    "forward": "轉發",
+    "forward": "轉傳",
     "@forward": {
         "type": "String",
         "placeholders": {}
@@ -2505,7 +2505,7 @@
         "placeholders": {}
     },
     "hideRoomsInSpaces": "隱藏位於空間中的聊天室",
-    "possibleByYou": "Wumii 是朋友之間的私人聊天 App，以開源的 FluffyChat 為基礎修改。",
+    "possibleByYou": "Wumii 是開源的輕量聊天 App，由 Wumii 團隊營運，以 FluffyChat 為基礎修改。",
     "showThumbnailsInTimeline": "顯示圖片和影片的縮圖",
     "appSubtitle": "輕量版聊天軟體",
     "appDescription": "跟朋友輕鬆聊天，訊息全程加密，只有聊天的人看得到。",
@@ -2690,7 +2690,7 @@
     "useAppLock": "使用應用鎖",
     "unlockWithBiometrics": "用生物識別身份認證解鎖",
     "resetPin": "重設 pin 碼",
-    "forwardCountMessages": "轉發 {count, plural, =1{條訊息} other{{count} 條訊息}}？",
+    "forwardCountMessages": "轉傳 {count, plural, =1{1 則訊息} other{{count} 則訊息}}？",
     "@forwardCountMessages": {
         "placeholders": {
             "count": {
@@ -2767,8 +2767,8 @@
     "compressingVideo": "正在壓縮影片…",
     "shareCrashReports": "分享崩潰報告",
     "shareCrashReportsDescription": "自動與開發者分享崩潰報告？",
-    "videoCallsBetaWarning": "視訊通話是測試功能。可能有故障或意外行為。我們可以聆聽您的回饋。",
-    "countActiveCallMembers": "{count} 名活躍通話成員",
+    "videoCallsBetaWarning": "通話功能還在測試中，如果遇到問題，歡迎回報給我們。",
+    "countActiveCallMembers": "{count} 人在通話中",
     "@countActiveCallMembers": {
         "placeholders": {
             "count": {
@@ -2782,21 +2782,21 @@
     "waitingForParticipant": "等待參與者…",
     "decline": "拒絕",
     "videoCall": "視訊通話",
-    "voiceCall": "音訊通話",
+    "voiceCall": "語音通話",
     "missedCall": "未接電話",
     "callBack": "回呼",
     "hangUp": "結束通話",
     "startCall": "開始通話",
     "selectCamera": "選擇相機",
     "selectMicrophone": "選擇麥克風",
-    "selectSpeaker": "選擇揚聲器",
+    "selectSpeaker": "選擇聲音輸出",
     "toggleMicrophone": "切換麥克風狀態",
     "toggleCamera": "切換相機狀態",
     "startScreensharing": "開始螢幕分享",
     "stopScreensharing": "停止螢幕分享",
     "raiseHand": "舉手",
     "stopRaiseHand": "停止舉手",
-    "preferSpeaker": "偏好揚聲器",
+    "preferSpeaker": "使用擴音",
     "unexpectedErrorOccurded": "不幸發生了意外錯誤：{msg}",
     "@unexpectedErrorOccurded": {
         "placeholders": {
