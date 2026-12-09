@@ -10,6 +10,8 @@ import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
 import 'package:fluffychat/config/themes.dart';
+import 'package:fluffychat/shudong/media_expiry.dart';
+import 'package:fluffychat/shudong/shudong_strings.dart';
 import 'package:fluffychat/utils/client_download_content_extension.dart';
 import 'package:fluffychat/utils/matrix_sdk_extensions/matrix_file_extension.dart';
 import 'package:fluffychat/widgets/matrix.dart';
@@ -68,6 +70,9 @@ class _MxcImageState extends State<MxcImage> {
       _imageDataCaches[widget.cacheName ?? ''] ??= {};
 
   Uint8List? _imageDataNoCache;
+
+  /// Wumii: the server deletes pictures after a day; then the file is gone.
+  bool _expired = false;
 
   Uint8List? get _imageData => widget.cacheKey == null
       ? _imageDataNoCache
@@ -145,6 +150,11 @@ class _MxcImageState extends State<MxcImage> {
       _tryLoad();
     } on MatrixException catch (e) {
       Logs().d('Unable to load image', e);
+      final event = widget.event;
+      if (event != null && WumiiMediaExpiry.isExpiredError(e)) {
+        WumiiMediaExpiry.markExpired(event);
+        if (mounted) setState(() => _expired = true);
+      }
     }
   }
 
@@ -205,6 +215,19 @@ class _MxcImageState extends State<MxcImage> {
                   errorBuilder: errorFallback,
                 ));
 
+    if (_expired && !hasData) {
+      return _MxcImageExpired(
+        width: widget.width,
+        height: widget.height,
+        isVideo: widget.event?.messageType == MessageTypes.Video,
+        background: _MxcImagePlaceholder(
+          width: widget.width,
+          height: widget.height,
+          placeholder: widget.placeholder,
+        ),
+      );
+    }
+
     return AnimatedCrossFade(
       duration: FluffyThemes.animationDuration,
       firstChild: ClipRRect(
@@ -219,6 +242,67 @@ class _MxcImageState extends State<MxcImage> {
       crossFadeState: hasData
           ? CrossFadeState.showFirst
           : CrossFadeState.showSecond,
+    );
+  }
+}
+
+/// Wumii: shown instead of a picture the server has already deleted.
+class _MxcImageExpired extends StatelessWidget {
+  final double? width;
+  final double? height;
+  final bool isVideo;
+  final Widget background;
+
+  const _MxcImageExpired({
+    required this.width,
+    required this.height,
+    required this.isVideo,
+    required this.background,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = ShudongStrings.of(context);
+    return SizedBox(
+      width: width,
+      height: height,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          background,
+          ColoredBox(color: Colors.black.withValues(alpha: 0.45)),
+          Center(
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.hide_image_outlined,
+                    color: Colors.white,
+                    size: 32,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    isVideo ? strings.videoExpired : strings.imageExpired,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    strings.mediaExpiredHint,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: Colors.white, fontSize: 12),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

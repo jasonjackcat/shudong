@@ -7,6 +7,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:fluffychat/l10n/l10n.dart';
+import 'package:fluffychat/shudong/media_expiry.dart';
 import 'package:fluffychat/shudong/shudong_strings.dart';
 import 'package:fluffychat/utils/other_party_can_receive.dart';
 import 'package:flutter/services.dart';
@@ -40,6 +41,9 @@ extension LocalizedExceptionExtension on Object {
       return L10n.of(
         context,
       ).fileIsTooBigForServer(_formatFileSize(exception.maxFileSize));
+    }
+    if (this is WumiiMediaExpiredException) {
+      return ShudongStrings.of(context).mediaExpiredMessage;
     }
     if (this is OtherPartyCanNotReceiveMessages) {
       return L10n.of(context).otherPartyNotLoggedIn;

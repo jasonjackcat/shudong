@@ -188,17 +188,8 @@ class ChatView extends StatelessWidget {
                                 ],
                               ),
                             ),
-                          PopupMenuItem(
-                            value: _EventContextAction.info,
-                            child: Row(
-                              mainAxisSize: .min,
-                              children: [
-                                const Icon(Icons.info_outlined),
-                                const SizedBox(width: 12),
-                                Text(L10n.of(context).messageInfo),
-                              ],
-                            ),
-                          ),
+                          // Wumii: no "訊息資訊" (technical details of the
+                          // message) for normal users.
                           if (controller.selectedEvents.single.status.isSent)
                             PopupMenuItem(
                               value: _EventContextAction.report,

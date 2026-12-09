@@ -13,8 +13,8 @@ const isIOS = /iPad|iPhone|iPod/.test(ua) ||
   (/Macintosh/.test(ua) && self.navigator.maxTouchPoints > 1);
 const zh = (self.navigator.language || '').toLowerCase().startsWith('zh');
 const text = zh
-  ? { newMessage: '傳來新訊息', call: '來電', said: (who, what) => `${who}：${what}` }
-  : { newMessage: 'New message', call: 'Incoming call', said: (who, what) => `${who}: ${what}` };
+  ? { newMessage: '傳來新訊息', newMessages: (n) => `傳來 ${n} 則新訊息`, call: '來電', said: (who, what) => `${who}：${what}` }
+  : { newMessage: 'New message', newMessages: (n) => `${n} new messages`, call: 'Incoming call', said: (who, what) => `${who}: ${what}` };
 
 self.addEventListener('push', (event) => {
   event.waitUntil((async () => {
@@ -35,16 +35,30 @@ self.addEventListener('push', (event) => {
     if (/call|rtc/i.test(type)) body = text.call;
     else if (type === 'm.room.message' && typeof content.body === 'string') body = content.body;
 
+    // One notification per chat: replace the earlier one and count the
+    // messages (Safari does not merge notifications with the same tag).
+    const tag = d.room_id || 'wumii';
+    let count = 1;
+    if (body === text.newMessage) {
+      const earlier = await self.registration.getNotifications({ tag });
+      for (const n of earlier) {
+        count += (n.data && n.data.count) || 1;
+        n.close();
+      }
+      if (count > 1) body = text.newMessages(count);
+    }
+
     const sender = d.sender_display_name;
     const title = d.room_name || sender || 'Wumii';
     if (d.room_name && sender && d.room_name !== sender) body = text.said(sender, body);
 
     await self.registration.showNotification(title, {
       body,
-      tag: d.room_id || 'wumii',
+      tag,
       renotify: true,
       icon: 'icons/Icon-192.png',
-      data: { roomId: d.room_id || null },
+      badge: 'icons/Icon-192.png',
+      data: { roomId: d.room_id || null, count },
     });
   })());
 });

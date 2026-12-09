@@ -52,10 +52,7 @@ class UtdDialog extends StatelessWidget {
         ),
       ),
       actions: [
-        AdaptiveDialogAction(
-          onPressed: () => Navigator.of(context).pop(_UtdDialogAction.info),
-          child: Text(L10n.of(context).messageInfo),
-        ),
+        // Wumii: no "訊息資訊" button here either.
         if (event.canRedact)
           AdaptiveDialogAction(
             onPressed: () => Navigator.of(context).pop(_UtdDialogAction.redact),

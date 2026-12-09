@@ -5,6 +5,8 @@
 
 import 'package:fluffychat/config/app_config.dart';
 import 'package:fluffychat/pages/chat/events/file_send_status_indicator.dart';
+import 'package:fluffychat/shudong/media_expiry.dart';
+import 'package:fluffychat/shudong/shudong_strings.dart';
 import 'package:fluffychat/utils/file_description.dart';
 import 'package:fluffychat/utils/matrix_sdk_extensions/event_extension.dart';
 import 'package:fluffychat/utils/url_launcher.dart';
@@ -42,54 +44,63 @@ class MessageDownloadContent extends StatelessWidget {
       crossAxisAlignment: .start,
       spacing: 8,
       children: [
-        Material(
-          color: Colors.transparent,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(AppConfig.borderRadius / 2),
-            onTap: () => event.saveFile(context),
-            child: Container(
-              width: 400,
-              padding: const EdgeInsets.all(16.0),
-              child: Row(
-                mainAxisSize: .min,
-                spacing: 16,
-                children: [
-                  if (fileSendingStatus != null)
-                    FileSendStatusIndicator(
-                      fileSendingStatus: fileSendingStatus,
-                    )
-                  else
-                    CircleAvatar(
-                      backgroundColor: textColor.withAlpha(32),
-                      child: Icon(
-                        Icons.file_download_outlined,
-                        color: textColor,
+        ValueListenableBuilder(
+          valueListenable: WumiiMediaExpiry.expired,
+          builder: (context, _, child) => WumiiMediaExpiry.isExpired(event)
+              ? WumiiExpiredMediaTile(
+                  label: ShudongStrings.of(context).fileExpired,
+                  color: textColor,
+                )
+              : child!,
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(AppConfig.borderRadius / 2),
+              onTap: () => event.saveFile(context),
+              child: Container(
+                width: 400,
+                padding: const EdgeInsets.all(16.0),
+                child: Row(
+                  mainAxisSize: .min,
+                  spacing: 16,
+                  children: [
+                    if (fileSendingStatus != null)
+                      FileSendStatusIndicator(
+                        fileSendingStatus: fileSendingStatus,
+                      )
+                    else
+                      CircleAvatar(
+                        backgroundColor: textColor.withAlpha(32),
+                        child: Icon(
+                          Icons.file_download_outlined,
+                          color: textColor,
+                        ),
+                      ),
+                    Flexible(
+                      child: Column(
+                        crossAxisAlignment: .start,
+                        mainAxisSize: .min,
+                        children: [
+                          Text(
+                            filename,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: textColor,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          Text(
+                            '$sizeString | $filetype',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(color: textColor, fontSize: 10),
+                          ),
+                        ],
                       ),
                     ),
-                  Flexible(
-                    child: Column(
-                      crossAxisAlignment: .start,
-                      mainAxisSize: .min,
-                      children: [
-                        Text(
-                          filename,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: textColor,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                        Text(
-                          '$sizeString | $filetype',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(color: textColor, fontSize: 10),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

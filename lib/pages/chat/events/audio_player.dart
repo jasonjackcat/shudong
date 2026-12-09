@@ -9,6 +9,8 @@ import 'dart:io';
 import 'package:async/async.dart';
 import 'package:fluffychat/config/app_config.dart';
 import 'package:fluffychat/config/themes.dart';
+import 'package:fluffychat/shudong/media_expiry.dart';
+import 'package:fluffychat/shudong/shudong_strings.dart';
 import 'package:fluffychat/utils/error_reporter.dart';
 import 'package:fluffychat/utils/file_description.dart';
 import 'package:fluffychat/utils/localized_exception_extension.dart';
@@ -158,17 +160,20 @@ class AudioPlayerState extends State<AudioPlayerWidget> {
       final fileSize = widget.event.content
           .tryGetMap<String, Object?>('info')
           ?.tryGet<int>('size');
-      matrixFile = await widget.event.downloadAndDecryptAttachment(
-        onDownloadProgress: fileSize != null && fileSize > 0
-            ? (progress) {
-                final progressPercentage = progress / fileSize;
-                setState(() {
-                  _downloadProgress = progressPercentage < 1
-                      ? progressPercentage
-                      : null;
-                });
-              }
-            : null,
+      matrixFile = await WumiiMediaExpiry.guard<MatrixFile>(
+        widget.event,
+        () => widget.event.downloadAndDecryptAttachment(
+          onDownloadProgress: fileSize != null && fileSize > 0
+              ? (progress) {
+                  final progressPercentage = progress / fileSize;
+                  setState(() {
+                    _downloadProgress = progressPercentage < 1
+                        ? progressPercentage
+                        : null;
+                  });
+                }
+              : null,
+        ),
       );
 
       final attachmentUrl = widget.event.attachmentOrThumbnailMxcUrl();
@@ -199,6 +204,14 @@ class AudioPlayerState extends State<AudioPlayerWidget> {
       });
     } catch (e, s) {
       Logs().v('Could not download audio file', e, s);
+      if (e is WumiiMediaExpiredException) {
+        // Wumii: deleted on the server; the bubble now shows "已過期".
+        if (matrix.voiceMessageEventId.value == widget.event.eventId) {
+          matrix.voiceMessageEventId.value = null;
+        }
+        if (mounted) setState(() => status = AudioPlayerStatus.notDownloaded);
+        return;
+      }
       if (!mounted) rethrow;
       ScaffoldMessenger.of(
         context,
@@ -312,7 +325,17 @@ class AudioPlayerState extends State<AudioPlayerWidget> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: WumiiMediaExpiry.expired,
+    builder: (context, _, _) => WumiiMediaExpiry.isExpired(widget.event)
+        ? WumiiExpiredMediaTile(
+            label: ShudongStrings.of(context).voiceExpired,
+            color: widget.color,
+          )
+        : _buildPlayer(context),
+  );
+
+  Widget _buildPlayer(BuildContext context) {
     final theme = Theme.of(context);
     final waveform = _waveform;
 

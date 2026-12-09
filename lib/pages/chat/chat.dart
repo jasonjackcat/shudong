@@ -376,7 +376,29 @@ class ChatController extends State<ChatPageWithRoom>
     );
   }
 
+  // Wumii: Enter that picks a word in a Chinese/Japanese input method must
+  // not send. Chrome sends that Enter while the text is still being
+  // composed; Safari sends it right after composing ended, so also ignore
+  // an Enter that comes just after.
+  bool _wasComposing = false;
+  DateTime _composingEndedAt = DateTime.fromMillisecondsSinceEpoch(0);
+
+  void _trackComposing() {
+    final composing = sendController.value.composing;
+    final isComposing = composing.isValid && !composing.isCollapsed;
+    if (_wasComposing && !isComposing) _composingEndedAt = DateTime.now();
+    _wasComposing = isComposing;
+  }
+
+  bool get _isPickingWord =>
+      _wasComposing ||
+      DateTime.now().difference(_composingEndedAt) <
+          const Duration(milliseconds: 100);
+
   KeyEventResult _customEnterKeyHandling(FocusNode node, KeyEvent evt) {
+    if (evt.logicalKey.keyLabel == 'Enter' && _isPickingWord) {
+      return KeyEventResult.ignored;
+    }
     if (evt is KeyDownEvent &&
         evt.logicalKey == LogicalKeyboardKey.arrowUp &&
         !PlatformInfos.isMobile &&
@@ -437,6 +459,7 @@ class ChatController extends State<ChatPageWithRoom>
   @override
   void initState() {
     inputFocus = FocusNode(onKeyEvent: _customEnterKeyHandling);
+    sendController.addListener(_trackComposing);
 
     scrollController.addListener(_updateScrollController);
     inputFocus.addListener(_inputFocusListener);

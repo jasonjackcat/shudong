@@ -52,6 +52,16 @@ class ShudongStrings {
       : 'This browser cannot show notifications. On iPhone (iOS 16.4 or later), tap Share → Add to Home Screen in Safari, open Wumii from the home screen, then turn them on.';
   String get turnOnNotifications => _zh ? '開啟通知' : 'Turn on';
   String get notNow => _zh ? '以後再說' : 'Not now';
+  // Pictures the server has deleted (kept 1 day).
+  String get imageExpired => _zh ? '圖片已過期' : 'Picture expired';
+  String get videoExpired => _zh ? '影片已過期' : 'Video expired';
+  String get fileExpired => _zh ? '檔案已過期' : 'File expired';
+  String get voiceExpired => _zh ? '錄音已過期' : 'Voice message expired';
+  String get mediaExpiredMessage => _zh
+      ? '已過期：伺服器只保留 1 天，這個檔案已經刪除了。'
+      : 'Expired: the server keeps files for 1 day and this one was deleted.';
+  String get mediaExpiredHint =>
+      _zh ? '伺服器只保留 1 天' : 'The server keeps files for 1 day';
   String get applyTheme => _zh ? '套用' : 'Apply';
   String get themeInUse => _zh ? '使用中' : 'In use';
 

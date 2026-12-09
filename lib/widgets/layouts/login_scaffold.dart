@@ -9,7 +9,6 @@ import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/utils/platform_infos.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:particles_network/particles_network.dart';
 import 'package:url_launcher/url_launcher_string.dart';
 
 class LoginScaffold extends StatelessWidget {
@@ -26,79 +25,59 @@ class LoginScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return LayoutBuilder(
       builder: (context, constraints) {
         final isMobileMode = !FluffyThemes.isColumnModeByWidth(
           constraints.maxWidth,
         );
-        if (isMobileMode) {
-          return Scaffold(
-            key: const Key('LoginScaffold'),
-            appBar: appBar,
-            body: SafeArea(child: body),
-            bottomNavigationBar: bottomNavigationBar,
-          );
-        }
-        return Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                theme.colorScheme.surfaceContainerLow,
-                theme.colorScheme.surfaceContainer,
-                theme.colorScheme.surfaceContainerHighest,
-              ],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
+        // Wumii: Jason's purple wave picture behind a rounded card (same
+        // look as the sign-in pages on auth.wumii.app).
+        final card = Material(
+          borderRadius: BorderRadius.circular(isMobileMode ? 24 : 28),
+          clipBehavior: Clip.hardEdge,
+          elevation: 12,
+          shadowColor: const Color(0xFF14083C),
+          child: ConstrainedBox(
+            constraints: isMobileMode
+                ? const BoxConstraints()
+                : const BoxConstraints(maxWidth: 480, maxHeight: 640),
+            child: Scaffold(
+              key: const Key('LoginScaffold'),
+              appBar: appBar,
+              body: SafeArea(child: body),
+              bottomNavigationBar: bottomNavigationBar,
             ),
           ),
-          child: Stack(
-            children: [
-              if (!MediaQuery.disableAnimationsOf(context))
-                ParticleNetwork(
-                  maxSpeed: 0.25,
-                  particleColor: theme.colorScheme.primary,
-                  lineColor: theme.colorScheme.secondary,
-                ),
-              Column(
-                children: [
-                  const SizedBox(height: 16),
-                  Expanded(
-                    child: Center(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                        child: Material(
-                          borderRadius: BorderRadius.circular(
-                            AppConfig.borderRadius,
-                          ),
-                          clipBehavior: Clip.hardEdge,
-                          elevation:
-                              theme.appBarTheme.scrolledUnderElevation ?? 4,
-                          shadowColor: theme.appBarTheme.shadowColor,
-                          child: ConstrainedBox(
-                            constraints: isMobileMode
-                                ? const BoxConstraints()
-                                : const BoxConstraints(
-                                    maxWidth: 480,
-                                    maxHeight: 640,
-                                  ),
-                            child: Scaffold(
-                              key: const Key('LoginScaffold'),
-                              appBar: appBar,
-                              body: SafeArea(child: body),
-                              bottomNavigationBar: bottomNavigationBar,
-                            ),
-                          ),
+        );
+        return DecoratedBox(
+          decoration: const BoxDecoration(
+            color: Color(0xFF2A1470),
+            image: DecorationImage(
+              image: AssetImage('assets/themes/wumii_wave.webp'),
+              fit: BoxFit.cover,
+            ),
+          ),
+          child: isMobileMode
+              ? SafeArea(
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: card,
+                  ),
+                )
+              : Column(
+                  children: [
+                    const SizedBox(height: 16),
+                    Expanded(
+                      child: Center(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: card,
                         ),
                       ),
                     ),
-                  ),
-                  const _PrivacyButtons(mainAxisAlignment: .center),
-                ],
-              ),
-            ],
-          ),
+                    const _PrivacyButtons(mainAxisAlignment: .center),
+                  ],
+                ),
         );
       },
     );
@@ -111,8 +90,11 @@ class _PrivacyButtons extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final shadowTextStyle = TextStyle(color: theme.colorScheme.secondary);
+    // Wumii: white on the purple wave background.
+    const shadowTextStyle = TextStyle(
+      color: Colors.white,
+      shadows: [Shadow(color: Color(0x66000000), blurRadius: 6)],
+    );
     return SizedBox(
       height: 64,
       child: Padding(

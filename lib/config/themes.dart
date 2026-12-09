@@ -45,12 +45,33 @@ abstract class FluffyThemes {
     Brightness brightness, [
     Color? seed,
   ]) {
-    final colorScheme = ColorScheme.fromSeed(
+    final seedColor = seed ?? Color(AppSettings.colorSchemeSeedInt.value);
+    var colorScheme = ColorScheme.fromSeed(
       brightness: brightness,
-      seedColor: seed ?? Color(AppSettings.colorSchemeSeedInt.value),
+      seedColor: seedColor,
       // Wumii: fidelity 讓按鈕、標題列的紫色跟圖示一樣鮮豔（tonalSpot 會偏灰）
       dynamicSchemeVariant: DynamicSchemeVariant.fidelity,
     );
+    // Wumii: with the purple brand color, fidelity makes the third color
+    // (used e.g. for the bar while messages are selected) brown. Use the
+    // pink of the icon instead.
+    if (seedColor.toARGB32() == AppConfig.primaryColor.toARGB32()) {
+      final pink = ColorScheme.fromSeed(
+        brightness: brightness,
+        seedColor: const Color(0xFFE27DF3),
+        dynamicSchemeVariant: DynamicSchemeVariant.fidelity,
+      );
+      colorScheme = colorScheme.copyWith(
+        tertiary: pink.primary,
+        onTertiary: pink.onPrimary,
+        tertiaryContainer: pink.primaryContainer,
+        onTertiaryContainer: pink.onPrimaryContainer,
+        tertiaryFixed: pink.primaryFixed,
+        tertiaryFixedDim: pink.primaryFixedDim,
+        onTertiaryFixed: pink.onPrimaryFixed,
+        onTertiaryFixedVariant: pink.onPrimaryFixedVariant,
+      );
+    }
     final isColumnMode = FluffyThemes.isColumnMode(context);
     final dividerColor = brightness == Brightness.dark
         ? colorScheme.surfaceContainerHighest
