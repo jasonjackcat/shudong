@@ -10,6 +10,10 @@ import 'package:emoji_picker_flutter/emoji_picker_flutter.dart';
 import 'package:fluffychat/config/setting_keys.dart';
 import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/l10n/l10n.dart';
+import 'package:fluffychat/shudong/call_record.dart';
+import 'package:fluffychat/shudong/chat_theme.dart';
+import 'package:fluffychat/shudong/wumii_stickers.dart';
+import 'package:fluffychat/utils/account_config.dart';
 import 'package:fluffychat/utils/adaptive_bottom_sheet.dart';
 import 'package:fluffychat/utils/date_time_extension.dart';
 import 'package:fluffychat/utils/file_description.dart';
@@ -86,6 +90,11 @@ class Message extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
+    // Wumii: "Nicole 撥打了視訊通話 · 21:29"
+    if (event.type == RtcNotificationContent.eventType) {
+      return WumiiCallRecord(event);
+    }
+
     if (!{
       EventTypes.Message,
       EventTypes.Sticker,
@@ -128,11 +137,19 @@ class Message extends StatelessWidget {
         previousEvent!.senderId == event.senderId &&
         previousEvent!.originServerTs.sameEnvironment(event.originServerTs);
 
-    final textColor = ownMessage
-        ? theme.onBubbleColor
-        : theme.colorScheme.onSurface;
+    // Wumii: chat themes with their own bubbles (colors, outline, tail).
+    final bubbleStyle = WumiiChatThemes.bubbleStyleFor(
+      client.applicationAccountConfig.wallpaperUrl,
+      theme.brightness,
+    );
 
-    final linkColor = ownMessage
+    final textColor =
+        bubbleStyle?.onFill(ownMessage) ??
+        (ownMessage ? theme.onBubbleColor : theme.colorScheme.onSurface);
+
+    final linkColor = bubbleStyle != null
+        ? textColor
+        : ownMessage
         ? theme.brightness == Brightness.light
               ? theme.colorScheme.primary
               : theme.colorScheme.onPrimaryContainer
@@ -155,18 +172,21 @@ class Message extends StatelessWidget {
     );
     const avatarSize = Avatar.defaultSize;
     final noBubble =
+        WumiiStickers.of(event) != null ||
         ({
-          MessageTypes.Video,
-          MessageTypes.Image,
-          MessageTypes.Sticker,
-        }.contains(event.messageType) &&
-        event.fileDescription == null &&
-        !event.redacted);
+              MessageTypes.Video,
+              MessageTypes.Image,
+              MessageTypes.Sticker,
+            }.contains(event.messageType) &&
+            event.fileDescription == null &&
+            !event.redacted);
 
     if (ownMessage) {
       color = displayEvent.status.isError
           ? Colors.redAccent
-          : theme.bubbleColor;
+          : bubbleStyle?.own ?? theme.bubbleColor;
+    } else if (bubbleStyle != null) {
+      color = bubbleStyle.other;
     }
 
     final sentReactions = <String>{};
@@ -434,18 +454,28 @@ class Message extends StatelessWidget {
                                   ),
                                   animateIn: animateIn,
                                   child: Container(
-                                    decoration: BoxDecoration(
-                                      color: noBubble
-                                          ? Colors.transparent
-                                          : color,
-                                      borderRadius: borderRadius,
-                                    ),
+                                    decoration: bubbleStyle != null && !noBubble
+                                        ? bubbleStyle.decoration(
+                                            ownMessage: ownMessage,
+                                            borderRadius: borderRadius,
+                                            // tail on the first bubble of a
+                                            // group, like a speech bubble
+                                            tail: !nextEventSameSender,
+                                            color: color,
+                                          )
+                                        : BoxDecoration(
+                                            color: noBubble
+                                                ? Colors.transparent
+                                                : color,
+                                            borderRadius: borderRadius,
+                                          ),
                                     clipBehavior: Clip.antiAlias,
                                     child: BubbleBackground(
                                       colors: colors,
                                       ignore:
                                           noBubble ||
                                           !ownMessage ||
+                                          bubbleStyle != null ||
                                           MediaQuery.highContrastOf(context),
                                       scrollController: scrollController,
                                       child: Container(

@@ -81,7 +81,7 @@ class ChatListHeader extends StatelessWidget implements PreferredSizeWidget {
                   ? L10n.of(context).searchChatsRooms
                   : status.calcLocalizedString(context),
               hintStyle: TextStyle(
-                color: theme.colorScheme.onPrimaryContainer,
+                color: theme.colorScheme.onSecondaryContainer,
                 fontWeight: FontWeight.normal,
               ),
 
@@ -91,7 +91,7 @@ class ChatListHeader extends StatelessWidget implements PreferredSizeWidget {
                             tooltip: L10n.of(context).cancel,
                             icon: const Icon(Icons.close_outlined),
                             onPressed: controller.cancelSearch,
-                            color: theme.colorScheme.onPrimaryContainer,
+                            color: theme.colorScheme.onSecondaryContainer,
                           )
                         : isColumnMode ||
                               (controller.spaces.isEmpty &&
@@ -101,7 +101,7 @@ class ChatListHeader extends StatelessWidget implements PreferredSizeWidget {
                             onPressed: controller.startSearch,
                             icon: Icon(
                               Icons.search_outlined,
-                              color: theme.colorScheme.onPrimaryContainer,
+                              color: theme.colorScheme.onSecondaryContainer,
                             ),
                           )
                         : IconButton(
@@ -109,7 +109,7 @@ class ChatListHeader extends StatelessWidget implements PreferredSizeWidget {
                             onPressed: controller.openNavrail,
                             icon: Icon(
                               Icons.menu,
-                              color: theme.colorScheme.onPrimaryContainer,
+                              color: theme.colorScheme.onSecondaryContainer,
                             ),
                           )
                   : SizedBox(

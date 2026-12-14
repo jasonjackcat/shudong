@@ -415,7 +415,19 @@ class MatrixState extends State<Matrix> {
       backgroundPush?.openRoomFromNotification(newActivity: true);
     }
     final foreground = state == AppLifecycleState.resumed;
-    if (foreground) _clearNotifications();
+    if (foreground) {
+      wumiiAppResumedAt ??= DateTime.now();
+      _clearNotifications();
+      // Wumii: once more a moment later, for a push that was still being
+      // handled while the app opened.
+      Future.delayed(const Duration(seconds: 3), () {
+        if (_lifecycleState == AppLifecycleState.resumed) _clearNotifications();
+      });
+    } else if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden ||
+        state == AppLifecycleState.detached) {
+      wumiiAppResumedAt = null;
+    }
     for (final client in widget.clients) {
       client.syncPresence = state == AppLifecycleState.resumed
           ? null

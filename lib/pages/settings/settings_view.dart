@@ -7,6 +7,7 @@ import 'package:async/async.dart';
 import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/shudong/shudong_strings.dart';
+import 'package:fluffychat/shudong/wumii_usage_tile.dart';
 import 'package:fluffychat/utils/fluffy_share.dart';
 import 'package:fluffychat/utils/platform_infos.dart';
 import 'package:fluffychat/widgets/avatar.dart';
@@ -168,15 +169,26 @@ class SettingsView extends StatelessWidget {
                 );
               },
             ),
-            SwitchListTile.adaptive(
-              controlAffinity: ListTileControlAffinity.trailing,
-              value: controller.cryptoIdentityConnected == true,
-              secondary: const Icon(Icons.backup_outlined),
-              title: Text(L10n.of(context).chatBackup),
-              subtitle: Text(ShudongStrings.of(context).keyBackupSubtitle),
-              onChanged: controller.firstRunBootstrapAction,
-              contentPadding: EdgeInsets.only(left: 16, right: 8),
-            ),
+            WumiiUsageTile(client: Matrix.of(context).client),
+            // Wumii: status only. It used to be a switch whose "off" tap
+            // offered to reset the recovery key, which is easy to hit by
+            // mistake. Resetting now lives in Settings > Security.
+            if (controller.cryptoIdentityConnected != null)
+              ListTile(
+                leading: const Icon(Icons.backup_outlined),
+                title: Text(ShudongStrings.of(context).backupStatusTitle),
+                subtitle: Text(
+                  controller.cryptoIdentityConnected == true
+                      ? ShudongStrings.of(context).backupStatusOk
+                      : ShudongStrings.of(context).backupStatusMissing,
+                ),
+                trailing: controller.cryptoIdentityConnected == true
+                    ? const Icon(Icons.check_circle, color: Colors.green)
+                    : Icon(Icons.error_outline, color: theme.colorScheme.error),
+                onTap: controller.cryptoIdentityConnected == true
+                    ? null
+                    : controller.firstRunBootstrapAction,
+              ),
             FutureBuilder(
               future: Result.capture(
                 Matrix.of(context).client.getAuthMetadata(),

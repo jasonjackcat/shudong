@@ -34,6 +34,23 @@ import 'package:synchronized/synchronized.dart';
 
 final Map<String, DateTime> lastReceivedPushNotification = {};
 
+/// Wumii: when the app last came to the screen (null while in the
+/// background). Set by the Matrix widget.
+DateTime? wumiiAppResumedAt;
+
+/// Wumii: remove a room's message notification once the room is opened in
+/// the app, also when the user did not tap the notification.
+Future<void> wumiiClearRoomNotification(Client client, String roomId) async {
+  if (!PlatformInfos.isAndroid) return;
+  try {
+    await FlutterLocalNotificationsPlugin().cancel(
+      id: '${client.clientName}_$roomId'.hashCode,
+    );
+  } catch (e, s) {
+    Logs().w('Unable to clear room notification', e, s);
+  }
+}
+
 final _pushLock = Lock();
 
 /// ZUPI: event whose image should be saved after the notification is shown.
@@ -58,6 +75,14 @@ Future<void> pushHelper(
         flutterLocalNotificationsPlugin: flutterLocalNotificationsPlugin,
       ).timeout(const Duration(seconds: 30)),
     );
+    final incomingCall = _pendingIncomingCall;
+    _pendingIncomingCall = null;
+    if (incomingCall != null) {
+      await incomingCall.timeout(
+        RtcNotificationContent.maxLifetime,
+        onTimeout: () {},
+      );
+    }
     // ZUPI: the push woke us up, so save the received image on the phone now
     // (the server deletes media after a day).
     final mediaEvent = _pendingMediaEvent;
@@ -204,7 +229,23 @@ Future<void> _tryPushHelper(
   if (event.type == RtcNotificationContent.eventType &&
       event.tryParseRtcNotificationContent()?.notificationType == .ring &&
       PlatformInfos.isMobile) {
-    _showIncomingCall(event, l10n);
+    // Wumii: waited for in pushHelper, outside the push lock. When the app
+    // was closed, Android stops the app as soon as the push is handled, and
+    // the check below that ends the ringing when the call is answered on
+    // another phone or the web never ran, so it rang on.
+    _pendingIncomingCall = _showIncomingCall(event, l10n);
+    return;
+  }
+
+  // Wumii: a push that only arrives after the app was opened, for a message
+  // sent before that (phones in power saving deliver pushes late), would put
+  // back a notification the app just cleared. The user is already looking at
+  // the app, so skip it.
+  final resumedAt = wumiiAppResumedAt;
+  if (resumedAt != null &&
+      WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed &&
+      event.originServerTs.isBefore(resumedAt)) {
+    Logs().v('App was opened after this message. Stop push helper here.');
     return;
   }
 
@@ -513,6 +554,8 @@ extension on PushNotification {
   }
 }
 
+Future<void>? _pendingIncomingCall;
+
 Future<void> _showIncomingCall(Event event, L10n l10n) async {
   final callId = '${event.room.id}|${event.room.client.clientName}';
   final activeCalls = await FlutterCallkitIncoming.activeCalls();
@@ -542,17 +585,26 @@ Future<void> _showIncomingCall(Event event, L10n l10n) async {
   await FlutterCallkitIncoming.showCallkitIncoming(params);
 
   while (DateTime.now().isBefore(timeoutDateTime)) {
-    await event.room.client.oneShotSync();
-    if (!event.room.hasActiveMatrixRtcCall) {
+    try {
+      // Short syncs, so answering on another device ends the ringing here
+      // within seconds.
+      await event.room.client.oneShotSync(timeout: const Duration(seconds: 5));
+    } catch (e) {
+      Logs().w('Sync while ringing failed', e);
+      await Future.delayed(const Duration(seconds: 2));
+      continue;
+    }
+    final room = event.room.client.getRoomById(event.room.id) ?? event.room;
+    if (!room.hasActiveMatrixRtcCall) {
       Logs().i('The other party has ended the call');
       await FlutterCallkitIncoming.endCall(params.id);
       break;
     }
-    if (event.room.ownMatrixRtcMembership != null) {
+    if (room.ownMatrixRtcMembership != null) {
       Logs().d('User has joined the call.');
       break;
     }
-    if (event.room.getActiveMatrixRtcMembers().any(
+    if (room.getActiveMatrixRtcMembers().any(
       (member) =>
           member.senderId == event.room.client.userID! &&
           member.deviceId != event.room.client.deviceID!,

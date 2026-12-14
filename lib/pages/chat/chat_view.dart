@@ -118,34 +118,9 @@ class ChatView extends StatelessWidget {
                 titleSpacing: FluffyThemes.isColumnMode(context) ? 24 : 0,
                 title: ChatAppBarTitle(controller),
                 actions: [
+                  // Wumii: edit / thread / copy / delete live in the bottom
+                  // bar next to 轉傳 and 回覆 (easier to reach with a thumb).
                   if (controller.selectMode) ...[
-                    if (controller.canEditSelectedEvents)
-                      IconButton(
-                        icon: const Icon(Icons.edit_outlined),
-                        tooltip: L10n.of(context).edit,
-                        onPressed: controller.editSelectedEventAction,
-                      ),
-                    if (controller.selectedEvents.length == 1 &&
-                        controller.activeThreadId == null &&
-                        controller.room.canSendDefaultMessages)
-                      IconButton(
-                        icon: const Icon(Icons.message_outlined),
-                        tooltip: L10n.of(context).replyInThread,
-                        onPressed: () => controller.enterThread(
-                          controller.selectedEvents.single.eventId,
-                        ),
-                      ),
-                    IconButton(
-                      icon: const Icon(Icons.copy_outlined),
-                      tooltip: L10n.of(context).copyToClipboard,
-                      onPressed: controller.copyEventsAction,
-                    ),
-                    if (controller.canRedactSelectedEvents)
-                      IconButton(
-                        icon: const Icon(Icons.delete_outlined),
-                        tooltip: L10n.of(context).redactMessage,
-                        onPressed: controller.redactEventsAction,
-                      ),
                     if (controller.selectedEvents.length == 1)
                       PopupMenuButton<_EventContextAction>(
                         useRootNavigator: true,
@@ -516,7 +491,7 @@ class ChatView extends StatelessWidget {
                         ),
                         if (controller.dragging)
                           Container(
-                            color: theme.scaffoldBackgroundColor.withAlpha(230),
+                            color: theme.colorScheme.surface.withAlpha(230),
                             alignment: Alignment.center,
                             child: const Icon(Icons.upload_outlined, size: 100),
                           ),

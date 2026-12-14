@@ -7,6 +7,8 @@ import io.flutter.embedding.engine.dart.DartExecutor.DartEntrypoint
 
 import android.app.ActivityManager
 import android.app.ApplicationExitInfo
+import android.app.Notification
+import android.app.NotificationManager
 import android.content.ContentValues
 import android.content.Context
 import android.os.Build
@@ -20,6 +22,25 @@ class MainActivity : FlutterFragmentActivity() {
         super.attachBaseContext(base)
     }
 
+
+    // Wumii: opening the app (from the icon, not only by tapping the
+    // notification) clears the message notifications, the way LINE does.
+    // Done here as well as in Dart, because the Dart side does not always get
+    // the "resumed" signal when a push started the app in the background.
+    // Only message notifications: an incoming-call notification stays.
+    override fun onResume() {
+        super.onResume()
+        try {
+            val nm = getSystemService(NotificationManager::class.java) ?: return
+            for (sbn in nm.activeNotifications) {
+                if (sbn.notification.category == Notification.CATEGORY_MESSAGE) {
+                    nm.cancel(sbn.tag, sbn.id)
+                }
+            }
+        } catch (e: Exception) {
+            // Never let this stop the app from opening.
+        }
+    }
 
     override fun provideFlutterEngine(context: Context): FlutterEngine? {
         return provideEngine(getApplicationContext())

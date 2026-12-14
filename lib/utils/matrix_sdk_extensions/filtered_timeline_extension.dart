@@ -40,13 +40,18 @@ extension IsStateExtension on Event {
       // ZUPI: deleted messages disappear without a "message deleted" notice
       !redacted &&
       // if we enabled to hide all unknown events, don't show those
-      (!AppSettings.hideUnknownEvents.value || isEventTypeKnown);
+      (!AppSettings.hideUnknownEvents.value ||
+          isEventTypeKnown ||
+          // Wumii: call records (see WumiiCallRecord)
+          type == RtcNotificationContent.eventType);
 
   bool get isState => !{EventTypes.Message, EventTypes.Sticker}.contains(type);
 
   bool get isCollapsedState => !{
     EventTypes.Message,
     EventTypes.Sticker,
+    // Wumii: call records always show, never folded into "more events"
+    RtcNotificationContent.eventType,
     EventTypes.RoomCreate,
     EventTypes.RoomTombstone,
   }.contains(type);

@@ -8,6 +8,7 @@ import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/shudong/web_notifications.dart';
 import 'package:fluffychat/shudong/web_push.dart';
 import 'package:fluffychat/utils/client_download_content_extension.dart';
+import 'package:fluffychat/utils/matrix_live_kit_calls/matrix_live_kit_call.dart';
 import 'package:fluffychat/utils/matrix_sdk_extensions/matrix_locals.dart';
 import 'package:fluffychat/utils/notifications/notification_background_handler.dart';
 import 'package:fluffychat/utils/notifications/push_helper.dart';
@@ -24,6 +25,8 @@ final html.AudioElement _audioPlayer = html.AudioElement()
   ..src = 'assets/assets/sounds/notification.mp3'
   ..load();
 
+final Set<String> _shownRings = {};
+
 Future<void> showLocalNotification(
   Event event, {
   required BuildContext context,
@@ -32,6 +35,19 @@ Future<void> showLocalNotification(
 }) async {
   if (event.type == RtcNotificationContent.eventType &&
       event.tryParseRtcNotificationContent()?.notificationType == .ring) {
+    // Wumii: ring once per call, and not at all when it was already
+    // answered on another device (or ended) by the time it arrives.
+    if (!_shownRings.add(event.eventId)) return;
+    final client = event.room.client;
+    final room = client.getRoomById(event.room.id) ?? event.room;
+    if (!room.hasActiveMatrixRtcCall ||
+        room.getActiveMatrixRtcMembers().any(
+          (member) =>
+              member.senderId == client.userID &&
+              member.deviceId != client.deviceID,
+        )) {
+      return;
+    }
     final dialogContext =
         FluffyChatApp.router.routerDelegate.navigatorKey.currentContext ??
         context;

@@ -5,6 +5,8 @@
 
 import 'package:fluffychat/config/app_config.dart';
 import 'package:fluffychat/l10n/l10n.dart';
+import 'package:fluffychat/shudong/wumii_sticker_view.dart';
+import 'package:fluffychat/shudong/wumii_stickers.dart';
 import 'package:fluffychat/widgets/mxc_image.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -17,8 +19,13 @@ class StickerPickerDialog extends StatefulWidget {
   final ImagePackUsage usage;
   final void Function(ImagePackImageContent) onSelected;
 
+  /// Wumii: called when a built-in sticker is tapped. Built-in stickers are
+  /// only shown when this is set.
+  final void Function(WumiiSticker)? onWumiiSticker;
+
   const StickerPickerDialog({
     required this.onSelected,
+    this.onWumiiSticker,
     required this.room,
     this.usage = ImagePackUsage.sticker,
     super.key,
@@ -31,12 +38,33 @@ class StickerPickerDialog extends StatefulWidget {
 class StickerPickerDialogState extends State<StickerPickerDialog> {
   String? searchFilter;
 
+  /// Wumii: built-in sticker packs (downloaded from wumii.app).
+  List<WumiiStickerPack> _wumiiPacks = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.onWumiiSticker == null) return;
+    WumiiStickers.packs().then((packs) {
+      if (mounted) setState(() => _wumiiPacks = packs);
+      WumiiStickers.preload();
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
     final stickerPacks = widget.room.getImagePacks(widget.usage);
     final packSlugs = stickerPacks.keys.toList();
+    // Wumii: built-in animated stickers, shown first.
+    final filter = searchFilter ?? '';
+    final builtin = widget.onWumiiSticker == null
+        ? const <WumiiSticker>[]
+        : [
+            for (final pack in _wumiiPacks)
+              ...pack.stickers.where((s) => s.body.contains(filter)),
+          ];
 
     return Material(
       color: theme.colorScheme.onInverseSurface,
@@ -63,7 +91,7 @@ class StickerPickerDialogState extends State<StickerPickerDialog> {
                   contentPadding: EdgeInsets.zero,
                   hintText: L10n.of(context).search,
                   hintStyle: TextStyle(
-                    color: theme.colorScheme.onPrimaryContainer,
+                    color: theme.colorScheme.onSecondaryContainer,
                     fontWeight: FontWeight.normal,
                   ),
                   floatingLabelBehavior: FloatingLabelBehavior.never,
@@ -72,7 +100,41 @@ class StickerPickerDialogState extends State<StickerPickerDialog> {
                 onChanged: (s) => setState(() => searchFilter = s),
               ),
             ),
-            if (packSlugs.isEmpty)
+            if (builtin.isNotEmpty)
+              SliverToBoxAdapter(
+                child: Column(
+                  crossAxisAlignment: .start,
+                  children: [
+                    const ListTile(title: Text('Wumii')),
+                    GridView.builder(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      itemCount: builtin.length,
+                      gridDelegate:
+                          const SliverGridDelegateWithMaxCrossAxisExtent(
+                            maxCrossAxisExtent: 96,
+                            mainAxisSpacing: 8.0,
+                            crossAxisSpacing: 8.0,
+                          ),
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemBuilder: (context, i) {
+                        final sticker = builtin[i];
+                        return Tooltip(
+                          message: sticker.body,
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(
+                              AppConfig.borderRadius,
+                            ),
+                            onTap: () => widget.onWumiiSticker!(sticker),
+                            child: WumiiStickerView(sticker, thumb: true),
+                          ),
+                        );
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            if (packSlugs.isEmpty && builtin.isEmpty)
               SliverFillRemaining(
                 child: Center(
                   child: Column(

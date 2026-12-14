@@ -6,11 +6,13 @@
 import 'package:async/async.dart' show Result;
 import 'package:fluffychat/config/setting_keys.dart';
 import 'package:fluffychat/l10n/l10n.dart';
+import 'package:fluffychat/shudong/shudong_strings.dart';
 import 'package:fluffychat/widgets/adaptive_dialogs/show_ok_cancel_alert_dialog.dart';
 import 'package:fluffychat/widgets/adaptive_dialogs/show_text_input_dialog.dart';
 import 'package:fluffychat/widgets/app_lock.dart';
 import 'package:fluffychat/widgets/future_loading_dialog.dart';
 import 'package:fluffychat/widgets/matrix.dart';
+import 'package:go_router/go_router.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart' hide Result;
@@ -104,6 +106,21 @@ class SettingsSecurityController extends State<SettingsSecurity> {
       await AppLock.of(context).changePincode(newLock);
       setState(() {});
     }
+  }
+
+  /// Wumii: moved here from the main settings page, with a plain warning.
+  Future<void> resetRecoveryKeyAction() async {
+    final strings = ShudongStrings.of(context);
+    final action = await showOkCancelAlertDialog(
+      context: context,
+      title: strings.resetRecoveryKeyTitle,
+      message: strings.resetRecoveryKeyWarning,
+      okLabel: strings.resetRecoveryKeyConfirm,
+      cancelLabel: L10n.of(context).cancel,
+      isDestructive: true,
+    );
+    if (action != OkCancelResult.ok || !mounted) return;
+    await context.push('/backup?reset=true');
   }
 
   Future<void> deleteAccountAction() async {

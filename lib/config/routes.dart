@@ -230,17 +230,20 @@ abstract class AppRoutes {
               redirect: loggedOutRedirect,
             ),
             ShellRoute(
-              pageBuilder: (context, state, child) => defaultPageBuilder(
-                context,
-                state,
-                FluffyThemes.isColumnMode(context)
-                    ? TwoColumnLayout(
+              pageBuilder: (context, state, child) =>
+                  FluffyThemes.isColumnMode(context)
+                  ? defaultPageBuilder(
+                      context,
+                      state,
+                      TwoColumnLayout(
                         mainView: Settings(key: state.pageKey),
                         sideView: child,
                         hasNavigationRail: false,
-                      )
-                    : child,
-              ),
+                      ),
+                    )
+                  // Wumii: switching to the settings tab is instant like
+                  // the other tabs, no fade over the page below.
+                  : noTransitionPageBuilder(context, state, child),
               routes: [
                 GoRoute(
                   path: 'settings',

@@ -4,9 +4,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'dart:convert';
+import 'dart:math';
 import 'dart:ui';
 
 import 'package:fluffychat/l10n/l10n.dart';
+import 'package:fluffychat/shudong/shudong_strings.dart';
 import 'package:fluffychat/widgets/adaptive_dialogs/adaptive_dialog_action.dart';
 import 'package:fluffychat/widgets/adaptive_dialogs/show_ok_cancel_alert_dialog.dart';
 import 'package:fluffychat/widgets/avatar.dart';
@@ -35,13 +37,61 @@ class KeyVerificationPageState extends State<KeyVerificationDialog> {
   void Function()? originalOnUpdate;
   List<dynamic>? sasEmoji;
 
+  /// Wumii number matching, used when verifying one of your own devices:
+  /// the device that started the verification shows one number, the other
+  /// device picks it out of three. Picking the right one is the "they
+  /// match"; the emoji comparison stays available as a fallback (for other
+  /// Matrix apps).
+  bool _classicSas = false;
+  bool _autoAccepted = false;
+  List<int>? _numberChoices;
+
+  bool get _numberMatching =>
+      !_classicSas &&
+      widget.request.userId == widget.request.client.userID &&
+      widget.request.sasTypes.contains('decimal');
+
+  int get _matchNumber => widget.request.sasNumbers.first;
+
+  List<int> get _choices => _numberChoices ??= () {
+    final random = Random.secure();
+    final choices = {_matchNumber};
+    while (choices.length < 3) {
+      choices.add(1000 + random.nextInt(8192));
+    }
+    return choices.toList()..shuffle(random);
+  }();
+
+  /// The showing side has nothing to compare, so it confirms right away; the
+  /// picking side is where the comparison really happens.
+  void _maybeAutoAccept() {
+    if (_autoAccepted ||
+        !_numberMatching ||
+        !widget.request.startedVerification ||
+        widget.request.state != KeyVerificationState.askSas) {
+      return;
+    }
+    _autoAccepted = true;
+    widget.request.acceptSas();
+  }
+
+  void _pickNumber(int? number) {
+    if (number == _matchNumber) {
+      widget.request.acceptSas();
+    } else {
+      widget.request.rejectSas();
+    }
+  }
+
   @override
   void initState() {
     originalOnUpdate = widget.request.onUpdate;
     widget.request.onUpdate = () {
       originalOnUpdate?.call();
       setState(() {});
+      _maybeAutoAccept();
     };
+    WidgetsBinding.instance.addPostFrameCallback((_) => _maybeAutoAccept());
     widget.request.client.getProfileFromUserId(widget.request.userId).then((p) {
       profile = p;
       setState(() {});
@@ -236,6 +286,93 @@ class KeyVerificationPageState extends State<KeyVerificationDialog> {
           ),
         );
 
+        break;
+      case KeyVerificationState.askSas
+          when _numberMatching && !widget.request.startedVerification:
+        final strings = ShudongStrings.of(context);
+        title = Text(strings.numberMatchPickTitle);
+        body = Column(
+          mainAxisSize: .min,
+          children: <Widget>[
+            Text(strings.numberMatchPickHint, textAlign: TextAlign.center),
+            const SizedBox(height: 16),
+            for (final number in _choices)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton(
+                    onPressed: () => _pickNumber(number),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: Text(
+                        '$number',
+                        style: const TextStyle(fontSize: 28),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            TextButton(
+              onPressed: () => setState(() => _classicSas = true),
+              child: Text(strings.numberMatchUseEmoji),
+            ),
+          ],
+        );
+        buttons.add(
+          AdaptiveDialogAction(
+            onPressed: () => _pickNumber(null),
+            child: Text(
+              strings.numberMatchNone,
+              style: TextStyle(color: theme.colorScheme.error),
+            ),
+          ),
+        );
+        break;
+      case KeyVerificationState.askSas || KeyVerificationState.waitingSas
+          when _numberMatching && widget.request.startedVerification:
+        final strings = ShudongStrings.of(context);
+        title = Text(strings.numberMatchShowTitle);
+        body = Column(
+          mainAxisSize: .min,
+          children: <Widget>[
+            const SizedBox(height: 8),
+            Text(
+              '$_matchNumber',
+              style: const TextStyle(fontSize: 48, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 16),
+            Text(strings.numberMatchShowHint, textAlign: TextAlign.center),
+            TextButton(
+              onPressed: () => setState(() => _classicSas = true),
+              child: Text(strings.numberMatchUseEmoji),
+            ),
+          ],
+        );
+        buttons.add(
+          AdaptiveDialogAction(
+            onPressed: () => widget.request.cancel('m.user'),
+            child: Text(L10n.of(context).cancel),
+          ),
+        );
+        break;
+      case KeyVerificationState.waitingSas
+          when _classicSas && widget.request.startedVerification:
+        // Switched to emoji after this side already confirmed the number:
+        // show the emoji so the other device can compare them.
+        title = Text(
+          L10n.of(context).compareEmojiMatch,
+          maxLines: 1,
+          style: const TextStyle(fontSize: 16),
+        );
+        body = Text.rich(
+          TextSpan(
+            children: widget.request.sasEmojis
+                .map((e) => WidgetSpan(child: _Emoji(e, sasEmoji)))
+                .toList(),
+          ),
+          textAlign: TextAlign.center,
+        );
         break;
       case KeyVerificationState.askSas:
         TextSpan compareWidget;

@@ -81,6 +81,19 @@ abstract class FluffyThemes {
       useMaterial3: true,
       brightness: brightness,
       colorScheme: colorScheme,
+      // Wumii: pages are see-through so the starry background
+      // (WumiiAppBackground) shows on every screen.
+      scaffoldBackgroundColor: Colors.transparent,
+      // The zoom transition fades pages, so two see-through pages never
+      // show on top of each other for long (a sliding transition would).
+      pageTransitionsTheme: PageTransitionsTheme(
+        builders: {
+          for (final platform in TargetPlatform.values)
+            platform: ZoomPageTransitionsBuilder(
+              backgroundColor: Colors.transparent,
+            ),
+        },
+      ),
       dividerColor: dividerColor,
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: SegmentedButton.styleFrom(

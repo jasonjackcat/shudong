@@ -56,10 +56,7 @@ enum AppSettings<T> {
   // AppConfig-mirrored settings
   // Wumii branding: app name and our own homeserver
   applicationName<String>('chat.fluffy.application_name', 'Wumii'),
-  defaultHomeserver<String>(
-    'chat.fluffy.default_homeserver',
-    'wumii.app',
-  ),
+  defaultHomeserver<String>('chat.fluffy.default_homeserver', 'wumii.app'),
   // colorSchemeSeed stored as ARGB int (Wumii orange)
   colorSchemeSeedInt<int>('chat.fluffy.color_scheme_seed', 0xFF7C4BDA),
   emojiSuggestionLocale<String>('emoji_suggestion_locale', ''),
@@ -67,27 +64,15 @@ enum AppSettings<T> {
   enableMatrixNativeOIDC<bool>('chat.fluffy.enable_matrix_native_oidc', true),
   // Wumii: lock sign-in and sign-up to our own server (the intro page
   // hides "login with Matrix ID" when this is set).
-  presetHomeserver<String>(
-    'chat.fluffy.preset_homeserver',
-    'wumii.app',
-  ),
+  presetHomeserver<String>('chat.fluffy.preset_homeserver', 'wumii.app'),
   welcomeText<String>('chat.fluffy.welcome_text', ''),
-  website<String>(
-    'chat.fluffy.website_url',
-    'https://wumii.app',
-  ),
-  logoUrl<String>(
-    'chat.fluffy.logo_url',
-    'https://wumii.app/logo.png',
-  ),
+  website<String>('chat.fluffy.website_url', 'https://wumii.app'),
+  logoUrl<String>('chat.fluffy.logo_url', 'https://wumii.app/logo.png'),
   privacyPolicy<String>(
     'chat.fluffy.privacy_policy_url',
     'https://wumii.app/privacy.html',
   ),
-  tos<String>(
-    'chat.fluffy.tos_url',
-    'https://wumii.app/terms.html',
-  ),
+  tos<String>('chat.fluffy.tos_url', 'https://wumii.app/terms.html'),
   sendTimelineEventTimeout<int>('chat.fluffy.send_timeline_event_timeout', 15),
   webNotificationSound<bool>('chat.fluffy.web_notification_sound', true),
   chatFilter<String>('chat.fluffy.chat_filter', 'allChats'),

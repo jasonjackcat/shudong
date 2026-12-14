@@ -11,6 +11,8 @@ import 'package:fluffychat/pages/chat/events/poll.dart';
 import 'package:fluffychat/pages/chat/events/video_player.dart';
 import 'package:fluffychat/pages/image_viewer/image_viewer.dart';
 import 'package:fluffychat/shudong/contact_card.dart';
+import 'package:fluffychat/shudong/wumii_sticker_view.dart';
+import 'package:fluffychat/shudong/wumii_stickers.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart';
 
@@ -51,6 +53,9 @@ class MessageContent extends StatelessWidget {
   Widget build(BuildContext context) {
     const fontSize = AppConfig.messageFontSize;
     final buttonTextColor = textColor;
+    // Wumii: built-in stickers are sent as a code.
+    final wumiiSticker = WumiiStickers.of(event);
+    if (wumiiSticker != null) return WumiiStickerView(wumiiSticker);
     switch (event.type) {
       case EventTypes.Message:
       case EventTypes.Encrypted:
@@ -59,8 +64,9 @@ class MessageContent extends StatelessWidget {
           case MessageTypes.Image:
           case MessageTypes.Sticker:
             if (event.redacted) continue textmessage;
+            // Wumii: stickers a bit larger so their captions stay readable.
             final maxSize = event.messageType == MessageTypes.Sticker
-                ? 128.0
+                ? 160.0
                 : 256.0;
             final w = event.content
                 .tryGetMap<String, Object?>('info')

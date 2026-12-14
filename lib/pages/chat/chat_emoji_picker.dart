@@ -8,6 +8,7 @@ import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/pages/chat/sticker_picker_dialog.dart';
 import 'package:fluffychat/pages/chat/trust_user_key_dialog.dart';
+import 'package:fluffychat/shudong/wumii_stickers.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart';
 
@@ -89,6 +90,21 @@ class ChatEmojiPicker extends StatelessWidget {
                                 'url': sticker.url.toString(),
                               },
                               type: EventTypes.Sticker,
+                              threadRootEventId: controller.activeThreadId,
+                              threadLastEventId: controller.threadLastEventId,
+                            );
+                            controller.hideEmojiPicker();
+                          },
+                          // Wumii: built-in stickers are sent as a code,
+                          // instantly, without uploading anything.
+                          onWumiiSticker: (sticker) async {
+                            final proceed = await showTrustUserInRoomDialog(
+                              context,
+                              controller.room,
+                            );
+                            if (!proceed) return;
+                            controller.room.sendEvent(
+                              WumiiStickers.messageContent(sticker),
                               threadRootEventId: controller.activeThreadId,
                               threadLastEventId: controller.threadLastEventId,
                             );

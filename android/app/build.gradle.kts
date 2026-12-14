@@ -82,6 +82,28 @@ android {
         }
     }
 
+    // Wumii: `flutter build apk --target-platform android-arm64` (one platform)
+    // gives a small APK for one kind of phone whose versionCode stays the same
+    // as the Google Play AAB (--split-per-abi would add 1000-4000 to it).
+    // Leave the native libraries of the other ABIs out of the APK: the Flutter
+    // plugin adds its own ABI filters, so abiFilters alone does not do it.
+    val wumiiAbis = mapOf(
+        "android-arm" to "armeabi-v7a",
+        "android-arm64" to "arm64-v8a",
+        "android-x64" to "x86_64",
+        "android-x86" to "x86",
+    )
+    val wumiiOnlyAbi = (project.findProperty("target-platform") as String?)
+        ?.let { wumiiAbis[it] }
+    if (wumiiOnlyAbi != null && !project.hasProperty("split-per-abi")) {
+        packaging {
+            jniLibs {
+                excludes += wumiiAbis.values.filter { it != wumiiOnlyAbi }
+                    .map { "lib/$it/**" }
+            }
+        }
+    }
+
     buildTypes {
         release {
             signingConfig = signingConfigs.getByName("release")

@@ -11,6 +11,7 @@ import 'package:fluffychat/config/routes.dart';
 import 'package:fluffychat/config/setting_keys.dart';
 import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/l10n/l10n.dart';
+import 'package:fluffychat/shudong/chat_theme.dart';
 import 'package:fluffychat/shudong/contact_card.dart';
 import 'package:fluffychat/widgets/app_lock.dart';
 import 'package:fluffychat/widgets/layouts/call_overlay.dart';
@@ -139,7 +140,9 @@ class FluffyChatApp extends StatelessWidget {
             clients: clients,
             store: store,
             child: CallOverlay(
-              child: testWidget ?? child ?? const SizedBox.shrink(),
+              child: WumiiAppBackground(
+                child: testWidget ?? child ?? const SizedBox.shrink(),
+              ),
             ),
           ),
         ),

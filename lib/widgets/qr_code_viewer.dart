@@ -129,7 +129,7 @@ class QrCodeViewer extends StatelessWidget {
                     content,
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: theme.colorScheme.onPrimaryContainer,
+                      color: theme.colorScheme.onSurfaceVariant,
                       fontSize: 12,
                     ),
                   ),

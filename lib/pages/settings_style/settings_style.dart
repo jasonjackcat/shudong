@@ -6,7 +6,6 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:fluffychat/config/app_config.dart';
 import 'package:fluffychat/config/setting_keys.dart';
-import 'package:fluffychat/shudong/chat_theme.dart';
 import 'package:fluffychat/utils/account_config.dart';
 import 'package:fluffychat/utils/file_selector.dart';
 import 'package:fluffychat/widgets/future_loading_dialog.dart';
@@ -114,16 +113,17 @@ class SettingsStyleController extends State<SettingsStyle> {
     ),
   );
 
-  /// Wumii: built-in theme = purple colors and the starry chat background.
+  /// Wumii: built-in theme = purple colors and a chat background (and for
+  /// some themes their own bubbles, see WumiiChatThemes.bubbleStyleFor).
   /// It keeps the user's light/dark choice; the background has a picture
   /// for each mode.
-  Future<void> applyWumiiStarryTheme() async {
+  Future<void> applyWumiiTheme(Uri theme) async {
     setChatColor(AppConfig.chatColor);
     await showFutureLoadingDialog(
       context: context,
       future: () => Matrix.of(context).client.updateApplicationAccountConfig(
         ApplicationAccountConfig(
-          wallpaperUrl: WumiiChatThemes.starry,
+          wallpaperUrl: theme,
           wallpaperOpacity: 1.0,
           wallpaperBlur: 0.0,
         ),

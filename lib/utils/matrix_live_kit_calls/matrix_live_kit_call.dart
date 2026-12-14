@@ -294,11 +294,19 @@ extension MatrixRtcRoomExtension on Room {
 
     if (!hasActiveMatrixRtcCall) {
       final dmUserId = directChatMatrixID;
-      if (dmUserId != null) {
-        await sendRtcNotification(type: .ring, userIds: [dmUserId]);
-      } else {
-        await sendRtcNotification(type: .notification, mentionRoom: true);
-      }
+      // Wumii: the ring says voice or video ("m.call.intent", like the
+      // member event), so the other phone shows the right kind of call and
+      // the chat shows "撥打了語音通話" or "撥打了視訊通話".
+      final ring = RtcNotificationContent.create(
+        type: dmUserId != null ? .ring : .notification,
+      );
+      await sendEvent({
+        ...ring.toJson(),
+        'm.mentions': {
+          if (dmUserId != null) 'user_ids': [dmUserId] else 'room': true,
+        },
+        'm.call.intent': intent.name,
+      }, type: RtcNotificationContent.eventType);
     }
 
     Logs().v('[Join MatrixRtc Call] (3/5) Request OpenId Token...');

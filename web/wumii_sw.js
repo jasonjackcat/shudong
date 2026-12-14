@@ -66,14 +66,24 @@ self.addEventListener('push', (event) => {
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   const roomId = event.notification.data && event.notification.data.roomId;
-  const url = new URL(roomId ? `./#/rooms/${roomId}` : './', self.registration.scope).href;
+  const scope = self.registration.scope;
+  const url = new URL(roomId ? `./#/rooms/${roomId}` : './', scope).href;
   event.waitUntil((async () => {
     const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    for (const w of windows) {
-      if (!('focus' in w)) continue;
-      await w.focus();
-      if (roomId && 'navigate' in w) {
-        try { await w.navigate(url); } catch (_) {}
+    // Only the Wumii web app itself, not another wumii.app page.
+    const app = windows.find((w) => w.url.startsWith(scope) && 'focus' in w);
+    if (app) {
+      await app.focus();
+      // The page is already running: tell it which chat to open, in the
+      // format the app already uses for notification taps
+      // ("client|roomId|eventId", see FluffyChatPushPayload).
+      if (roomId) {
+        app.postMessage({
+          id: event.notification.tag || '',
+          payload: `|${roomId}|`,
+          action: '',
+          reply: '',
+        });
       }
       return;
     }

@@ -7,6 +7,7 @@ import 'package:fluffychat/config/app_config.dart';
 import 'package:fluffychat/config/setting_keys.dart';
 import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/l10n/l10n.dart';
+import 'package:fluffychat/shudong/shudong_strings.dart';
 import 'package:fluffychat/utils/beautify_string_extension.dart';
 import 'package:fluffychat/utils/platform_infos.dart';
 import 'package:fluffychat/widgets/app_lock.dart';
@@ -208,6 +209,17 @@ class SettingsSecurityView extends StatelessWidget {
                       onTap: () =>
                           context.go('/rooms/settings/security/password'),
                     ),
+                  ListTile(
+                    leading: const Icon(Icons.restart_alt_outlined),
+                    trailing: const Icon(Icons.chevron_right_outlined),
+                    title: Text(
+                      ShudongStrings.of(context).resetRecoveryKeyTitle,
+                    ),
+                    subtitle: Text(
+                      ShudongStrings.of(context).resetRecoveryKeySubtitle,
+                    ),
+                    onTap: controller.resetRecoveryKeyAction,
+                  ),
                   Divider(color: theme.dividerColor),
                   // Wumii: "export session and wipe device" removed — the
                   // export file is not encrypted and normal users don't need it.

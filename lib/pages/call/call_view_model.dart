@@ -371,9 +371,13 @@ class CallViewModel extends ValueNotifier<CallViewModelState> {
           room.getActiveMatrixRtcMembers().firstOrNull?.callIntent ??
           (value.localVideoTrack?.muted == false ? .video : .voice);
       if (PlatformInfos.isMobile) {
-        await lk.AudioManager.instance.setSpeakerOutputPreferred(
-          intent == .video,
-        );
+        // Wumii: voice calls use the loudspeaker too. The earpiece was
+        // chosen for voice calls, but Wumii does not turn the screen off
+        // when the phone is at the ear, so people hold it in front of them
+        // and heard nothing (and phones or tablets without an earpiece stay
+        // silent). Wired and Bluetooth headsets still come first, and the
+        // earpiece can still be picked in the call menu.
+        await lk.AudioManager.instance.setSpeakerOutputPreferred(true);
       }
 
       timeline = await room.getTimeline(onInsert: _onNewTimelineEvent);

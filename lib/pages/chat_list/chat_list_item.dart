@@ -7,6 +7,8 @@ import 'package:fluffychat/config/app_config.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/pages/chat_list/active_call_indicator.dart';
 import 'package:fluffychat/pages/chat_list/unread_bubble.dart';
+import 'package:fluffychat/shudong/call_record.dart';
+import 'package:fluffychat/shudong/shudong_strings.dart';
 import 'package:fluffychat/utils/matrix_live_kit_calls/matrix_live_kit_call.dart';
 import 'package:fluffychat/utils/matrix_sdk_extensions/matrix_locals.dart';
 import 'package:fluffychat/utils/room_status_extension.dart';
@@ -330,6 +332,15 @@ class ChatListItem extends StatelessWidget {
                               );
                               // ZUPI: no "message deleted" preview either.
                               if (lastEvent?.redacted == true) body = '';
+                              // Wumii: a call ring showed as "User 傳送了一個
+                              // org.matrix.msc4075.rtc.notification 事件".
+                              if (lastEvent?.type ==
+                                      RtcNotificationContent.eventType &&
+                                  lastEvent?.redacted != true) {
+                                body = ShudongStrings.of(
+                                  context,
+                                ).callPreview(lastEvent!.wumiiCallIsVideo);
+                              }
                               if (lastEvent != null &&
                                   body != null &&
                                   body.isNotEmpty &&

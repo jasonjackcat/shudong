@@ -20,6 +20,30 @@ class ShudongStrings {
   String get friends => _zh ? '好友' : 'Friends';
   String get groups => _zh ? '群組' : 'Groups';
   String get invites => _zh ? '邀請' : 'Invitations';
+
+  /// Chat list preview of a call ring (the MSC4075 call notification).
+  /// [isVideo] null when the ring does not say voice or video.
+  String callPreview(bool? isVideo) => switch (isVideo) {
+    true => _zh ? '📹 視訊通話' : '📹 Video call',
+    false => _zh ? '📞 語音通話' : '📞 Voice call',
+    null => _zh ? '📞 通話' : '📞 Call',
+  };
+
+  /// Asked before the chat's voice/video button starts a call.
+  String callConfirmTitle(bool isVideo) =>
+      isVideo ? (_zh ? '視訊通話' : 'Video call') : (_zh ? '語音通話' : 'Voice call');
+  String callConfirmMessage(String name, bool isVideo) => isVideo
+      ? (_zh ? '要和 $name 視訊通話嗎？' : 'Start a video call with $name?')
+      : (_zh ? '要打電話給 $name 嗎？' : 'Start a voice call with $name?');
+  String get callConfirmOk => _zh ? '撥打' : 'Call';
+
+  /// Call record in a chat, see WumiiCallRecord.
+  String get callRecordYou => _zh ? '你' : 'You';
+  String callRecord(String who, bool? isVideo) => switch (isVideo) {
+    true => _zh ? '$who 撥打了視訊通話' : '$who started a video call',
+    false => _zh ? '$who 撥打了語音通話' : '$who started a voice call',
+    null => _zh ? '$who 撥打了通話' : '$who started a call',
+  };
   String members(int n) => _zh ? '$n 位成員' : '$n members';
   String get noFriendsYet =>
       _zh ? '還沒有好友，點右上角加好友吧！' : 'No friends yet. Tap + to add one!';
@@ -36,6 +60,22 @@ class ShudongStrings {
   String get wumiiStarryThemeSubtitle => _zh
       ? '紫色極光背景，深色、淺色模式都好閱讀'
       : 'Purple aurora background, easy to read in dark and light mode';
+  String themeName(Uri theme) => switch (theme.path) {
+    'round' => _zh ? 'Wumii 圓滾滾' : 'Wumii Round Friends',
+    'bubble' => _zh ? 'Wumii 對話泡泡' : 'Wumii Chat Bubbles',
+    _ => wumiiStarryTheme,
+  };
+  String themeSubtitle(Uri theme) => switch (theme.path) {
+    'round' =>
+      _zh
+          ? '圓滾滾的小夥伴，薄荷綠和粉紅色的對話泡泡'
+          : 'Round little friends, mint and pink bubbles',
+    'bubble' =>
+      _zh
+          ? '對話泡泡小夥伴，淡紫和鵝黃色的對話泡泡'
+          : 'Chat bubble friends, lavender and lemon bubbles',
+    _ => wumiiStarryThemeSubtitle,
+  };
   // Browser notifications (web version).
   String get webNotificationsTitle => _zh ? '網頁通知' : 'Browser notifications';
   String get webNotificationsBanner => _zh
@@ -92,9 +132,61 @@ class ShudongStrings {
   String get forwardToWumiiChat =>
       _zh ? '轉發到 Wumii 聊天' : 'Forward to a Wumii chat';
   String get shareToOtherApps => _zh ? '分享到其他 App' : 'Share to other apps';
-  String get keyBackupSubtitle => _zh
-      ? '換手機或重裝 App 時，用復原密鑰找回以前的訊息'
-      : 'Restore your old messages with your recovery key on a new device';
+  String get forwardAsPictures => _zh ? '轉成圖片後轉發' : 'Forward as pictures';
+  String picturesReady(int count) =>
+      _zh ? '已做好 $count 張圖片，要傳到哪裡？' : '$count pictures ready. Send to:';
+  String get selectBetween =>
+      _zh ? '選取中間的所有訊息' : 'Select all messages in between';
+
+  /// Number matching when verifying your own devices.
+  String get numberMatchShowTitle =>
+      _zh ? '在另一台裝置選出這個數字' : 'Pick this number on your other device';
+  String get numberMatchShowHint => _zh
+      ? '你另一台已登入的 Wumii 會跳出 3 個數字，選出跟這裡一樣的那個就完成驗證。'
+      : 'Your other signed-in Wumii will show 3 numbers. Pick the one shown here to finish.';
+  String get numberMatchPickTitle =>
+      _zh ? '有裝置要登入你的帳號' : 'A device wants to sign in';
+  String get numberMatchPickHint => _zh
+      ? '請選出新裝置畫面上顯示的數字。如果不是你本人在登入，請按「都不是」。'
+      : 'Pick the number shown on the new device. If this is not you, tap "None of these".';
+  String get numberMatchNone => _zh ? '都不是' : 'None of these';
+  String get numberMatchUseEmoji =>
+      _zh ? '對方顯示的是表情符號？改用表情符號比對' : 'Seeing emoji instead? Compare emoji';
+  String get usageTitle => _zh ? '今日流量' : 'Today\'s usage';
+  String usageUsed(String used, String limit) =>
+      _zh ? '已用 $used／$limit' : '$used of $limit used';
+  String usageUsedNoLimit(String used) => _zh ? '已用 $used' : '$used used';
+  String get usageNote => _zh
+      ? '圖片、檔案、語音訊息會計入，文字訊息不算。以最近 24 小時計算。'
+      : 'Photos, files and voice messages count; text doesn\'t. Counted over the last 24 hours.';
+  String usageFull(String time) => _zh
+      ? '今日流量已用完，$time 起會陸續恢復。文字訊息照常可以傳。'
+      : 'Limit reached. Space frees up from $time. You can still send text.';
+  String get backupStatusTitle => _zh ? '訊息備份' : 'Message backup';
+  String get backupStatusOk => _zh
+      ? '正常。換手機時，用其他已登入的裝置驗證，就能找回以前的訊息'
+      : 'Working. On a new phone, verify it with another signed-in device to get your old messages back';
+  String get backupStatusMissing => _zh
+      ? '這台裝置還沒接上備份，點這裡設定'
+      : 'This device isn\'t connected to the backup yet. Tap to set it up';
+  String get resetRecoveryKeyTitle => _zh ? '重設恢復金鑰' : 'Reset recovery key';
+  String get resetRecoveryKeySubtitle => _zh
+      ? '只有在所有裝置都不見、又沒有復原密鑰時才需要'
+      : 'Only needed if all your devices are gone and you have no recovery key';
+  String get resetRecoveryKeyWarning => _zh
+      ? '重設會重新建立你整個帳號的加密身分，所有裝置都會受影響：\n\n'
+            '・以前的復原密鑰全部失效\n'
+            '・你其他的裝置會變成「未驗證」，要重新驗證\n'
+            '・朋友可能會看到你的帳號有安全性變更\n'
+            '・換手機時，以前的訊息可能找不回來\n\n'
+            '如果你還有其他已登入的裝置，請改用那台來驗證，不要重設。'
+      : 'This recreates the encryption identity of your whole account and affects every device:\n\n'
+            '- Your old recovery key stops working\n'
+            '- Your other devices become unverified and need verifying again\n'
+            '- Friends may see a security change on your account\n'
+            '- Old messages may not come back on a new phone\n\n'
+            'If you still have another signed-in device, verify with it instead of resetting.';
+  String get resetRecoveryKeyConfirm => _zh ? '我了解，重設' : 'I understand, reset';
   String get aboutCreditsTitle => _zh ? '授權與致謝' : 'License & credits';
   String aboutCredits(String app, String source) => _zh
       ? '$app 以開源聊天 App FluffyChat 為基礎修改，依 GNU AGPL v3 或更新版本授權釋出。'

@@ -40,7 +40,6 @@ class SettingsStyleView extends StatelessWidget {
         centerTitle: FluffyThemes.isColumnMode(context),
         title: Text(L10n.of(context).changeTheme),
       ),
-      backgroundColor: theme.colorScheme.surface,
       body: MaxWidthBody(
         child: Column(
           crossAxisAlignment: .stretch,
@@ -159,6 +158,10 @@ class SettingsStyleView extends StatelessWidget {
               ),
               builder: (context, snapshot) {
                 final accountConfig = client.applicationAccountConfig;
+                final bubbleStyle = WumiiChatThemes.bubbleStyleFor(
+                  accountConfig.wallpaperUrl,
+                  theme.brightness,
+                );
 
                 return Column(
                   mainAxisSize: .min,
@@ -222,23 +225,36 @@ class SettingsStyleView extends StatelessWidget {
                                     bottom: 12,
                                   ),
                                   child: DecoratedBox(
-                                    decoration: BoxDecoration(
-                                      color: theme.bubbleColor,
-                                      borderRadius: BorderRadius.circular(
-                                        AppConfig.borderRadius,
-                                      ),
-                                    ),
+                                    decoration:
+                                        bubbleStyle?.decoration(
+                                          ownMessage: true,
+                                          borderRadius: BorderRadius.circular(
+                                            AppConfig.borderRadius,
+                                          ),
+                                        ) ??
+                                        BoxDecoration(
+                                          color: theme.bubbleColor,
+                                          borderRadius: BorderRadius.circular(
+                                            AppConfig.borderRadius,
+                                          ),
+                                        ),
                                     child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 16,
-                                        vertical: 8,
+                                      padding: EdgeInsets.only(
+                                        left: 16,
+                                        right: bubbleStyle == null
+                                            ? 16
+                                            : 16 + WumiiBubbleShape.tailWidth,
+                                        top: 8,
+                                        bottom: 8,
                                       ),
                                       child: Text(
                                         ShudongStrings.of(
                                           context,
                                         ).previewSentMessage,
                                         style: TextStyle(
-                                          color: theme.onBubbleColor,
+                                          color:
+                                              bubbleStyle?.onOwn ??
+                                              theme.onBubbleColor,
                                           fontSize: AppConfig.messageFontSize,
                                         ),
                                       ),
@@ -256,24 +272,39 @@ class SettingsStyleView extends StatelessWidget {
                                           : 12,
                                       bottom: 12,
                                     ),
-                                    child: Material(
-                                      color: theme
-                                          .colorScheme
-                                          .surfaceContainerHigh,
-                                      borderRadius: BorderRadius.circular(
-                                        AppConfig.borderRadius,
-                                      ),
+                                    child: DecoratedBox(
+                                      decoration:
+                                          bubbleStyle?.decoration(
+                                            ownMessage: false,
+                                            borderRadius: BorderRadius.circular(
+                                              AppConfig.borderRadius,
+                                            ),
+                                          ) ??
+                                          BoxDecoration(
+                                            color: theme
+                                                .colorScheme
+                                                .surfaceContainerHigh,
+                                            borderRadius: BorderRadius.circular(
+                                              AppConfig.borderRadius,
+                                            ),
+                                          ),
                                       child: Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 16,
-                                          vertical: 8,
+                                        padding: EdgeInsets.only(
+                                          left: bubbleStyle == null
+                                              ? 16
+                                              : 16 + WumiiBubbleShape.tailWidth,
+                                          right: 16,
+                                          top: 8,
+                                          bottom: 8,
                                         ),
                                         child: Text(
                                           ShudongStrings.of(
                                             context,
                                           ).previewReceivedMessage,
                                           style: TextStyle(
-                                            color: theme.colorScheme.onSurface,
+                                            color:
+                                                bubbleStyle?.onOther ??
+                                                theme.colorScheme.onSurface,
                                             fontSize: AppConfig.messageFontSize,
                                           ),
                                         ),
@@ -297,39 +328,42 @@ class SettingsStyleView extends StatelessWidget {
                         ),
                       ),
                     ),
-                    ListTile(
-                      leading: ClipRRect(
-                        borderRadius: BorderRadius.circular(8),
-                        child: Image.asset(
-                          WumiiChatThemes.thumbnailFor(
-                            WumiiChatThemes.starry,
-                            theme.brightness,
-                          ),
-                          width: 40,
-                          height: 64,
-                          fit: BoxFit.cover,
-                          excludeFromSemantics: true,
-                        ),
-                      ),
-                      title: Text(ShudongStrings.of(context).wumiiStarryTheme),
-                      subtitle: Text(
-                        ShudongStrings.of(context).wumiiStarryThemeSubtitle,
-                      ),
-                      trailing:
-                          accountConfig.wallpaperUrl == WumiiChatThemes.starry
-                          ? Text(
-                              ShudongStrings.of(context).themeInUse,
-                              style: TextStyle(
-                                color: theme.colorScheme.primary,
-                              ),
-                            )
-                          : FilledButton(
-                              onPressed: controller.applyWumiiStarryTheme,
-                              child: Text(
-                                ShudongStrings.of(context).applyTheme,
-                              ),
+                    for (final chatTheme in WumiiChatThemes.all)
+                      ListTile(
+                        leading: ClipRRect(
+                          borderRadius: BorderRadius.circular(8),
+                          child: Image.asset(
+                            WumiiChatThemes.thumbnailFor(
+                              chatTheme,
+                              theme.brightness,
                             ),
-                    ),
+                            width: 40,
+                            height: 64,
+                            fit: BoxFit.cover,
+                            excludeFromSemantics: true,
+                          ),
+                        ),
+                        title: Text(
+                          ShudongStrings.of(context).themeName(chatTheme),
+                        ),
+                        subtitle: Text(
+                          ShudongStrings.of(context).themeSubtitle(chatTheme),
+                        ),
+                        trailing: accountConfig.wallpaperUrl == chatTheme
+                            ? Text(
+                                ShudongStrings.of(context).themeInUse,
+                                style: TextStyle(
+                                  color: theme.colorScheme.primary,
+                                ),
+                              )
+                            : FilledButton(
+                                onPressed: () =>
+                                    controller.applyWumiiTheme(chatTheme),
+                                child: Text(
+                                  ShudongStrings.of(context).applyTheme,
+                                ),
+                              ),
+                      ),
                     Divider(color: theme.dividerColor),
                     ListTile(
                       title: TextButton.icon(

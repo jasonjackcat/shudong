@@ -2539,7 +2539,7 @@
         "type": "String",
         "placeholders": {}
     },
-    "restoreBootstrapDevicesDescription": "請選擇其他裝置中的一臺來驗證此會話：",
+    "restoreBootstrapDevicesDescription": "已經送出驗證請求到下面這些裝置，請拿起其中任何一台，在跳出的視窗按接受：",
     "@restoreBootstrapDevicesDescription": {
         "type": "String",
         "placeholders": {}

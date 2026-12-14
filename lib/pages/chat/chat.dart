@@ -20,7 +20,11 @@ import 'package:fluffychat/pages/chat/trust_user_key_dialog.dart';
 import 'package:fluffychat/pages/chat/utils/web_file_to_x_file.dart';
 import 'package:fluffychat/pages/chat_details/chat_details.dart';
 import 'package:fluffychat/shudong/call_access.dart';
+import 'package:fluffychat/shudong/chat_snapshot.dart';
+import 'package:fluffychat/shudong/chat_theme.dart';
 import 'package:fluffychat/shudong/shudong_strings.dart';
+import 'package:fluffychat/shudong/wumii_stickers.dart';
+import 'package:fluffychat/utils/account_config.dart';
 import 'package:fluffychat/utils/adaptive_bottom_sheet.dart';
 import 'package:fluffychat/utils/error_reporter.dart';
 import 'package:fluffychat/utils/file_selector.dart';
@@ -28,6 +32,7 @@ import 'package:fluffychat/utils/matrix_live_kit_calls/matrix_live_kit_call.dart
 import 'package:fluffychat/utils/matrix_sdk_extensions/event_extension.dart';
 import 'package:fluffychat/utils/matrix_sdk_extensions/filtered_timeline_extension.dart';
 import 'package:fluffychat/utils/matrix_sdk_extensions/matrix_locals.dart';
+import 'package:fluffychat/utils/notifications/push_helper.dart';
 import 'package:fluffychat/utils/ogg_opus_remuxer.dart';
 import 'package:fluffychat/utils/other_party_can_receive.dart';
 import 'package:fluffychat/utils/platform_infos.dart';
@@ -465,6 +470,8 @@ class ChatController extends State<ChatPageWithRoom>
     inputFocus.addListener(_inputFocusListener);
 
     _loadDraft();
+    // Wumii: opening the room counts as seeing its notification.
+    wumiiClearRoomNotification(widget.room.client, widget.room.id);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _shareItems();
       _checkMatrixRtcCallSupport();
@@ -1280,7 +1287,9 @@ class ChatController extends State<ChatPageWithRoom>
   bool get canEditSelectedEvents {
     if (isArchived ||
         selectedEvents.length != 1 ||
-        !selectedEvents.first.status.isSent) {
+        !selectedEvents.first.status.isSent ||
+        // Wumii: a sticker cannot be edited.
+        WumiiStickers.of(selectedEvents.first) != null) {
       return false;
     }
     return currentRoomBundle.any(
@@ -1293,28 +1302,38 @@ class ChatController extends State<ChatPageWithRoom>
     final timeline = this.timeline;
     if (timeline == null) return;
 
-    // Wumii: let users choose between another Wumii chat and other apps.
-    if (PlatformInfos.isMobile) {
-      final strings = ShudongStrings.of(context);
-      final toOtherApps = await showModalActionPopup<bool>(
-        context: context,
-        title: L10n.of(context).forward,
-        cancelLabel: L10n.of(context).cancel,
-        actions: [
+    // Wumii: let users choose between another Wumii chat, other apps and
+    // forwarding the messages as pictures.
+    final strings = ShudongStrings.of(context);
+    final choice = await showModalActionPopup<_ForwardChoice>(
+      context: context,
+      title: L10n.of(context).forward,
+      cancelLabel: L10n.of(context).cancel,
+      actions: [
+        AdaptiveModalAction(
+          value: _ForwardChoice.wumiiChat,
+          label: strings.forwardToWumiiChat,
+          icon: const Icon(Icons.chat_bubble_outline),
+        ),
+        AdaptiveModalAction(
+          value: _ForwardChoice.pictures,
+          label: strings.forwardAsPictures,
+          icon: const Icon(Icons.image_outlined),
+        ),
+        if (PlatformInfos.isMobile)
           AdaptiveModalAction(
-            value: false,
-            label: strings.forwardToWumiiChat,
-            icon: const Icon(Icons.chat_bubble_outline),
-          ),
-          AdaptiveModalAction(
-            value: true,
+            value: _ForwardChoice.otherApps,
             label: strings.shareToOtherApps,
             icon: const Icon(Icons.share_outlined),
           ),
-        ],
-      );
-      if (toOtherApps == null || !mounted) return;
-      if (toOtherApps) return _shareEventsToOtherApps(timeline);
+      ],
+    );
+    if (choice == null || !mounted) return;
+    if (choice == _ForwardChoice.otherApps) {
+      return _shareEventsToOtherApps(timeline);
+    }
+    if (choice == _ForwardChoice.pictures) {
+      return _forwardEventsAsPictures(timeline);
     }
 
     final forwardEvents = List<Event>.from(
@@ -1340,6 +1359,138 @@ class ChatController extends State<ChatPageWithRoom>
   /// Wumii: shares the selected messages with other apps through the system
   /// share sheet. Text is sent as text, photos/videos/files are downloaded
   /// and decrypted first and sent as files.
+  /// Wumii: also selects every message between the first and the last
+  /// selected one, so a whole part of the chat can be picked with two taps.
+  bool get canSelectBetween {
+    if (selectedEvents.length < 2) return false;
+    return _eventsBetweenSelection().isNotEmpty;
+  }
+
+  List<Event> _eventsBetweenSelection() {
+    final timeline = this.timeline;
+    if (timeline == null || selectedEvents.length < 2) return [];
+    final from = selectedEvents.first.originServerTs;
+    final to = selectedEvents.last.originServerTs;
+    final selectedIds = selectedEvents.map((e) => e.eventId).toSet();
+    return timeline.events
+        .filterByVisibleInGui(threadId: activeThreadId)
+        .where(
+          (e) =>
+              !e.redacted &&
+              {EventTypes.Message, EventTypes.Sticker}.contains(e.type) &&
+              !selectedIds.contains(e.eventId) &&
+              !e.originServerTs.isBefore(from) &&
+              !e.originServerTs.isAfter(to),
+        )
+        .toList();
+  }
+
+  void selectBetweenAction() {
+    final between = _eventsBetweenSelection();
+    if (between.isEmpty) return;
+    setState(() {
+      selectedEvents.addAll(between);
+      selectedEvents.sort(
+        (a, b) => a.originServerTs.compareTo(b.originServerTs),
+      );
+    });
+  }
+
+  /// Wumii: draws the selected messages as pictures of a fixed size (a long
+  /// selection becomes several pictures) and forwards them.
+  Future<void> _forwardEventsAsPictures(Timeline timeline) async {
+    final events = selectedEvents
+        .map((event) => event.getDisplayEvent(timeline))
+        .toList();
+    final l10n = L10n.of(context);
+    final strings = ShudongStrings.of(context);
+    final client = room.client;
+    final style = WumiiChatThemes.bubbleStyleFor(
+      client.applicationAccountConfig.wallpaperUrl,
+      Brightness.light,
+    );
+    final title = room.getLocalizedDisplayname(MatrixLocals(l10n));
+
+    final result = await showFutureLoadingDialog(
+      context: context,
+      future: () async {
+        final messages = await ChatSnapshot.messagesFrom(
+          events: events,
+          ownUserId: client.userID,
+          textOf: (event) => event.calcLocalizedBody(
+            MatrixLocals(l10n),
+            hideReply: true,
+            plaintextBody: true,
+            removeMarkdown: true,
+          ),
+        );
+        final wallpaper = await ChatSnapshot.loadWallpaper(client);
+        return ChatSnapshot.render(
+          messages: messages,
+          title: title,
+          style: style,
+          wallpaper: wallpaper.image,
+          wallpaperStrength: wallpaper.strength,
+        );
+      },
+    );
+    final pictures = result.result;
+    if (pictures == null || pictures.isEmpty || !mounted) return;
+
+    final stamp = DateTime.now().millisecondsSinceEpoch;
+    final files = [
+      for (var i = 0; i < pictures.length; i++)
+        XFile.fromData(
+          pictures[i],
+          name: 'Wumii-$stamp-${i + 1}.png',
+          mimeType: 'image/png',
+        ),
+    ];
+
+    var toOtherApps = false;
+    if (PlatformInfos.isMobile) {
+      final choice = await showModalActionPopup<bool>(
+        context: context,
+        title: strings.picturesReady(files.length),
+        cancelLabel: l10n.cancel,
+        actions: [
+          AdaptiveModalAction(
+            value: false,
+            label: strings.forwardToWumiiChat,
+            icon: const Icon(Icons.chat_bubble_outline),
+          ),
+          AdaptiveModalAction(
+            value: true,
+            label: strings.shareToOtherApps,
+            icon: const Icon(Icons.share_outlined),
+          ),
+        ],
+      );
+      if (choice == null || !mounted) return;
+      toOtherApps = choice;
+    }
+
+    if (toOtherApps) {
+      final box = context.findRenderObject() as RenderBox?;
+      await SharePlus.instance.share(
+        ShareParams(
+          files: files,
+          sharePositionOrigin: box == null
+              ? null
+              : box.localToGlobal(Offset.zero) & box.size,
+        ),
+      );
+    } else {
+      await showScaffoldDialog(
+        context: context,
+        builder: (context) =>
+            ShareScaffoldDialog(items: files.map(FileShareItem.new).toList()),
+      );
+    }
+    if (!mounted) return;
+    setState(() => selectedEvents.clear());
+  }
+
   Future<void> _shareEventsToOtherApps(Timeline timeline) async {
     final events =
         selectedEvents.map((event) => event.getDisplayEvent(timeline)).toList()
@@ -1806,8 +1957,22 @@ class ChatController extends State<ChatPageWithRoom>
     Matrix.of(context).activeCallRoomId.value = room.id;
   }
 
-  /// Wumii: separate voice and video buttons that call right away.
-  void startCall(MatrixRtcCallIntent intent) {
+  /// Wumii: separate voice and video buttons. Asks first, so a call does
+  /// not start by an accidental tap.
+  Future<void> startCall(MatrixRtcCallIntent intent) async {
+    final strings = ShudongStrings.of(context);
+    final isVideo = intent == .video;
+    final confirmed = await showOkCancelAlertDialog(
+      context: context,
+      title: strings.callConfirmTitle(isVideo),
+      message: strings.callConfirmMessage(
+        room.getLocalizedDisplayname(MatrixLocals(L10n.of(context))),
+        isVideo,
+      ),
+      okLabel: strings.callConfirmOk,
+      cancelLabel: L10n.of(context).cancel,
+    );
+    if (confirmed != OkCancelResult.ok || !mounted) return;
     WumiiCallAccess.requestDirectStart(room.id, intent);
     Matrix.of(context).activeCallRoomId.value = room.id;
   }
@@ -1896,3 +2061,6 @@ enum AddPopupMenuActions {
   videoCamera,
   location,
 }
+
+/// Wumii: where selected messages are forwarded to.
+enum _ForwardChoice { wumiiChat, pictures, otherApps }

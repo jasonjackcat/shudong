@@ -8,6 +8,7 @@ import 'package:fluffychat/config/setting_keys.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/pages/chat/recording_input_row.dart';
 import 'package:fluffychat/pages/chat/recording_view_model.dart';
+import 'package:fluffychat/shudong/shudong_strings.dart';
 import 'package:fluffychat/utils/other_party_can_receive.dart';
 import 'package:fluffychat/utils/platform_infos.dart';
 import 'package:fluffychat/widgets/avatar.dart';
@@ -97,6 +98,7 @@ class ChatInputRow extends StatelessWidget {
                         ),
                       ),
                     ),
+                  Expanded(child: _SelectionActions(controller)),
                   controller.selectedEvents.length == 1
                       ? controller.selectedEvents.first
                                 .getDisplayEvent(controller.timeline!)
@@ -144,7 +146,9 @@ class ChatInputRow extends StatelessWidget {
                     child: PopupMenuButton<AddPopupMenuActions>(
                       useRootNavigator: true,
                       icon: const Icon(Icons.add_circle_outline),
-                      iconColor: theme.colorScheme.onPrimaryContainer,
+                      // Wumii: primary, the purple theme made onPrimaryContainer
+                      // nearly white and the button vanished on light screens.
+                      iconColor: theme.colorScheme.primary,
                       onSelected: controller.onAddPopupMenuButtonSelected,
                       itemBuilder: (BuildContext context) => [
                         // ZUPI: text, images and files only.
@@ -154,9 +158,9 @@ class ChatInputRow extends StatelessWidget {
                             child: ListTile(
                               leading: CircleAvatar(
                                 backgroundColor:
-                                    theme.colorScheme.onPrimaryContainer,
-                                foregroundColor:
                                     theme.colorScheme.primaryContainer,
+                                foregroundColor:
+                                    theme.colorScheme.onPrimaryContainer,
                                 child: const Icon(Icons.camera_alt_outlined),
                               ),
                               title: Text(L10n.of(context).takeAPhoto),
@@ -168,9 +172,9 @@ class ChatInputRow extends StatelessWidget {
                           child: ListTile(
                             leading: CircleAvatar(
                               backgroundColor:
-                                  theme.colorScheme.onPrimaryContainer,
-                              foregroundColor:
                                   theme.colorScheme.primaryContainer,
+                              foregroundColor:
+                                  theme.colorScheme.onPrimaryContainer,
                               child: const Icon(Icons.image_outlined),
                             ),
                             title: Text(L10n.of(context).sendImage),
@@ -182,9 +186,9 @@ class ChatInputRow extends StatelessWidget {
                           child: ListTile(
                             leading: CircleAvatar(
                               backgroundColor:
-                                  theme.colorScheme.onPrimaryContainer,
-                              foregroundColor:
                                   theme.colorScheme.primaryContainer,
+                              foregroundColor:
+                                  theme.colorScheme.onPrimaryContainer,
                               child: const Icon(Icons.attachment_outlined),
                             ),
                             title: Text(L10n.of(context).sendFile),
@@ -200,7 +204,7 @@ class ChatInputRow extends StatelessWidget {
                     alignment: Alignment.center,
                     child: IconButton(
                       tooltip: L10n.of(context).emojis,
-                      color: theme.colorScheme.onPrimaryContainer,
+                      color: theme.colorScheme.primary,
                       icon: Icon(
                         controller.showEmojiPicker
                             ? Icons.keyboard
@@ -382,6 +386,70 @@ class _ChatAccountPicker extends StatelessWidget {
                 Matrix.of(context).client.userID!.localpart,
             size: 20,
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Wumii: edit / reply in thread / copy / delete for the selected messages,
+/// shown in the bottom bar between 轉傳 and 回覆.
+class _SelectionActions extends StatelessWidget {
+  final ChatController controller;
+
+  const _SelectionActions(this.controller);
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final color = theme.colorScheme.onTertiaryContainer;
+    final l10n = L10n.of(context);
+    return SizedBox(
+      height: ChatInputRow.height,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          mainAxisSize: .min,
+          children: [
+            if (controller.canSelectBetween)
+              IconButton(
+                icon: const Icon(Icons.playlist_add_check),
+                tooltip: ShudongStrings.of(context).selectBetween,
+                color: color,
+                onPressed: controller.selectBetweenAction,
+              ),
+            if (controller.canEditSelectedEvents)
+              IconButton(
+                icon: const Icon(Icons.edit_outlined),
+                tooltip: l10n.edit,
+                color: color,
+                onPressed: controller.editSelectedEventAction,
+              ),
+            if (controller.selectedEvents.length == 1 &&
+                controller.activeThreadId == null &&
+                controller.room.canSendDefaultMessages)
+              IconButton(
+                icon: const Icon(Icons.message_outlined),
+                tooltip: l10n.replyInThread,
+                color: color,
+                onPressed: () => controller.enterThread(
+                  controller.selectedEvents.single.eventId,
+                ),
+              ),
+            IconButton(
+              icon: const Icon(Icons.copy_outlined),
+              tooltip: l10n.copyToClipboard,
+              color: color,
+              onPressed: controller.copyEventsAction,
+            ),
+            if (controller.canRedactSelectedEvents)
+              IconButton(
+                icon: const Icon(Icons.delete_outlined),
+                tooltip: l10n.redactMessage,
+                color: theme.colorScheme.error,
+                onPressed: controller.redactEventsAction,
+              ),
+          ],
         ),
       ),
     );
