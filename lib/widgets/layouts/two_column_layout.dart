@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:fluffychat/config/themes.dart';
+import 'package:fluffychat/shudong/wumii_ads.dart';
 import 'package:material_ui/material_ui.dart';
 
 class TwoColumnLayout extends StatelessWidget {
@@ -31,7 +32,13 @@ class TwoColumnLayout extends StatelessWidget {
               width:
                   FluffyThemes.columnWidth +
                   (hasNavigationRail ? FluffyThemes.navRailWidth : 0),
-              child: mainView,
+              // Wumii: the ad banner sits under the main column only.
+              child: Column(
+                children: [
+                  Expanded(child: mainView),
+                  const SafeArea(top: false, child: WumiiAdBanner()),
+                ],
+              ),
             ),
             Container(width: 1.0, color: theme.dividerColor),
             Expanded(child: ClipRRect(child: sideView)),

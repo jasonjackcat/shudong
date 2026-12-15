@@ -3,6 +3,8 @@
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/shudong/contact_card.dart';
 import 'package:fluffychat/shudong/shudong_strings.dart';
+import 'package:fluffychat/shudong/wumii_keep.dart';
+import 'package:fluffychat/shudong/wumii_keep_page.dart';
 import 'package:fluffychat/utils/matrix_sdk_extensions/matrix_locals.dart';
 import 'package:fluffychat/utils/stream_extension.dart';
 import 'package:fluffychat/widgets/avatar.dart';
@@ -59,12 +61,23 @@ class FriendsPage extends StatelessWidget {
           final joined = rooms.where((r) => r.membership == Membership.join);
           final friends = joined.where((r) => r.isDirectChat).toList()
             ..sort(byName);
-          final groups = joined.where((r) => !r.isDirectChat).toList()
-            ..sort(byName);
+          final groups =
+              joined
+                  .where((r) => !r.isDirectChat && !WumiiKeep.isKeepRoom(r))
+                  .toList()
+                ..sort(byName);
 
           return ListView(
             children: [
               _MyProfileTile(client: client, onTap: onOpenProfile),
+              ListTile(
+                leading: const CircleAvatar(
+                  child: Icon(Icons.bookmarks_outlined),
+                ),
+                title: const Text('Keep'),
+                trailing: const Icon(Icons.chevron_right_outlined),
+                onTap: () => openWumiiKeep(context),
+              ),
               const Divider(height: 1),
               if (invites.isNotEmpty) ...[
                 _SectionHeader('${s.invites} ${invites.length}'),

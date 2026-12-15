@@ -14,6 +14,7 @@ import 'package:fluffychat/config/app_config.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/pages/chat/image_edit_geometry.dart';
 import 'package:fluffychat/pages/chat/trust_user_key_dialog.dart';
+import 'package:fluffychat/shudong/wumii_keep.dart';
 import 'package:fluffychat/utils/localized_exception_extension.dart';
 import 'package:fluffychat/utils/matrix_sdk_extensions/matrix_file_extension.dart';
 import 'package:fluffychat/utils/other_party_can_receive.dart';
@@ -182,6 +183,15 @@ class SendFileDialogState extends State<SendFileDialog> {
 
         final label = _labelTextController.text.trim();
 
+        // Wumii: photos and files sent inside Keep go to Keep storage.
+        if (WumiiKeep.isKeepRoom(widget.room)) {
+          await WumiiKeep.sendFile(
+            widget.room,
+            sendFile,
+            extraContent: label.isEmpty ? null : {'body': label},
+          );
+          continue;
+        }
         try {
           await widget.room.sendFileEvent(
             sendFile,

@@ -7,7 +7,9 @@ import 'package:async/async.dart';
 import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/shudong/shudong_strings.dart';
+import 'package:fluffychat/shudong/wumii_keep_view.dart';
 import 'package:fluffychat/shudong/wumii_usage_tile.dart';
+import 'package:fluffychat/shudong/wumii_vip_page.dart';
 import 'package:fluffychat/utils/fluffy_share.dart';
 import 'package:fluffychat/utils/platform_infos.dart';
 import 'package:fluffychat/widgets/avatar.dart';
@@ -170,6 +172,8 @@ class SettingsView extends StatelessWidget {
               },
             ),
             WumiiUsageTile(client: Matrix.of(context).client),
+            const WumiiKeepTile(),
+            const WumiiPlanTile(),
             // Wumii: status only. It used to be a switch whose "off" tap
             // offered to reset the recovery key, which is easy to hit by
             // mistake. Resetting now lives in Settings > Security.

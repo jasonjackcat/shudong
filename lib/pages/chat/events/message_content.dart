@@ -11,6 +11,8 @@ import 'package:fluffychat/pages/chat/events/poll.dart';
 import 'package:fluffychat/pages/chat/events/video_player.dart';
 import 'package:fluffychat/pages/image_viewer/image_viewer.dart';
 import 'package:fluffychat/shudong/contact_card.dart';
+import 'package:fluffychat/shudong/wumii_keep.dart';
+import 'package:fluffychat/shudong/wumii_keep_view.dart';
 import 'package:fluffychat/shudong/wumii_sticker_view.dart';
 import 'package:fluffychat/shudong/wumii_stickers.dart';
 import 'package:material_ui/material_ui.dart';
@@ -56,6 +58,10 @@ class MessageContent extends StatelessWidget {
     // Wumii: built-in stickers are sent as a code.
     final wumiiSticker = WumiiStickers.of(event);
     if (wumiiSticker != null) return WumiiStickerView(wumiiSticker);
+    // Wumii: photos and files kept in Keep storage.
+    if (!event.redacted && WumiiKeep.fileOf(event) != null) {
+      return WumiiKeepFileView(event, textColor: textColor);
+    }
     switch (event.type) {
       case EventTypes.Message:
       case EventTypes.Encrypted:

@@ -15,6 +15,7 @@ import 'package:fluffychat/pages/chat/chat_event_list.dart';
 import 'package:fluffychat/pages/chat/pinned_events.dart';
 import 'package:fluffychat/pages/chat/reply_display.dart';
 import 'package:fluffychat/shudong/chat_theme.dart';
+import 'package:fluffychat/shudong/wumii_keep_page.dart';
 import 'package:fluffychat/utils/account_config.dart';
 import 'package:fluffychat/utils/matrix_live_kit_calls/matrix_live_kit_call.dart';
 import 'package:fluffychat/widgets/chat_settings_popup_menu.dart';
@@ -228,6 +229,12 @@ class ChatView extends StatelessWidget {
                             controller.startCall(MatrixRtcCallIntent.video),
                       ),
                     ],
+                    // Wumii: quick way into Keep
+                    IconButton(
+                      tooltip: 'Keep',
+                      icon: const Icon(Icons.bookmarks_outlined),
+                      onPressed: () => openWumiiKeep(context),
+                    ),
                     ChatSettingsPopupMenu(controller.room, true),
                   ],
                 ],

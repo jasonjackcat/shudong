@@ -152,6 +152,95 @@ class ShudongStrings {
   String get numberMatchNone => _zh ? '都不是' : 'None of these';
   String get numberMatchUseEmoji =>
       _zh ? '對方顯示的是表情符號？改用表情符號比對' : 'Seeing emoji instead? Compare emoji';
+  // Keep
+  String get keepTitle => 'Keep';
+  String keepUsed(String used, String limit, String plan) => _zh
+      ? '已用 $used／$limit（$plan）。存進來的東西會一直保留。'
+      : '$used of $limit used ($plan). Things here are kept forever.';
+  String get saveToKeep => _zh ? '存到 Keep' : 'Save to Keep';
+  String savedToKeep(int n) => _zh ? '已存到 Keep（$n 則）' : 'Saved $n to Keep';
+  String get keepFull => _zh
+      ? 'Keep 容量已滿，請先刪除一些舊的東西'
+      : 'Keep is full. Delete some old items first.';
+  String get keepTooLarge =>
+      _zh ? '檔案太大，Keep 單一檔案最大 50 MB' : 'File too large (max 50 MB)';
+  String get keepSaveFailed => _zh ? '存到 Keep 失敗' : 'Could not save to Keep';
+  String get keepFileFailed =>
+      _zh ? '讀取 Keep 檔案失敗' : 'Could not load this file';
+  String get vipTitle => _zh ? '方案與升級' : 'Plan & upgrade';
+  String vipCurrent(String plan) => _zh ? '目前方案：$plan' : 'Current plan: $plan';
+  String vipDaily(String v) => _zh ? '每日流量 $v' : '$v upload per day';
+  String vipKeep(String v) => _zh ? 'Keep 容量 $v' : '$v Keep storage';
+  String vipUntil(String v) => _zh ? '有效到 $v' : 'Valid until $v';
+  String get vipWhat => _zh ? 'VIP 有什麼？' : 'What does VIP give?';
+  String get vipWhatBody => _zh
+      ? '每天可以傳更多照片、影片和檔案，Keep 也有更大的容量。其他功能大家都一樣，VIP 一樣會看到廣告。'
+      : 'More photos, videos and files per day, and more Keep storage. Everything else is the same for everyone; VIP still shows ads.';
+  String vipBuy(String price) =>
+      _zh ? '訂閱 VIP（每月 $price）' : 'Subscribe to VIP ($price / month)';
+  String get vipRestore => _zh ? '恢復購買' : 'Restore purchase';
+  String get vipAndroidOnly => _zh
+      ? '目前只能在 Android App 裡升級。'
+      : 'Upgrading is only available in the Android app for now.';
+  String get vipNotYet => _zh ? '付費方案即將推出。' : 'Paid plans are coming soon.';
+  String get vipNoProducts => _zh
+      ? '暫時無法取得方案價格，請確認這支手機有 Google Play，稍後再試。'
+      : 'Could not load prices. Make sure Google Play is available and try again later.';
+  String get vipPending => _zh
+      ? '付款處理中，完成後會自動升級。'
+      : 'Payment pending. You will be upgraded when it completes.';
+  String get vipThanks =>
+      _zh ? '感謝支持！方案已經更新。' : 'Thank you! Your plan has been updated.';
+  String get vipBuyFailed => _zh
+      ? '付款沒有完成，請再試一次。'
+      : 'The payment did not go through. Please try again.';
+  String get vipVerifyFailed => _zh
+      ? '付款完成了，但伺服器暫時無法確認。請稍後按「恢復購買」。'
+      : 'Payment done, but the server could not confirm it yet. Tap "Restore purchase" later.';
+  String get vipInUse => _zh
+      ? '這筆訂閱已經用在另一個 Wumii 帳號。'
+      : 'This subscription is already used by another Wumii account.';
+  String get vipFinePrint => _zh
+      ? '訂閱由 Google Play 收費，每月自動續訂，可以隨時在 Google Play 的「付款和訂閱」取消，取消後用到這一期結束。'
+      : 'Billed by Google Play and renews monthly. Cancel any time in Google Play under Payments & subscriptions; you keep VIP until the end of the period.';
+  String get keepAll => _zh ? '全部' : 'All';
+  String get keepPhotos => _zh ? '照片' : 'Photos';
+  String get keepLinks => _zh ? '連結' : 'Links';
+  String get keepFiles => _zh ? '檔案' : 'Files';
+  String get keepTexts => _zh ? '文字' : 'Text';
+  String get keepSearch => _zh ? '搜尋 Keep' : 'Search Keep';
+  String keepCapacity(String used, String limit) =>
+      _zh ? '已用 $used／$limit' : '$used of $limit used';
+  String get keepNewNote => _zh ? '新增筆記' : 'New note';
+  String get keepNoteHint => _zh ? '寫點什麼…' : 'Write something…';
+  String get keepSave => _zh ? '儲存' : 'Save';
+  String get keepEdit => _zh ? '編輯' : 'Edit';
+  String get keepPin => _zh ? '釘選' : 'Pin';
+  String get keepUnpin => _zh ? '取消釘選' : 'Unpin';
+  String get keepAddToCollection => _zh ? '加到收藏夾' : 'Add to collection';
+  String get keepNewCollection => _zh ? '新增收藏夾' : 'New collection';
+  String get keepCollectionName => _zh ? '收藏夾名稱' : 'Collection name';
+  String get keepRename => _zh ? '重新命名' : 'Rename';
+  String get keepDeleteCollection => _zh ? '刪除收藏夾' : 'Delete collection';
+  String get keepDeleteCollectionMessage => _zh
+      ? '只會刪除收藏夾，裡面的東西還會留在 Keep。'
+      : 'Only the collection is removed; its items stay in Keep.';
+  String get keepForward => _zh ? '轉傳到聊天' : 'Forward to a chat';
+  String get keepShare => _zh ? '分享到其他 App' : 'Share to other apps';
+  String get keepDelete => _zh ? '刪除' : 'Delete';
+  String get keepDeleteTitle => _zh ? '從 Keep 刪除？' : 'Delete from Keep?';
+  String get keepDeleteMessage => _zh
+      ? '刪除後無法復原，照片和檔案會從伺服器刪除並釋放容量。'
+      : 'This can\'t be undone. Photos and files are removed and the space is freed.';
+  String get keepCancel => _zh ? '取消' : 'Cancel';
+  String get keepOk => _zh ? '確定' : 'OK';
+  String get keepEmpty => _zh
+      ? '這裡還沒有東西。\n在聊天室選取訊息後按「存到 Keep」，或按右下角新增筆記。'
+      : 'Nothing here yet.\nSelect messages in a chat and tap "Save to Keep", or write a note.';
+  String get keepSticker => _zh ? '貼圖' : 'Sticker';
+  String keepFromLabel(String from) => _zh ? '來自 $from' : 'From $from';
+  String get keepOpenFailed => _zh ? '打不開 Keep' : 'Could not open Keep';
+
   String get usageTitle => _zh ? '今日流量' : 'Today\'s usage';
   String usageUsed(String used, String limit) =>
       _zh ? '已用 $used／$limit' : '$used of $limit used';

@@ -520,7 +520,7 @@ abstract class _BubbleBlock extends _Block {
     const pad = ChatSnapshot._pad;
     final left = own ? ChatSnapshot.width - pad - boxW : pad;
     if (name != null) {
-      name!.paint(canvas, Offset(pad + 8, y));
+      _paintChip(canvas, name!, Offset(pad + 8, y));
       y += name!.height + ChatSnapshot._nameGap;
     }
     final box = Rect.fromLTWH(left, y, boxW, boxH);
@@ -541,8 +541,27 @@ abstract class _BubbleBlock extends _Block {
     y += boxH + ChatSnapshot._timeGap;
     if (time != null) {
       final x = own ? ChatSnapshot.width - pad - time!.width : pad + 8;
-      time!.paint(canvas, Offset(x, y));
+      _paintChip(canvas, time!, Offset(x, y));
     }
+  }
+
+  /// Names and times sit on the chat wallpaper, whose characters can cover
+  /// them, so they get a soft white rounded backing (like the date chips).
+  static void _paintChip(Canvas canvas, TextPainter text, Offset at) {
+    const padX = 10.0, padY = 2.0;
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(
+          at.dx - padX,
+          at.dy - padY,
+          text.width + padX * 2,
+          text.height + padY * 2,
+        ),
+        Radius.circular(text.height / 2 + padY),
+      ),
+      Paint()..color = const Color(0xD9FFFFFF),
+    );
+    text.paint(canvas, at);
   }
 }
 

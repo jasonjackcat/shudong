@@ -9,6 +9,7 @@ import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/pages/chat/recording_input_row.dart';
 import 'package:fluffychat/pages/chat/recording_view_model.dart';
 import 'package:fluffychat/shudong/shudong_strings.dart';
+import 'package:fluffychat/shudong/wumii_keep.dart';
 import 'package:fluffychat/utils/other_party_can_receive.dart';
 import 'package:fluffychat/utils/platform_infos.dart';
 import 'package:fluffychat/widgets/avatar.dart';
@@ -435,6 +436,13 @@ class _SelectionActions extends StatelessWidget {
                 onPressed: () => controller.enterThread(
                   controller.selectedEvents.single.eventId,
                 ),
+              ),
+            if (!WumiiKeep.isKeepRoom(controller.room))
+              IconButton(
+                icon: const Icon(Icons.bookmark_add_outlined),
+                tooltip: ShudongStrings.of(context).saveToKeep,
+                color: color,
+                onPressed: controller.saveToKeepAction,
               ),
             IconButton(
               icon: const Icon(Icons.copy_outlined),

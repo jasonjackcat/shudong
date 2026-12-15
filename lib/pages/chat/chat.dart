@@ -23,6 +23,7 @@ import 'package:fluffychat/shudong/call_access.dart';
 import 'package:fluffychat/shudong/chat_snapshot.dart';
 import 'package:fluffychat/shudong/chat_theme.dart';
 import 'package:fluffychat/shudong/shudong_strings.dart';
+import 'package:fluffychat/shudong/wumii_keep.dart';
 import 'package:fluffychat/shudong/wumii_stickers.dart';
 import 'package:fluffychat/utils/account_config.dart';
 import 'package:fluffychat/utils/adaptive_bottom_sheet.dart';
@@ -1078,6 +1079,17 @@ class ChatController extends State<ChatPageWithRoom>
     );
 
     try {
+      if (WumiiKeep.isKeepRoom(room)) {
+        await WumiiKeep.sendFile(
+          room,
+          file,
+          extraContent: {
+            'info': {...file.info, 'duration': duration},
+            'org.matrix.msc3245.voice': {},
+          },
+        );
+        return;
+      }
       await room.sendFileEvent(
         file,
         inReplyTo: replyEvent,
@@ -1140,6 +1152,45 @@ class ChatController extends State<ChatPageWithRoom>
       copyString += event.getDisplayEvent(timeline!).body;
     }
     return copyString;
+  }
+
+  /// Wumii: saves the selected messages into Keep.
+  Future<void> saveToKeepAction() async {
+    final events = List<Event>.from(selectedEvents);
+    if (events.isEmpty) return;
+    final s = ShudongStrings.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    Object? error;
+    final result = await showFutureLoadingDialog(
+      context: context,
+      future: () async {
+        try {
+          return await WumiiKeep.saveEvents(room.client, events);
+        } catch (e, st) {
+          Logs().w('Save to Keep failed', e, st);
+          error = e;
+          return 0;
+        }
+      },
+    );
+    if (error != null) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            error is WumiiKeepFullException
+                ? s.keepFull
+                : error is WumiiKeepTooLargeException
+                ? s.keepTooLarge
+                : s.keepSaveFailed,
+          ),
+        ),
+      );
+      return;
+    }
+    clearSelectedEvents();
+    messenger.showSnackBar(
+      SnackBar(content: Text(s.savedToKeep(result.result ?? 0))),
+    );
   }
 
   void copyEventsAction() {
@@ -1226,6 +1277,10 @@ class ChatController extends State<ChatPageWithRoom>
         for (final (i, event) in selectedEvents.indexed) {
           onProgress(i / count);
           if (event.status.isSent) {
+            // Wumii: deleting a Keep photo/file also frees its Keep space.
+            if (WumiiKeep.fileOf(event) != null && WumiiKeep.isKeepRoom(room)) {
+              await WumiiKeep.deleteFile(room.client, event);
+            }
             if (event.canRedact) {
               await event.redactEvent(reason: reason);
             } else {

@@ -52,6 +52,12 @@
         android:fullBackupContent="false"
         android:localeConfig="@xml/locale_config"
     >
+        <!-- Wumii: AdMob app ID. This is Google's TEST app ID (test ads,
+             no income). Replace with Wumii's own app ID before release,
+             together with WumiiAds.bannerUnitId in lib/shudong/wumii_ads.dart. -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="ca-app-pub-3940256099942544~3347511713" />
         <activity
             android:name=".MainActivity"
             android:launchMode="singleTask"

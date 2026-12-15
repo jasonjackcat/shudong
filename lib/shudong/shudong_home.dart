@@ -4,6 +4,7 @@ import 'package:fluffychat/pages/settings/settings.dart';
 import 'package:fluffychat/shudong/chat_theme.dart';
 import 'package:fluffychat/shudong/friends_page.dart';
 import 'package:fluffychat/shudong/shudong_strings.dart';
+import 'package:fluffychat/shudong/wumii_ads.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -49,26 +50,33 @@ class ShudongHome extends StatelessWidget {
     return WumiiAppBackground(
       child: Scaffold(
         body: body,
-        bottomNavigationBar: NavigationBar(
-          height: 64,
-          selectedIndex: tab.index,
-          labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-          onDestinationSelected: (i) => select(context, ShudongTab.values[i]),
-          destinations: [
-            NavigationDestination(
-              icon: const Icon(Icons.people_outline),
-              selectedIcon: const Icon(Icons.people),
-              label: s.friendsTab,
-            ),
-            NavigationDestination(
-              icon: const Icon(Icons.chat_bubble_outline),
-              selectedIcon: const Icon(Icons.chat_bubble),
-              label: s.chatsTab,
-            ),
-            NavigationDestination(
-              icon: const Icon(Icons.settings_outlined),
-              selectedIcon: const Icon(Icons.settings),
-              label: s.settingsTab,
+        bottomNavigationBar: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const WumiiAdBanner(),
+            NavigationBar(
+              height: 64,
+              selectedIndex: tab.index,
+              labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+              onDestinationSelected: (i) =>
+                  select(context, ShudongTab.values[i]),
+              destinations: [
+                NavigationDestination(
+                  icon: const Icon(Icons.people_outline),
+                  selectedIcon: const Icon(Icons.people),
+                  label: s.friendsTab,
+                ),
+                NavigationDestination(
+                  icon: const Icon(Icons.chat_bubble_outline),
+                  selectedIcon: const Icon(Icons.chat_bubble),
+                  label: s.chatsTab,
+                ),
+                NavigationDestination(
+                  icon: const Icon(Icons.settings_outlined),
+                  selectedIcon: const Icon(Icons.settings),
+                  label: s.settingsTab,
+                ),
+              ],
             ),
           ],
         ),
