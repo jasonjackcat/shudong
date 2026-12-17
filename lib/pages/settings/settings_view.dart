@@ -8,7 +8,6 @@ import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/shudong/chat_theme.dart';
 import 'package:fluffychat/shudong/shudong_strings.dart';
-import 'package:fluffychat/shudong/wumii_calendar_page.dart';
 import 'package:fluffychat/shudong/wumii_file_center.dart';
 import 'package:fluffychat/shudong/wumii_keep_view.dart';
 import 'package:fluffychat/shudong/wumii_usage_tile.dart';
@@ -183,7 +182,6 @@ class SettingsView extends StatelessWidget {
               trailing: const Icon(Icons.chevron_right_outlined),
               onTap: () => openWumiiFileCenter(context),
             ),
-            const WumiiCalendarTile(),
             const WumiiPlanTile(),
             // Wumii: status only. It used to be a switch whose "off" tap
             // offered to reset the recovery key, which is easy to hit by

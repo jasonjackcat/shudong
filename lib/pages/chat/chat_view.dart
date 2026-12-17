@@ -15,6 +15,8 @@ import 'package:fluffychat/pages/chat/chat_event_list.dart';
 import 'package:fluffychat/pages/chat/pinned_events.dart';
 import 'package:fluffychat/pages/chat/reply_display.dart';
 import 'package:fluffychat/shudong/chat_theme.dart';
+import 'package:fluffychat/shudong/shudong_strings.dart';
+import 'package:fluffychat/shudong/wumii_calendar_page.dart';
 import 'package:fluffychat/shudong/wumii_keep_page.dart';
 import 'package:fluffychat/utils/account_config.dart';
 import 'package:fluffychat/utils/matrix_live_kit_calls/matrix_live_kit_call.dart';
@@ -207,6 +209,12 @@ class ChatView extends StatelessWidget {
                       tooltip: 'Keep',
                       icon: const Icon(Icons.bookmarks_outlined),
                       onPressed: () => openWumiiKeep(context),
+                    ),
+                    // Wumii: quick way into the calendar, next to Keep
+                    IconButton(
+                      tooltip: ShudongStrings.of(context).calendar,
+                      icon: const Icon(Icons.calendar_month_outlined),
+                      onPressed: () => openWumiiCalendar(context),
                     ),
                     ChatSettingsPopupMenu(controller.room, true),
                   ],

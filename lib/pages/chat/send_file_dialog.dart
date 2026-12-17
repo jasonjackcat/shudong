@@ -3,7 +3,6 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:async/async.dart' show Result;
@@ -24,6 +23,7 @@ import 'package:fluffychat/utils/size_string.dart';
 import 'package:fluffychat/utils/start_push_foreground_service.dart';
 import 'package:fluffychat/widgets/adaptive_dialogs/adaptive_dialog_action.dart';
 import 'package:fluffychat/widgets/adaptive_dialogs/dialog_text_field.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart' hide Result;
 import 'package:mime/mime.dart';
@@ -42,15 +42,24 @@ class SendFileDialog extends StatefulWidget {
     required this.outerContext,
     required this.threadLastEventId,
     required this.threadRootEventId,
+    this.confirmFirst = false,
     super.key,
   });
+
+  /// Wumii: pasted or dropped files show this preview first and are sent with
+  /// Enter (or the send button). Picked photos/videos skip it.
+  final bool confirmFirst;
 
   @override
   SendFileDialogState createState() => SendFileDialogState();
 }
 
 class SendFileDialogState extends State<SendFileDialog> {
-  bool compress = true;
+  // Wumii: always send the original; no compression question.
+  bool compress = false;
+  static const bool _showCompressSwitch = bool.fromEnvironment(
+    'WUMII_COMPRESS_SWITCH',
+  );
 
   /// Images smaller than 20kb don't need compression.
   static const int minSizeToCompress = 20 * 1000;
@@ -87,7 +96,19 @@ class SendFileDialogState extends State<SendFileDialog> {
     });
   }
 
+  bool _sending = false;
+
   Future<void> _send(String? uniqueFileType) async {
+    if (_sending) return;
+    _sending = true;
+    try {
+      await _sendOnce(uniqueFileType);
+    } finally {
+      _sending = false;
+    }
+  }
+
+  Future<void> _sendOnce(String? uniqueFileType) async {
     final l10n = L10n.of(context);
     final scaffoldMessenger = ScaffoldMessenger.of(widget.outerContext);
 
@@ -162,6 +183,21 @@ class SendFileDialogState extends State<SendFileDialog> {
         var sendFile = file;
         var shrinkDimension = compress ? 1600 : null;
         if (sendFile is MatrixImageFile) {
+          // Wumii: originals over the image limit are shrunk quietly so they
+          // still go through, instead of asking the user to compress.
+          if (shrinkDimension == null && sendFile.bytes.length > maxImageSize) {
+            for (final dimension in const [3000, 2400, 1600]) {
+              sendFile = await MatrixImageFile.shrink(
+                bytes: file.bytes,
+                name: file.name,
+                mimeType: file.mimeType,
+                maxDimension: dimension,
+                customImageResizer: widget.room.client.customImageResizer,
+                nativeImplementations: widget.room.client.nativeImplementations,
+              );
+              if (sendFile.bytes.length <= maxImageSize) break;
+            }
+          }
           if (shrinkDimension != null) {
             sendFile = await MatrixImageFile.shrink(
               bytes: sendFile.bytes,
@@ -247,6 +283,32 @@ class SendFileDialogState extends State<SendFileDialog> {
     return lengths.fold<double>(0, (p, length) => p + length).sizeString;
   }
 
+  /// Wumii: photos and videos are sent right away, without this dialog.
+  String? get _uniqueFileType => _files
+      .map((file) => file.mimeType ?? lookupMimeType(file.name))
+      .map((mimeType) => mimeType?.split('/').first)
+      .toSet()
+      .singleOrNull;
+
+  late final bool _sendDirectly =
+      !widget.confirmFirst && {'image', 'video'}.contains(_uniqueFileType);
+
+  @override
+  void initState() {
+    super.initState();
+    if (_sendDirectly) {
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        if (!mounted) return;
+        await _send(_uniqueFileType);
+        // _send leaves the dialog open when it stops early (for example the
+        // unverified-device question was cancelled); close it then.
+        if (mounted && ModalRoute.of(context)?.isCurrent == true) {
+          Navigator.of(context, rootNavigator: false).pop();
+        }
+      });
+    }
+  }
+
   @override
   void dispose() {
     _labelTextController.dispose();
@@ -255,6 +317,7 @@ class SendFileDialogState extends State<SendFileDialog> {
 
   @override
   Widget build(BuildContext context) {
+    if (_sendDirectly) return const SizedBox.shrink();
     final theme = Theme.of(context);
 
     var sendStr = L10n.of(context).sendFile;
@@ -294,232 +357,247 @@ class SendFileDialogState extends State<SendFileDialog> {
         final sizeString =
             snapshot.data ?? L10n.of(context).calculatingFileSize;
 
-        return AlertDialog.adaptive(
-          title: Text(sendStr),
-          content: SizedBox(
-            width: 256,
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: .min,
-                children: [
-                  const SizedBox(height: 12),
-                  if (uniqueFileType == 'image')
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 16.0),
-                      child: SizedBox(
-                        height: 256,
-                        child: Center(
-                          child: ListView.builder(
-                            shrinkWrap: true,
-                            itemCount: _files.length,
-                            scrollDirection: Axis.horizontal,
-                            itemBuilder: (context, i) => Padding(
-                              padding: const EdgeInsets.only(right: 8.0),
-                              child: Stack(
-                                children: [
-                                  Material(
-                                    borderRadius: BorderRadius.circular(
-                                      AppConfig.borderRadius / 2,
-                                    ),
-                                    color: Colors.black,
-                                    clipBehavior: Clip.hardEdge,
-                                    child: FutureBuilder(
-                                      future: _files[i].readAsBytes(),
-                                      builder: (context, snapshot) {
-                                        final bytes = snapshot.data;
-                                        if (bytes == null) {
-                                          return const Center(
-                                            child:
-                                                CircularProgressIndicator.adaptive(),
-                                          );
-                                        }
-                                        if (snapshot.error != null) {
-                                          Logs().w(
-                                            'Unable to preview image',
-                                            snapshot.error,
-                                            snapshot.stackTrace,
-                                          );
-                                          return const Center(
-                                            child: SizedBox(
-                                              width: 256,
-                                              height: 256,
-                                              child: Icon(
-                                                Icons.broken_image_outlined,
-                                                size: 64,
-                                              ),
-                                            ),
-                                          );
-                                        }
-                                        return Image.memory(
-                                          bytes,
-                                          height: 256,
-                                          width: _files.length == 1
-                                              ? 256 - 36
-                                              : null,
-                                          fit: BoxFit.contain,
-                                          errorBuilder: (context, e, s) {
-                                            Logs().w(
-                                              'Unable to preview image',
-                                              e,
-                                              s,
-                                            );
-                                            return const Center(
-                                              child: SizedBox(
-                                                width: 256,
-                                                height: 256,
-                                                child: Icon(
-                                                  Icons.broken_image_outlined,
-                                                  size: 64,
+        // Wumii: Enter sends, like a chat message.
+        return CallbackShortcuts(
+          bindings: {
+            const SingleActivator(LogicalKeyboardKey.enter): () =>
+                _send(uniqueFileType),
+            const SingleActivator(LogicalKeyboardKey.numpadEnter): () =>
+                _send(uniqueFileType),
+          },
+          child: Focus(
+            autofocus: true,
+            child: AlertDialog.adaptive(
+              title: Text(sendStr),
+              content: SizedBox(
+                width: 256,
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: .min,
+                    children: [
+                      const SizedBox(height: 12),
+                      if (uniqueFileType == 'image')
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 16.0),
+                          child: SizedBox(
+                            height: 256,
+                            child: Center(
+                              child: ListView.builder(
+                                shrinkWrap: true,
+                                itemCount: _files.length,
+                                scrollDirection: Axis.horizontal,
+                                itemBuilder: (context, i) => Padding(
+                                  padding: const EdgeInsets.only(right: 8.0),
+                                  child: Stack(
+                                    children: [
+                                      Material(
+                                        borderRadius: BorderRadius.circular(
+                                          AppConfig.borderRadius / 2,
+                                        ),
+                                        color: Colors.black,
+                                        clipBehavior: Clip.hardEdge,
+                                        child: FutureBuilder(
+                                          future: _files[i].readAsBytes(),
+                                          builder: (context, snapshot) {
+                                            final bytes = snapshot.data;
+                                            if (bytes == null) {
+                                              return const Center(
+                                                child:
+                                                    CircularProgressIndicator.adaptive(),
+                                              );
+                                            }
+                                            if (snapshot.error != null) {
+                                              Logs().w(
+                                                'Unable to preview image',
+                                                snapshot.error,
+                                                snapshot.stackTrace,
+                                              );
+                                              return const Center(
+                                                child: SizedBox(
+                                                  width: 256,
+                                                  height: 256,
+                                                  child: Icon(
+                                                    Icons.broken_image_outlined,
+                                                    size: 64,
+                                                  ),
                                                 ),
-                                              ),
+                                              );
+                                            }
+                                            return Image.memory(
+                                              bytes,
+                                              height: 256,
+                                              width: _files.length == 1
+                                                  ? 256 - 36
+                                                  : null,
+                                              fit: BoxFit.contain,
+                                              errorBuilder: (context, e, s) {
+                                                Logs().w(
+                                                  'Unable to preview image',
+                                                  e,
+                                                  s,
+                                                );
+                                                return const Center(
+                                                  child: SizedBox(
+                                                    width: 256,
+                                                    height: 256,
+                                                    child: Icon(
+                                                      Icons
+                                                          .broken_image_outlined,
+                                                      size: 64,
+                                                    ),
+                                                  ),
+                                                );
+                                              },
                                             );
                                           },
-                                        );
-                                      },
-                                    ),
-                                  ),
-                                  Positioned(
-                                    top: 4,
-                                    right: 4,
-                                    child: Material(
-                                      color: Colors.black54,
-                                      shape: const CircleBorder(),
-                                      child: IconButton(
-                                        tooltip: L10n.of(context).editImage,
-                                        icon: const Icon(
-                                          Icons.edit_outlined,
-                                          color: Colors.white,
-                                          size: 20,
                                         ),
-                                        onPressed: () => _editImage(i),
                                       ),
-                                    ),
+                                      Positioned(
+                                        top: 4,
+                                        right: 4,
+                                        child: Material(
+                                          color: Colors.black54,
+                                          shape: const CircleBorder(),
+                                          child: IconButton(
+                                            tooltip: L10n.of(context).editImage,
+                                            icon: const Icon(
+                                              Icons.edit_outlined,
+                                              color: Colors.white,
+                                              size: 20,
+                                            ),
+                                            onPressed: () => _editImage(i),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                ],
+                                ),
                               ),
                             ),
                           ),
                         ),
-                      ),
-                    ),
-                  if (uniqueFileType != 'image')
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 16.0),
-                      child: Row(
-                        children: [
-                          Icon(
-                            uniqueFileType == null
-                                ? Icons.description_outlined
-                                : uniqueFileType == 'video'
-                                ? Icons.video_file_outlined
-                                : uniqueFileType == 'audio'
-                                ? Icons.audio_file_outlined
-                                : Icons.description_outlined,
-                            size: 32,
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Column(
-                              mainAxisSize: .min,
-                              crossAxisAlignment: .start,
-                              children: [
-                                Text(
-                                  fileName,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                Text(
-                                  '$sizeString - $fileTypes',
-                                  style: theme.textTheme.labelSmall,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  if (_files.length == 1)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 8.0),
-                      child: DialogTextField(
-                        controller: _labelTextController,
-                        labelText: L10n.of(context).optionalMessage,
-                        minLines: 1,
-                        maxLines: 1,
-                        maxLength: 255,
-                        counterText: '',
-                      ),
-                    ),
-                  // Workaround for SwitchListTile.adaptive crashes in CupertinoDialog
-                  if ({'image', 'video'}.contains(uniqueFileType))
-                    Row(
-                      crossAxisAlignment: .center,
-                      children: [
-                        if ({
-                          TargetPlatform.iOS,
-                          TargetPlatform.macOS,
-                        }.contains(theme.platform))
-                          CupertinoSwitch(
-                            value: compressionSupported && compress,
-                            onChanged: compressionSupported
-                                ? (v) => setState(() => compress = v)
-                                : null,
-                          )
-                        else
-                          Switch.adaptive(
-                            value: compressionSupported && compress,
-                            onChanged: compressionSupported
-                                ? (v) => setState(() => compress = v)
-                                : null,
-                          ),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: Column(
-                            mainAxisSize: .min,
-                            crossAxisAlignment: .start,
+                      if (uniqueFileType != 'image')
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 16.0),
+                          child: Row(
                             children: [
-                              Row(
-                                mainAxisSize: .min,
-                                children: [
-                                  Text(
-                                    L10n.of(context).compress,
-                                    style: theme.textTheme.titleMedium,
-                                    textAlign: TextAlign.left,
-                                  ),
-                                ],
+                              Icon(
+                                uniqueFileType == null
+                                    ? Icons.description_outlined
+                                    : uniqueFileType == 'video'
+                                    ? Icons.video_file_outlined
+                                    : uniqueFileType == 'audio'
+                                    ? Icons.audio_file_outlined
+                                    : Icons.description_outlined,
+                                size: 32,
                               ),
-                              if (!compress)
-                                Text(
-                                  ' ($sizeString)',
-                                  style: theme.textTheme.labelSmall,
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Column(
+                                  mainAxisSize: .min,
+                                  crossAxisAlignment: .start,
+                                  children: [
+                                    Text(
+                                      fileName,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    Text(
+                                      '$sizeString - $fileTypes',
+                                      style: theme.textTheme.labelSmall,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ],
                                 ),
-                              if (!compressionSupported)
-                                Text(
-                                  L10n.of(context).notSupportedOnThisDevice,
-                                  style: theme.textTheme.labelSmall,
-                                ),
+                              ),
                             ],
                           ),
                         ),
-                      ],
-                    ),
-                ],
+                      if (_files.length == 1)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 8.0),
+                          child: DialogTextField(
+                            controller: _labelTextController,
+                            labelText: L10n.of(context).optionalMessage,
+                            minLines: 1,
+                            maxLines: 1,
+                            maxLength: 255,
+                            counterText: '',
+                          ),
+                        ),
+                      // Workaround for SwitchListTile.adaptive crashes in CupertinoDialog
+                      // Wumii: the compression switch is hidden; originals are sent.
+                      if (_showCompressSwitch &&
+                          {'image', 'video'}.contains(uniqueFileType))
+                        Row(
+                          crossAxisAlignment: .center,
+                          children: [
+                            if ({
+                              TargetPlatform.iOS,
+                              TargetPlatform.macOS,
+                            }.contains(theme.platform))
+                              CupertinoSwitch(
+                                value: compressionSupported && compress,
+                                onChanged: compressionSupported
+                                    ? (v) => setState(() => compress = v)
+                                    : null,
+                              )
+                            else
+                              Switch.adaptive(
+                                value: compressionSupported && compress,
+                                onChanged: compressionSupported
+                                    ? (v) => setState(() => compress = v)
+                                    : null,
+                              ),
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: Column(
+                                mainAxisSize: .min,
+                                crossAxisAlignment: .start,
+                                children: [
+                                  Row(
+                                    mainAxisSize: .min,
+                                    children: [
+                                      Text(
+                                        L10n.of(context).compress,
+                                        style: theme.textTheme.titleMedium,
+                                        textAlign: TextAlign.left,
+                                      ),
+                                    ],
+                                  ),
+                                  if (!compress)
+                                    Text(
+                                      ' ($sizeString)',
+                                      style: theme.textTheme.labelSmall,
+                                    ),
+                                  if (!compressionSupported)
+                                    Text(
+                                      L10n.of(context).notSupportedOnThisDevice,
+                                      style: theme.textTheme.labelSmall,
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                    ],
+                  ),
+                ),
               ),
+              actions: <Widget>[
+                AdaptiveDialogAction(
+                  onPressed: () =>
+                      Navigator.of(context, rootNavigator: false).pop(),
+                  child: Text(L10n.of(context).cancel),
+                ),
+                AdaptiveDialogAction(
+                  onPressed: () => _send(uniqueFileType),
+                  child: Text(L10n.of(context).send),
+                ),
+              ],
             ),
           ),
-          actions: <Widget>[
-            AdaptiveDialogAction(
-              onPressed: () =>
-                  Navigator.of(context, rootNavigator: false).pop(),
-              child: Text(L10n.of(context).cancel),
-            ),
-            AdaptiveDialogAction(
-              onPressed: () => _send(uniqueFileType),
-              child: Text(L10n.of(context).send),
-            ),
-          ],
         );
       },
     );

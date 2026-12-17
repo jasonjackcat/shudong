@@ -169,6 +169,7 @@ class ChatController extends State<ChatPageWithRoom>
         outerContext: context,
         threadRootEventId: activeThreadId,
         threadLastEventId: threadLastEventId,
+        confirmFirst: true,
       ),
     );
   }
@@ -896,6 +897,7 @@ class ChatController extends State<ChatPageWithRoom>
         outerContext: context,
         threadRootEventId: activeThreadId,
         threadLastEventId: threadLastEventId,
+        confirmFirst: true,
       ),
     );
   }
@@ -977,6 +979,7 @@ class ChatController extends State<ChatPageWithRoom>
         outerContext: context,
         threadRootEventId: activeThreadId,
         threadLastEventId: threadLastEventId,
+        confirmFirst: true,
       ),
     );
   }
@@ -993,6 +996,7 @@ class ChatController extends State<ChatPageWithRoom>
           outerContext: context,
           threadRootEventId: activeThreadId,
           threadLastEventId: threadLastEventId,
+          confirmFirst: true,
         ),
       );
       return;
