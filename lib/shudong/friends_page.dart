@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:fluffychat/l10n/l10n.dart';
+import 'package:fluffychat/shudong/chat_theme.dart';
 import 'package:fluffychat/shudong/contact_card.dart';
 import 'package:fluffychat/shudong/shudong_strings.dart';
+import 'package:fluffychat/shudong/wumii_calendar_page.dart';
+import 'package:fluffychat/shudong/wumii_file_center.dart';
 import 'package:fluffychat/shudong/wumii_keep.dart';
 import 'package:fluffychat/shudong/wumii_keep_page.dart';
 import 'package:fluffychat/utils/matrix_sdk_extensions/matrix_locals.dart';
@@ -78,6 +81,15 @@ class FriendsPage extends StatelessWidget {
                 trailing: const Icon(Icons.chevron_right_outlined),
                 onTap: () => openWumiiKeep(context),
               ),
+              ListTile(
+                leading: const CircleAvatar(
+                  child: Icon(Icons.perm_media_outlined),
+                ),
+                title: Text(s.fileCenter),
+                trailing: const Icon(Icons.chevron_right_outlined),
+                onTap: () => openWumiiFileCenter(context),
+              ),
+              const WumiiCalendarTile(avatar: true),
               const Divider(height: 1),
               if (invites.isNotEmpty) ...[
                 _SectionHeader('${s.invites} ${invites.length}'),
@@ -98,6 +110,7 @@ class FriendsPage extends StatelessWidget {
                   ),
                 ),
               for (final room in friends) _RoomTile(room, nameOf(room)),
+              const WumiiListFooter(characters: [2, 1, 4]),
             ],
           );
         },

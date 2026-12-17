@@ -13,6 +13,7 @@ import 'package:fluffychat/pages/call/call_tile.dart';
 import 'package:fluffychat/pages/call/call_view_model.dart';
 import 'package:fluffychat/pages/call/start_time.dart';
 import 'package:fluffychat/pages/call/utils/get_call_tiles.dart';
+import 'package:fluffychat/shudong/wumii_voice_call_view.dart';
 import 'package:fluffychat/utils/localized_exception_extension.dart';
 import 'package:fluffychat/utils/matrix_live_kit_calls/matrix_live_kit_call.dart';
 import 'package:fluffychat/utils/platform_infos.dart';
@@ -65,6 +66,15 @@ class CallPage extends StatelessWidget {
           foregroundColor: theme.colorScheme.onInverseSurface,
           disabledForegroundColor: theme.colorScheme.onInverseSurface,
         ).merge(iconButtonStyle);
+
+        // Wumii: one-to-one voice calls get a simple LINE-style screen.
+        final anyVideo =
+            localVideoTrack != null ||
+            (liveKitRoom?.getCallTiles(room).any((t) => t.video != null) ??
+                false);
+        if (!mini && room.isDirectChat && !anyVideo) {
+          return WumiiVoiceCallView(room: room, viewModel: viewModel);
+        }
 
         return MediaQuery.removePadding(
           context: context,

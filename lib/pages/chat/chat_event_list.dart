@@ -93,7 +93,9 @@ class ChatEventList extends StatelessWidget {
     }
 
     if (timeline == null) {
-      return const Center(child: CupertinoActivityIndicator());
+      // Wumii: nothing while the page slides in; a spinner only if loading
+      // takes a while.
+      return const _DelayedSpinner();
     }
 
     final colors = [theme.secondaryBubbleColor, theme.bubbleColor];
@@ -114,200 +116,262 @@ class ChatEventList extends StatelessWidget {
     final hasWallpaper =
         controller.room.client.applicationAccountConfig.wallpaperUrl != null;
 
-    return SelectionArea(
-      child: MediaQuery(
-        data: MediaQuery.of(context).copyWith(
-          textScaler: TextScaler.linear(AppSettings.fontSizeFactor.value),
-        ),
-        child: ListView.custom(
-          padding: EdgeInsets.only(
-            top: 8 + MediaQuery.paddingOf(context).top,
-            bottom:
-                8 +
-                (controller.inputBarHeight ??
-                    (72 + (FluffyThemes.isColumnMode(context) ? 16 : 0))),
-            left: horizontalPadding,
-            right: horizontalPadding,
+    // Wumii: messages fade in once instead of popping up.
+    return _FadeInOnce(
+      child: SelectionArea(
+        child: MediaQuery(
+          data: MediaQuery.of(context).copyWith(
+            textScaler: TextScaler.linear(AppSettings.fontSizeFactor.value),
           ),
-          reverse: true,
-          controller: controller.scrollController,
-          keyboardDismissBehavior: PlatformInfos.isIOS
-              ? ScrollViewKeyboardDismissBehavior.onDrag
-              : ScrollViewKeyboardDismissBehavior.manual,
-          childrenDelegate: SliverChildBuilderDelegate(
-            (BuildContext context, int i) {
-              // Footer to display typing indicator and read receipts:
-              if (i == 0) {
-                if (timeline.canRequestFuture) {
-                  return Center(
-                    child: TextButton.icon(
-                      onPressed: timeline.isRequestingFuture
-                          ? null
-                          : controller.requestFuture,
-                      icon: timeline.isRequestingFuture
-                          ? CircularProgressIndicator.adaptive(strokeWidth: 2)
-                          : const Icon(Icons.arrow_downward_outlined),
-                      label: Text(L10n.of(context).loadMore),
-                    ),
-                  );
-                }
-                return Column(
-                  mainAxisSize: .min,
-                  children: [
-                    if (events.isNotEmpty)
-                      SeenByRow(event: events.first, timeline: timeline),
-                    TypingIndicators(controller),
-                    EncryptionInfo(room: controller.room),
-                  ],
-                );
-              }
-
-              // Request history button or progress indicator:
-              if (i == events.length + 1) {
-                if (controller.activeThreadId != null ||
-                    !timeline.canRequestHistory) {
-                  return const SizedBox.shrink();
-                }
-                return Builder(
-                  builder: (context) {
-                    final visibleIndex = timeline.events.lastIndexWhere(
-                      (event) =>
-                          !event.isCollapsedState && event.isVisibleInGui,
-                    );
-                    if (visibleIndex > timeline.events.length - 50) {
-                      WidgetsBinding.instance.addPostFrameCallback(
-                        controller.requestHistory,
-                      );
-                    }
+          child: ListView.custom(
+            padding: EdgeInsets.only(
+              top: 8 + MediaQuery.paddingOf(context).top,
+              bottom:
+                  8 +
+                  (controller.inputBarHeight ??
+                      (72 + (FluffyThemes.isColumnMode(context) ? 16 : 0))),
+              left: horizontalPadding,
+              right: horizontalPadding,
+            ),
+            reverse: true,
+            controller: controller.scrollController,
+            keyboardDismissBehavior: PlatformInfos.isIOS
+                ? ScrollViewKeyboardDismissBehavior.onDrag
+                : ScrollViewKeyboardDismissBehavior.manual,
+            childrenDelegate: SliverChildBuilderDelegate(
+              (BuildContext context, int i) {
+                // Footer to display typing indicator and read receipts:
+                if (i == 0) {
+                  if (timeline.canRequestFuture) {
                     return Center(
                       child: TextButton.icon(
-                        onPressed: timeline.isRequestingHistory
+                        onPressed: timeline.isRequestingFuture
                             ? null
-                            : controller.requestHistory,
-                        icon: timeline.isRequestingHistory
+                            : controller.requestFuture,
+                        icon: timeline.isRequestingFuture
                             ? CircularProgressIndicator.adaptive(strokeWidth: 2)
-                            : const Icon(Icons.arrow_upward_outlined),
+                            : const Icon(Icons.arrow_downward_outlined),
                         label: Text(L10n.of(context).loadMore),
                       ),
                     );
-                  },
-                );
-              }
-              i--;
+                  }
+                  return Column(
+                    mainAxisSize: .min,
+                    children: [
+                      if (events.isNotEmpty)
+                        SeenByRow(event: events.first, timeline: timeline),
+                      TypingIndicators(controller),
+                      EncryptionInfo(room: controller.room),
+                    ],
+                  );
+                }
 
-              // The message at this index:
-              final event = events[i];
-              final animateIn =
-                  (event.transactionId ?? event.eventId) ==
-                  controller.animateInEventId;
+                // Request history button or progress indicator:
+                if (i == events.length + 1) {
+                  if (controller.activeThreadId != null ||
+                      !timeline.canRequestHistory) {
+                    return const SizedBox.shrink();
+                  }
+                  return Builder(
+                    builder: (context) {
+                      final visibleIndex = timeline.events.lastIndexWhere(
+                        (event) =>
+                            !event.isCollapsedState && event.isVisibleInGui,
+                      );
+                      if (visibleIndex > timeline.events.length - 50) {
+                        WidgetsBinding.instance.addPostFrameCallback(
+                          controller.requestHistory,
+                        );
+                      }
+                      return Center(
+                        child: TextButton.icon(
+                          onPressed: timeline.isRequestingHistory
+                              ? null
+                              : controller.requestHistory,
+                          icon: timeline.isRequestingHistory
+                              ? CircularProgressIndicator.adaptive(
+                                  strokeWidth: 2,
+                                )
+                              : const Icon(Icons.arrow_upward_outlined),
+                          label: Text(L10n.of(context).loadMore),
+                        ),
+                      );
+                    },
+                  );
+                }
+                i--;
 
-              final nextEvent = i + 1 < events.length ? events[i + 1] : null;
-              final previousEvent = i > 0 ? events[i - 1] : null;
+                // The message at this index:
+                final event = events[i];
+                final animateIn =
+                    (event.transactionId ?? event.eventId) ==
+                    controller.animateInEventId;
 
-              // Collapsed state event
-              final canExpand =
-                  event.isCollapsedState &&
-                  nextEvent?.isCollapsedState == true &&
-                  previousEvent?.isCollapsedState != true;
-              final isCollapsed =
-                  event.isCollapsedState &&
-                  previousEvent?.isCollapsedState == true &&
-                  !controller.expandedEventIds.contains(event.eventId);
+                final nextEvent = i + 1 < events.length ? events[i + 1] : null;
+                final previousEvent = i > 0 ? events[i - 1] : null;
 
-              final displayDate =
-                  event.type == EventTypes.RoomCreate ||
-                  nextEvent == null ||
-                  !event.originServerTs.sameDay(nextEvent.originServerTs);
+                // Collapsed state event
+                final canExpand =
+                    event.isCollapsedState &&
+                    nextEvent?.isCollapsedState == true &&
+                    previousEvent?.isCollapsedState != true;
+                final isCollapsed =
+                    event.isCollapsedState &&
+                    previousEvent?.isCollapsedState == true &&
+                    !controller.expandedEventIds.contains(event.eventId);
 
-              return AutoScrollTag(
-                key: ValueKey(event.transactionId ?? event.eventId),
-                index: i,
-                controller: controller.scrollController,
-                child: Column(
-                  mainAxisSize: .min,
-                  children: [
-                    if (!isCollapsed && displayDate)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 8.0, bottom: 16.0),
-                        child: Center(
-                          child: Padding(
-                            padding: const EdgeInsets.only(top: 4.0),
-                            child: Material(
-                              borderRadius: BorderRadius.circular(
-                                AppConfig.borderRadius * 2,
-                              ),
-                              color: theme.colorScheme.inverseSurface.withAlpha(
-                                200,
-                              ),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8.0,
-                                  vertical: 2.0,
+                final displayDate =
+                    event.type == EventTypes.RoomCreate ||
+                    nextEvent == null ||
+                    !event.originServerTs.sameDay(nextEvent.originServerTs);
+
+                return AutoScrollTag(
+                  key: ValueKey(event.transactionId ?? event.eventId),
+                  index: i,
+                  controller: controller.scrollController,
+                  child: Column(
+                    mainAxisSize: .min,
+                    children: [
+                      if (!isCollapsed && displayDate)
+                        Padding(
+                          padding: const EdgeInsets.only(
+                            top: 8.0,
+                            bottom: 16.0,
+                          ),
+                          child: Center(
+                            child: Padding(
+                              padding: const EdgeInsets.only(top: 4.0),
+                              child: Material(
+                                borderRadius: BorderRadius.circular(
+                                  AppConfig.borderRadius * 2,
                                 ),
-                                child: Text(
-                                  event.originServerTs.localizedDate(context),
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    color: theme.colorScheme.onInverseSurface,
+                                color: theme.colorScheme.inverseSurface
+                                    .withAlpha(200),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8.0,
+                                    vertical: 2.0,
+                                  ),
+                                  child: Text(
+                                    event.originServerTs.localizedDate(context),
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      color: theme.colorScheme.onInverseSurface,
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
                           ),
                         ),
+                      Message(
+                        event,
+                        bigEmojis: controller.bigEmojis,
+                        animateIn: animateIn,
+                        onSwipe: () => controller.replyAction(replyTo: event),
+                        onInfoTab: controller.showEventInfo,
+                        onMention: () => controller.sendController.text +=
+                            '${event.senderFromMemoryOrFallback.mention} ',
+                        highlightMarker:
+                            controller.scrollToEventIdMarker == event.eventId,
+                        onSelect: controller.onSelectMessage,
+                        scrollToEventId: controller.scrollToEventId,
+                        longPressSelect: controller.selectedEvents.isNotEmpty,
+                        selected: controller.selectedEvents.any(
+                          (e) => e.eventId == event.eventId,
+                        ),
+                        singleSelected:
+                            controller.selectedEvents.singleOrNull?.eventId ==
+                            event.eventId,
+                        onEdit: controller.editSelectedEventAction,
+                        timeline: timeline,
+                        displayReadMarker:
+                            i > 0 &&
+                            controller.readMarkerEventId == event.eventId,
+                        nextEvent: nextEvent,
+                        previousEvent: previousEvent,
+                        wallpaperMode: hasWallpaper,
+                        scrollController: controller.scrollController,
+                        colors: colors,
+                        isCollapsed: isCollapsed,
+                        enterThread: controller.activeThreadId == null
+                            ? controller.enterThread
+                            : null,
+                        onExpand: canExpand
+                            ? () => controller.expandEventsFrom(
+                                event,
+                                !controller.expandedEventIds.contains(
+                                  event.eventId,
+                                ),
+                              )
+                            : null,
                       ),
-                    Message(
-                      event,
-                      bigEmojis: controller.bigEmojis,
-                      animateIn: animateIn,
-                      onSwipe: () => controller.replyAction(replyTo: event),
-                      onInfoTab: controller.showEventInfo,
-                      onMention: () => controller.sendController.text +=
-                          '${event.senderFromMemoryOrFallback.mention} ',
-                      highlightMarker:
-                          controller.scrollToEventIdMarker == event.eventId,
-                      onSelect: controller.onSelectMessage,
-                      scrollToEventId: controller.scrollToEventId,
-                      longPressSelect: controller.selectedEvents.isNotEmpty,
-                      selected: controller.selectedEvents.any(
-                        (e) => e.eventId == event.eventId,
-                      ),
-                      singleSelected:
-                          controller.selectedEvents.singleOrNull?.eventId ==
-                          event.eventId,
-                      onEdit: controller.editSelectedEventAction,
-                      timeline: timeline,
-                      displayReadMarker:
-                          i > 0 &&
-                          controller.readMarkerEventId == event.eventId,
-                      nextEvent: nextEvent,
-                      previousEvent: previousEvent,
-                      wallpaperMode: hasWallpaper,
-                      scrollController: controller.scrollController,
-                      colors: colors,
-                      isCollapsed: isCollapsed,
-                      enterThread: controller.activeThreadId == null
-                          ? controller.enterThread
-                          : null,
-                      onExpand: canExpand
-                          ? () => controller.expandEventsFrom(
-                              event,
-                              !controller.expandedEventIds.contains(
-                                event.eventId,
-                              ),
-                            )
-                          : null,
-                    ),
-                  ],
-                ),
-              );
-            },
-            childCount: events.length + 2,
-            findChildIndexCallback: (key) =>
-                controller.findChildIndexCallback(key, thisEventsKeyMap),
+                    ],
+                  ),
+                );
+              },
+              childCount: events.length + 2,
+              findChildIndexCallback: (key) =>
+                  controller.findChildIndexCallback(key, thisEventsKeyMap),
+            ),
           ),
         ),
       ),
     );
   }
+}
+
+/// Wumii: shows a spinner only after a short wait, so a chat that loads
+/// quickly never flashes one.
+class _DelayedSpinner extends StatefulWidget {
+  const _DelayedSpinner();
+
+  @override
+  State<_DelayedSpinner> createState() => _DelayedSpinnerState();
+}
+
+class _DelayedSpinnerState extends State<_DelayedSpinner> {
+  bool _show = false;
+
+  @override
+  void initState() {
+    super.initState();
+    Future.delayed(const Duration(milliseconds: 400), () {
+      if (mounted) setState(() => _show = true);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => _show
+      ? const Center(child: CupertinoActivityIndicator())
+      : const SizedBox.shrink();
+}
+
+/// Wumii: fades its child in the first time it is shown.
+class _FadeInOnce extends StatefulWidget {
+  final Widget child;
+  const _FadeInOnce({required this.child});
+
+  @override
+  State<_FadeInOnce> createState() => _FadeInOnceState();
+}
+
+class _FadeInOnceState extends State<_FadeInOnce>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 220),
+  )..forward();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  // At full opacity FadeTransition paints the list directly (no extra
+  // layer), and the tree never changes, so the list keeps its state.
+  Widget build(BuildContext context) =>
+      FadeTransition(opacity: _c, child: widget.child);
 }

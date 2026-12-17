@@ -136,6 +136,7 @@ class ChatController extends State<ChatPageWithRoom>
   String? activeThreadId;
 
   late final Set<String> bigEmojis;
+  static Set<String>? _allEmojis;
 
   late final String readMarkerEventId;
 
@@ -487,13 +488,12 @@ class ChatController extends State<ChatPageWithRoom>
       AppSettings.displayChatDetailsColumn.value,
     );
 
-    bigEmojis = defaultEmojiSet.fold(
-      <String>{},
-      (emojis, category) => {
-        ...emojis,
-        ...(category.emoji.map((emoji) => emoji.emoji)),
-      },
-    );
+    // Wumii: built once per app run, not every time a chat opens (it walks
+    // the whole emoji set and slowed down the page transition).
+    bigEmojis = _allEmojis ??= {
+      for (final category in defaultEmojiSet)
+        for (final emoji in category.emoji) emoji.emoji,
+    };
 
     sendingClient = Matrix.of(context).client;
     final lastEventThreadId =
@@ -1891,9 +1891,9 @@ class ChatController extends State<ChatPageWithRoom>
   Future<void> unpinEvent(String eventId) async {
     final response = await showOkCancelAlertDialog(
       context: context,
-      title: L10n.of(context).unpin,
-      message: L10n.of(context).confirmEventUnpin,
-      okLabel: L10n.of(context).unpin,
+      title: ShudongStrings.of(context).unpinMessage,
+      message: ShudongStrings.of(context).confirmUnpin,
+      okLabel: ShudongStrings.of(context).unpinMessage,
       cancelLabel: L10n.of(context).cancel,
     );
     if (!mounted) return;
@@ -1922,7 +1922,14 @@ class ChatController extends State<ChatPageWithRoom>
       context: context,
       future: () => room.setPinnedEvents(pinnedEventIds),
     );
+    // Wumii: like the other buttons in the bottom bar, leave select mode.
+    clearSelectedEvents();
   }
+
+  /// Wumii: the selected message is already pinned, so the button unpins.
+  bool get selectedEventIsPinned =>
+      selectedEvents.length == 1 &&
+      room.pinnedEventIds.contains(selectedEvents.single.eventId);
 
   Timer? _storeInputTimeoutTimer;
   static const Duration _storeInputTimeout = Duration(milliseconds: 500);

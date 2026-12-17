@@ -6,7 +6,10 @@
 import 'package:async/async.dart';
 import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/l10n/l10n.dart';
+import 'package:fluffychat/shudong/chat_theme.dart';
 import 'package:fluffychat/shudong/shudong_strings.dart';
+import 'package:fluffychat/shudong/wumii_calendar_page.dart';
+import 'package:fluffychat/shudong/wumii_file_center.dart';
 import 'package:fluffychat/shudong/wumii_keep_view.dart';
 import 'package:fluffychat/shudong/wumii_usage_tile.dart';
 import 'package:fluffychat/shudong/wumii_vip_page.dart';
@@ -173,6 +176,14 @@ class SettingsView extends StatelessWidget {
             ),
             WumiiUsageTile(client: Matrix.of(context).client),
             const WumiiKeepTile(),
+            ListTile(
+              leading: const Icon(Icons.perm_media_outlined),
+              title: Text(ShudongStrings.of(context).fileCenter),
+              subtitle: Text(ShudongStrings.of(context).fileCenterSubtitle),
+              trailing: const Icon(Icons.chevron_right_outlined),
+              onTap: () => openWumiiFileCenter(context),
+            ),
+            const WumiiCalendarTile(),
             const WumiiPlanTile(),
             // Wumii: status only. It used to be a switch whose "off" tap
             // offered to reset the recovery key, which is easy to hit by
@@ -267,6 +278,7 @@ class SettingsView extends StatelessWidget {
               title: Text(L10n.of(context).logout),
               onTap: controller.logoutAction,
             ),
+            const WumiiListFooter(characters: [4, 3, 1]),
           ],
         ),
       ),

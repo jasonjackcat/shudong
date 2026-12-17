@@ -22,7 +22,11 @@ abstract class WumiiAds {
   /// (the app ID lives in android/app/src/main/AndroidManifest.xml).
   static const String bannerUnitId = 'ca-app-pub-3940256099942544/9214589741';
 
-  static bool get supported => PlatformInfos.isAndroid;
+  /// Master switch. false = no ads anywhere (no banner, no consent form, the
+  /// ad SDK is never started). Turn on once the real AdMob/AdSense IDs are in.
+  static const bool enabled = false;
+
+  static bool get supported => enabled && PlatformInfos.isAndroid;
 
   /// Web (AdSense). Empty until Wumii's AdSense account is approved: fill in
   /// the publisher ID (ca-pub-…) and the display ad unit's slot number, and
@@ -188,6 +192,7 @@ class _WumiiAdBannerState extends State<WumiiAdBanner> {
 
   @override
   Widget build(BuildContext context) {
+    if (!WumiiAds.enabled) return const SizedBox.shrink();
     if (PlatformInfos.isWeb) return _web(context);
     if (!WumiiAds.supported || !WumiiAds.ready.value) {
       return const SizedBox.shrink();

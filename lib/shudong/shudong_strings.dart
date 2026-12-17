@@ -37,6 +37,137 @@ class ShudongStrings {
       : (_zh ? '要打電話給 $name 嗎？' : 'Start a voice call with $name?');
   String get callConfirmOk => _zh ? '撥打' : 'Call';
 
+  String get cancel => _zh ? '取消' : 'Cancel';
+
+  /// Chat folders (room tags).
+  String get newFolder => _zh ? '新增資料夾' : 'New folder';
+  String get folderChip => _zh ? '資料夾' : 'Folder';
+  String get folderNameHint => _zh ? '例如：家人、工作' : 'e.g. Family, Work';
+  String get folderChooseChats => _zh ? '選擇聊天室' : 'Choose chats';
+  String get folderRename => _zh ? '重新命名' : 'Rename';
+  String get folderDelete => _zh ? '刪除資料夾' : 'Delete folder';
+  String folderDeleteConfirm(String name) => _zh
+      ? '要刪除「$name」資料夾嗎？裡面的聊天室不會被刪除。'
+      : 'Delete the folder "$name"? The chats in it are kept.';
+  String folderPickTitle(String name) =>
+      _zh ? '要放進「$name」的聊天室' : 'Chats in "$name"';
+  String get folderNoChats => _zh ? '還沒有聊天室' : 'No chats yet';
+  String folderDone(int n) => _zh ? '完成（$n）' : 'Done ($n)';
+  String get folderLongPressHint =>
+      _zh ? '長按資料夾可以編輯' : 'Long press a folder to edit it';
+
+  /// File center: photos and files of all chats.
+  String get fileCenter => _zh ? '檔案中心' : 'File center';
+  String get fileCenterSubtitle =>
+      _zh ? '所有聊天室的照片和檔案' : 'Photos and files from all chats';
+  String get fileCenterPhotos => _zh ? '照片・影片' : 'Photos & videos';
+  String get fileCenterFiles => _zh ? '檔案' : 'Files';
+  String get fileCenterNotice => _zh
+      ? '聊天裡的照片和檔案只保存 7 天，重要的請存到 Keep（VIP 有更大的空間）。'
+      : 'Chat photos and files are kept for 7 days. Save important ones to Keep (VIP has more space).';
+  String get fileCenterEmpty => _zh ? '還沒有照片或檔案' : 'No photos or files yet';
+  String get fileCenterDownload => _zh ? '下載' : 'Download';
+  String get fileCenterGoToChat => _zh ? '前往聊天室' : 'Go to chat';
+  String get fileCenterExpired =>
+      _zh ? '存不進去，檔案可能已經過期被刪除了' : 'Could not save, the file may have expired';
+
+  // ---- Calendar ----
+  String get calendar => _zh ? '行事曆' : 'Calendar';
+  String get calendarSubtitle =>
+      _zh ? '記下備忘，時間到提醒你' : 'Jot down memos and get reminded';
+  String calendarToday(int n) => _zh ? '今天有 $n 件事' : '$n today';
+  String get calendarTodayButton => _zh ? '今天' : 'Today';
+  List<String> get weekdaysShort => _zh
+      ? const ['日', '一', '二', '三', '四', '五', '六']
+      : const ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+  String monthTitle(DateTime m) {
+    const en = [
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
+    ];
+    return _zh ? '${m.year} 年 ${m.month} 月' : '${en[m.month - 1]} ${m.year}';
+  }
+
+  String dayTitle(DateTime d) {
+    const zhWeek = ['一', '二', '三', '四', '五', '六', '日'];
+    const enWeek = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    return _zh
+        ? '${d.month}月${d.day}日 星期${zhWeek[d.weekday - 1]}'
+        : '${enWeek[d.weekday - 1]}, ${d.month}/${d.day}';
+  }
+
+  String memoCount(int n) => _zh ? '$n 件' : '$n';
+  String get newMemo => _zh ? '新增備忘' : 'New memo';
+  String get editMemo => _zh ? '編輯備忘' : 'Edit memo';
+  String get memoTitleHint => _zh ? '要記什麼？' : 'What to remember?';
+  String get memoNoteHint => _zh ? '補充說明（可不填）' : 'Note (optional)';
+  String get memoDate => _zh ? '日期' : 'Date';
+  String get memoAllDay => _zh ? '全天' : 'All day';
+  String get memoTime => _zh ? '時間' : 'Time';
+  String get memoRemind => _zh ? '提醒' : 'Reminder';
+  String get memoColor => _zh ? '顏色' : 'Color';
+  String get memoSave => _zh ? '儲存' : 'Save';
+  String get memoDelete => _zh ? '刪除' : 'Delete';
+  String get memoDeleteConfirm => _zh ? '要刪除這筆備忘嗎？' : 'Delete this memo?';
+  String get memoTitleNeeded => _zh ? '請輸入備忘內容' : 'Enter something first';
+  String get remindNone => _zh ? '不提醒' : 'None';
+  String remindLabel(int minutes, bool allDay) => switch ((allDay, minutes)) {
+    (true, 0) => _zh ? '當天 9:00' : 'That day 9:00',
+    (true, _) => _zh ? '前一天 9:00' : 'Day before 9:00',
+    (false, 0) => _zh ? '準時' : 'On time',
+    (false, 10) => _zh ? '提前 10 分鐘' : '10 min before',
+    (false, 60) => _zh ? '提前 1 小時' : '1 hour before',
+    (false, _) => _zh ? '提前 1 天' : '1 day before',
+  };
+  String remindSummary(int minutes, bool allDay) => _zh
+      ? '${remindLabel(minutes, allDay)}${allDay ? ' ' : ''}提醒'
+      : 'Remind ${remindLabel(minutes, allDay).toLowerCase()}';
+  String get remindPast => _zh
+      ? '這個提醒時間已經過了，不會跳通知'
+      : 'This reminder time has passed, no notification';
+  String get remindWebOnly =>
+      _zh ? '提醒通知會在你的 Android 手機上跳出' : 'Reminders pop up on your Android phone';
+  String get exactAlarmTitle => _zh ? '讓提醒準時跳出' : 'Get reminders on time';
+  String get exactAlarmMessage => _zh
+      ? '請在下一個畫面打開「允許設定鬧鐘和提醒」，提醒才會準時跳出。\n\n不打開也可以，只是手機省電時，提醒可能會晚一點。'
+      : 'On the next screen, turn on "Allow setting alarms and reminders" so reminders pop up on time.\n\nYou can skip this, but reminders may be late while the phone saves battery.';
+  String get exactAlarmGo => _zh ? '去打開' : 'Turn on';
+  String get exactAlarmLater => _zh ? '先不要' : 'Not now';
+  String get calendarEmptyTitle =>
+      _zh ? '把重要的日子交給我吧！' : 'Leave the important days to me!';
+  String get calendarEmptySubtitle =>
+      _zh ? '點日期，再按＋新增備忘和提醒' : 'Pick a day, then tap + to add a memo';
+  String get calendarFirstMemo => _zh ? '新增第一筆備忘' : 'Add your first memo';
+  String get calendarFreeDay =>
+      _zh ? '這天還沒有安排，放輕鬆～' : 'Nothing planned, take it easy~';
+
+  /// Pinning a message to the top of a chat, like LINE's 置頂.
+  String get pinMessage => _zh ? '置頂' : 'Pin to top';
+  String get unpinMessage => _zh ? '取消置頂' : 'Unpin';
+  String get pinnedMessages => _zh ? '置頂訊息' : 'Pinned messages';
+  String get confirmUnpin => _zh ? '要取消置頂這則訊息嗎？' : 'Unpin this message?';
+  String get reportMessage => _zh ? '檢舉' : 'Report';
+
+  /// LINE-style voice call screen.
+  String get callDialing => _zh ? '正在撥號…' : 'Calling…';
+  String get callConnecting => _zh ? '連線中…' : 'Connecting…';
+  String get callEncrypted => _zh ? '端對端加密' : 'End-to-end encrypted';
+  String get callMute => _zh ? '靜音' : 'Mute';
+  String get callSpeaker => _zh ? '擴音' : 'Speaker';
+  String get callVideo => _zh ? '視訊' : 'Video';
+  String get callEnd => _zh ? '結束' : 'End';
+  String get callMinimize => _zh ? '縮小' : 'Minimize';
+
   /// Call record in a chat, see WumiiCallRecord.
   String get callRecordYou => _zh ? '你' : 'You';
   String callRecord(String who, bool? isVideo) => switch (isVideo) {
@@ -169,6 +300,9 @@ class ShudongStrings {
       _zh ? '讀取 Keep 檔案失敗' : 'Could not load this file';
   String get vipTitle => _zh ? '方案與升級' : 'Plan & upgrade';
   String vipCurrent(String plan) => _zh ? '目前方案：$plan' : 'Current plan: $plan';
+  String vipOffer(String name, String? daily, String keep) => _zh
+      ? '$name：${daily != null ? '每日流量 $daily、' : ''}Keep 容量 $keep'
+      : '$name: ${daily != null ? '$daily upload per day, ' : ''}$keep Keep storage';
   String vipDaily(String v) => _zh ? '每日流量 $v' : '$v upload per day';
   String vipKeep(String v) => _zh ? 'Keep 容量 $v' : '$v Keep storage';
   String vipUntil(String v) => _zh ? '有效到 $v' : 'Valid until $v';

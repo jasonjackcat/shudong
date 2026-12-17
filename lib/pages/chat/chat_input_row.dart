@@ -196,6 +196,23 @@ class ChatInputRow extends StatelessWidget {
                             contentPadding: const EdgeInsets.all(0),
                           ),
                         ),
+                        // Wumii: polls in groups.
+                        if (!controller.room.isDirectChat &&
+                            !WumiiKeep.isKeepRoom(controller.room))
+                          PopupMenuItem(
+                            value: AddPopupMenuActions.poll,
+                            child: ListTile(
+                              leading: CircleAvatar(
+                                backgroundColor:
+                                    theme.colorScheme.primaryContainer,
+                                foregroundColor:
+                                    theme.colorScheme.onPrimaryContainer,
+                                child: const Icon(Icons.poll_outlined),
+                              ),
+                              title: Text(L10n.of(context).startPoll),
+                              contentPadding: const EdgeInsets.all(0),
+                            ),
+                          ),
                       ],
                     ),
                   ),
@@ -444,12 +461,33 @@ class _SelectionActions extends StatelessWidget {
                 color: color,
                 onPressed: controller.saveToKeepAction,
               ),
+            if (controller.canPinSelectedEvents)
+              IconButton(
+                icon: Icon(
+                  controller.selectedEventIsPinned
+                      ? Icons.push_pin
+                      : Icons.push_pin_outlined,
+                ),
+                tooltip: controller.selectedEventIsPinned
+                    ? ShudongStrings.of(context).unpinMessage
+                    : ShudongStrings.of(context).pinMessage,
+                color: color,
+                onPressed: controller.pinEvent,
+              ),
             IconButton(
               icon: const Icon(Icons.copy_outlined),
               tooltip: l10n.copyToClipboard,
               color: color,
               onPressed: controller.copyEventsAction,
             ),
+            if (controller.selectedEvents.length == 1 &&
+                controller.selectedEvents.single.status.isSent)
+              IconButton(
+                icon: const Icon(Icons.flag_outlined),
+                tooltip: ShudongStrings.of(context).reportMessage,
+                color: color,
+                onPressed: controller.reportEventAction,
+              ),
             if (controller.canRedactSelectedEvents)
               IconButton(
                 icon: const Icon(Icons.delete_outlined),

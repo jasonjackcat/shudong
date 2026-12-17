@@ -122,7 +122,10 @@ class ChatView extends StatelessWidget {
                   // Wumii: edit / thread / copy / delete live in the bottom
                   // bar next to 轉傳 and 回覆 (easier to reach with a thumb).
                   if (controller.selectMode) ...[
-                    if (controller.selectedEvents.length == 1)
+                    // Wumii: 置頂 and 檢舉 are in the bottom bar; only saving
+                    // a file is left up here.
+                    if (controller.selectedEvents.length == 1 &&
+                        controller.canSaveSelectedEvent)
                       PopupMenuButton<_EventContextAction>(
                         useRootNavigator: true,
                         onSelected: (action) {
@@ -137,19 +140,6 @@ class ChatView extends StatelessWidget {
                           }
                         },
                         itemBuilder: (context) => [
-                          if (controller.canPinSelectedEvents)
-                            PopupMenuItem(
-                              onTap: controller.pinEvent,
-                              value: null,
-                              child: Row(
-                                mainAxisSize: .min,
-                                children: [
-                                  const Icon(Icons.push_pin_outlined),
-                                  const SizedBox(width: 12),
-                                  Text(L10n.of(context).pinMessage),
-                                ],
-                              ),
-                            ),
                           if (controller.canSaveSelectedEvent)
                             PopupMenuItem(
                               onTap: () =>
@@ -161,23 +151,6 @@ class ChatView extends StatelessWidget {
                                   const Icon(Icons.download_outlined),
                                   const SizedBox(width: 12),
                                   Text(L10n.of(context).downloadFile),
-                                ],
-                              ),
-                            ),
-                          // Wumii: no "訊息資訊" (technical details of the
-                          // message) for normal users.
-                          if (controller.selectedEvents.single.status.isSent)
-                            PopupMenuItem(
-                              value: _EventContextAction.report,
-                              child: Row(
-                                mainAxisSize: .min,
-                                children: [
-                                  const Icon(
-                                    Icons.shield_outlined,
-                                    color: Colors.red,
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Text(L10n.of(context).reportMessage),
                                 ],
                               ),
                             ),
@@ -320,20 +293,28 @@ class ChatView extends StatelessWidget {
                     top: false,
                     child: Stack(
                       children: <Widget>[
+                        // Wumii: no extra layers (Opacity, a blur of 0)
+                        // over the full-screen wallpaper; they made opening
+                        // a chat stutter.
                         if (accountConfig.wallpaperUrl != null)
-                          Opacity(
-                            opacity: accountConfig.wallpaperOpacity ?? 0.5,
-                            child: ImageFiltered(
-                              imageFilter: ui.ImageFilter.blur(
-                                sigmaX: accountConfig.wallpaperBlur ?? 0.0,
-                                sigmaY: accountConfig.wallpaperBlur ?? 0.0,
-                              ),
-                              child: WumiiWallpaper(
-                                uri: accountConfig.wallpaperUrl,
-                                height: MediaQuery.sizeOf(context).height,
-                                width: MediaQuery.sizeOf(context).width,
-                              ),
-                            ),
+                          Positioned.fill(
+                            child: (accountConfig.wallpaperBlur ?? 0) > 0
+                                ? ImageFiltered(
+                                    imageFilter: ui.ImageFilter.blur(
+                                      sigmaX: accountConfig.wallpaperBlur!,
+                                      sigmaY: accountConfig.wallpaperBlur!,
+                                    ),
+                                    child: WumiiWallpaper(
+                                      uri: accountConfig.wallpaperUrl,
+                                      opacity:
+                                          accountConfig.wallpaperOpacity ?? 0.5,
+                                    ),
+                                  )
+                                : WumiiWallpaper(
+                                    uri: accountConfig.wallpaperUrl,
+                                    opacity:
+                                        accountConfig.wallpaperOpacity ?? 0.5,
+                                  ),
                           ),
                         GestureDetector(
                           onTap: controller.clearSingleSelectedEvent,

@@ -11,8 +11,11 @@ import 'package:fluffychat/pages/chat_list/chat_list_item.dart';
 import 'package:fluffychat/pages/chat_list/dummy_chat_list_item.dart';
 import 'package:fluffychat/pages/chat_list/search_title.dart';
 import 'package:fluffychat/pages/chat_list/space_view.dart';
+import 'package:fluffychat/shudong/chat_theme.dart';
 import 'package:fluffychat/shudong/rebuild_on_font_load.dart';
+import 'package:fluffychat/shudong/shudong_strings.dart';
 import 'package:fluffychat/shudong/web_notifications.dart';
+import 'package:fluffychat/shudong/wumii_folders.dart';
 import 'package:fluffychat/utils/stream_extension.dart';
 import 'package:fluffychat/widgets/adaptive_dialogs/public_room_dialog.dart';
 import 'package:fluffychat/widgets/avatar.dart';
@@ -168,14 +171,53 @@ class ChatListViewBody extends StatelessWidget {
                                 horizontal: 4.0,
                               ),
                               child: Center(
-                                child: FilterChip(
-                                  selected: entry.key == controller.activeTag,
-                                  onSelected: (_) => controller.setActiveFilter(
-                                    ActiveFilter.tag,
+                                child: GestureDetector(
+                                  behavior: HitTestBehavior.opaque,
+                                  onLongPress: () => WumiiFolders.manage(
+                                    context,
+                                    client,
                                     entry.key,
                                   ),
-                                  label: Text(entry.key.replaceFirst('u.', '')),
+                                  child: FilterChip(
+                                    selected: entry.key == controller.activeTag,
+                                    onSelected: (_) =>
+                                        controller.setActiveFilter(
+                                          ActiveFilter.tag,
+                                          entry.key,
+                                        ),
+                                    label: Text(WumiiFolders.nameOf(entry.key)),
+                                  ),
                                 ),
+                              ),
+                            ),
+                          ),
+                          // Wumii: create a chat folder.
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 4.0,
+                            ),
+                            child: Center(
+                              child: ActionChip(
+                                avatar: const Icon(
+                                  Icons.create_new_folder_outlined,
+                                  size: 18,
+                                ),
+                                label: Text(
+                                  ShudongStrings.of(context).folderChip,
+                                ),
+                                tooltip: ShudongStrings.of(context).newFolder,
+                                onPressed: () async {
+                                  final tag = await WumiiFolders.create(
+                                    context,
+                                    client,
+                                  );
+                                  if (tag != null) {
+                                    controller.setActiveFilter(
+                                      ActiveFilter.tag,
+                                      tag,
+                                    );
+                                  }
+                                },
                               ),
                             ),
                           ),
@@ -259,6 +301,10 @@ class ChatListViewBody extends StatelessWidget {
                     );
                   },
                 ),
+              ),
+            if (client.prevBatch != null && rooms.isNotEmpty)
+              const SliverToBoxAdapter(
+                child: WumiiListFooter(characters: [5, 3, 6]),
               ),
           ],
         );

@@ -9,7 +9,7 @@ publish_to: none
 # Wumii version: bump it for every build handed to friends
 # (x.y.z: z = fixes, y = new features). The build number after + must
 # always increase, or Android refuses to install the update.
-version: 1.0.47+8023
+version: 1.0.54+8030
 
 environment:
   sdk: ">=3.11.1 <4.0.0"
@@ -92,6 +92,7 @@ dependencies:
   slugify: ^2.0.0
   sqflite_common_ffi: ^2.4.5
   synchronized: ^3.5.0
+  timezone: ^0.11.0
   unifiedpush: ^6.2.0
   unifiedpush_ui: ^0.2.0
   universal_html: ^2.3.0
@@ -120,6 +121,7 @@ flutter:
     - assets/
     - assets/logo/mini/
     - assets/themes/
+    - assets/themes/chars/
     - assets/sounds/
     - assets/vodozemac/0.10.0/
     - PRIVACY.md

@@ -52,6 +52,10 @@ class WumiiUsage {
       return '${(bytes / 1024).toStringAsFixed(0)} KB';
     }
     final mb = bytes / (1024 * 1024);
+    if (mb >= 1024) {
+      final gb = mb / 1024;
+      return '${gb.toStringAsFixed(gb == gb.roundToDouble() ? 0 : 1)} GB';
+    }
     return '${mb.toStringAsFixed(mb < 10 ? 1 : 0)} MB';
   }
 }

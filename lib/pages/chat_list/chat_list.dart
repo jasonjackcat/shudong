@@ -646,6 +646,31 @@ class ChatListController extends State<ChatList>
               ),
             ),
         ],
+        // Wumii: folders are in the first menu, not under "more".
+        if (activeTag == null)
+          PopupMenuItem(
+            value: ChatContextAction.addTag,
+            child: Row(
+              mainAxisSize: .min,
+              children: [
+                Icon(Icons.bookmark_add_outlined),
+                const SizedBox(width: 12),
+                Text(L10n.of(context).addTag),
+              ],
+            ),
+          )
+        else
+          PopupMenuItem(
+            value: ChatContextAction.removeTag,
+            child: Row(
+              mainAxisSize: .min,
+              children: [
+                Icon(Icons.bookmark_remove_outlined),
+                const SizedBox(width: 12),
+                Text(L10n.of(context).removeTag),
+              ],
+            ),
+          ),
         PopupMenuItem(
           value: ChatContextAction.leave,
           child: Row(
@@ -724,30 +749,6 @@ class ChatListController extends State<ChatList>
                         ? L10n.of(context).unsetLowPriority
                         : L10n.of(context).setLowPriority,
                   ),
-                ],
-              ),
-            ),
-          if (activeTag == null)
-            PopupMenuItem(
-              value: ChatContextAction.addTag,
-              child: Row(
-                mainAxisSize: .min,
-                children: [
-                  Icon(Icons.bookmark_add_outlined),
-                  const SizedBox(width: 12),
-                  Text(L10n.of(context).addTag),
-                ],
-              ),
-            )
-          else
-            PopupMenuItem(
-              value: ChatContextAction.removeTag,
-              child: Row(
-                mainAxisSize: .min,
-                children: [
-                  Icon(Icons.bookmark_remove_outlined),
-                  const SizedBox(width: 12),
-                  Text(L10n.of(context).removeTag),
                 ],
               ),
             ),

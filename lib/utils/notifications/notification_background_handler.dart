@@ -11,6 +11,7 @@ import 'package:collection/collection.dart';
 import 'package:fluffychat/config/app_config.dart';
 import 'package:fluffychat/config/setting_keys.dart';
 import 'package:fluffychat/l10n/l10n.dart';
+import 'package:fluffychat/shudong/wumii_calendar_page.dart';
 import 'package:fluffychat/utils/client_manager.dart';
 import 'package:fluffychat/utils/notifications/push_helper.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -117,6 +118,7 @@ Future<void> notificationTap(
     'Notification action handler started',
     notificationResponse.notificationResponseType.name,
   );
+  if (wumiiCalendarHandleTap(notificationResponse.payload, router)) return;
   final payload = FluffyChatPushPayload.fromString(
     notificationResponse.payload ?? '',
   );

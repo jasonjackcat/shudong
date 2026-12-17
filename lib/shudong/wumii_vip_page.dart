@@ -261,6 +261,20 @@ class _WumiiVipPageState extends State<WumiiVipPage> {
                 const SizedBox(height: 16),
                 Text(s.vipWhat, style: theme.textTheme.titleMedium),
                 const SizedBox(height: 8),
+                for (final o in plan?.offers ?? const [])
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Text(
+                      s.vipOffer(
+                        o.name,
+                        o.dailyLimit == null
+                            ? null
+                            : WumiiUsage.formatBytes(o.dailyLimit!),
+                        WumiiUsage.formatBytes(o.keepLimit),
+                      ),
+                      style: theme.textTheme.titleSmall,
+                    ),
+                  ),
                 Text(s.vipWhatBody),
                 const SizedBox(height: 24),
                 if (!WumiiBilling.supported)
@@ -295,13 +309,15 @@ class _WumiiVipPageState extends State<WumiiVipPage> {
                     child: Text(s.vipRestore),
                   ),
                 ],
-                const SizedBox(height: 16),
-                Text(
-                  s.vipFinePrint,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.outline,
+                if (WumiiBilling.supported && _billingOn) ...[
+                  const SizedBox(height: 16),
+                  Text(
+                    s.vipFinePrint,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.outline,
+                    ),
                   ),
-                ),
+                ],
               ],
             ),
     );

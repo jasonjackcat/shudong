@@ -31,6 +31,22 @@ abstract class WumiiChatThemes {
     return 'assets/themes/wumii_${uri.path}_${brightness.name}.webp';
   }
 
+  static String _nameOf(Uri? uri) =>
+      uri != null && uri.scheme == _scheme && _names.contains(uri.path)
+      ? uri.path
+      : 'starry';
+
+  /// Corner glow colors of the list pages for a theme.
+  static List<Color> glowColorsFor(Uri? uri) => switch (_nameOf(uri)) {
+    'round' => const [Color(0xFF7FD9A8), Color(0xFFFF9FC0), Color(0xFFFFD57A)],
+    'bubble' => const [Color(0xFFB59CFF), Color(0xFFFFD86B), Color(0xFF8FD3FF)],
+    _ => const [Color(0xFF62D8FF), Color(0xFF9A7CFF), Color(0xFFE27DF3)],
+  };
+
+  /// Which set of characters a theme uses on the list pages.
+  static String characterSetFor(Uri? uri) =>
+      _nameOf(uri) == 'round' ? 'round' : 'bubble';
+
   static String thumbnailFor(Uri theme, Brightness brightness) =>
       'assets/themes/wumii_${theme.path}_${brightness.name}_thumb.webp';
 
@@ -203,11 +219,6 @@ class WumiiAppBackground extends StatelessWidget {
 
   const WumiiAppBackground({super.key, required this.child});
 
-  /// How strongly the picture shows over the plain background color. The
-  /// same as the default wallpaper strength in a chat, so text stays easy
-  /// to read.
-  static const double _strength = 0.5;
-
   @override
   Widget build(BuildContext context) {
     final client = Matrix.of(context).client;
@@ -223,29 +234,155 @@ class WumiiAppBackground extends StatelessWidget {
       ),
       builder: (context, _) {
         final theme = Theme.of(context);
-        final asset =
-            WumiiChatThemes.assetFor(
-              client.applicationAccountConfig.wallpaperUrl,
-              theme.brightness,
-            ) ??
-            WumiiChatThemes.assetFor(WumiiChatThemes.starry, theme.brightness)!;
+        // Lists and settings have lots of text, so no pictures here: only a
+        // soft glow in the corners in the colors of the chosen theme. The
+        // characters sit below the end of each list (WumiiListFooter).
         return Stack(
           fit: StackFit.expand,
           children: [
             ColoredBox(
               color: theme.colorScheme.surface,
-              child: Image.asset(
-                asset,
-                fit: BoxFit.cover,
-                opacity: const AlwaysStoppedAnimation(_strength),
-                gaplessPlayback: true,
-                excludeFromSemantics: true,
+              child: CustomPaint(
+                painter: _WumiiGlowPainter(
+                  colors: WumiiChatThemes.glowColorsFor(
+                    client.applicationAccountConfig.wallpaperUrl,
+                  ),
+                  dark: theme.brightness == Brightness.dark,
+                ),
               ),
             ),
             child,
           ],
         );
       },
+    );
+  }
+}
+
+class _WumiiGlowPainter extends CustomPainter {
+  final List<Color> colors;
+  final bool dark;
+
+  const _WumiiGlowPainter({required this.colors, required this.dark});
+
+  void _glow(Canvas canvas, Offset center, double radius, Color color) {
+    final rect = Rect.fromCircle(center: center, radius: radius);
+    canvas.drawRect(
+      rect,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [color, color.withValues(alpha: 0)],
+        ).createShader(rect),
+    );
+  }
+
+  void _sparkle(Canvas canvas, Offset c, double r, Color color) {
+    final path = Path()
+      ..moveTo(c.dx, c.dy - r)
+      ..quadraticBezierTo(c.dx, c.dy, c.dx + r, c.dy)
+      ..quadraticBezierTo(c.dx, c.dy, c.dx, c.dy + r)
+      ..quadraticBezierTo(c.dx, c.dy, c.dx - r, c.dy)
+      ..quadraticBezierTo(c.dx, c.dy, c.dx, c.dy - r)
+      ..close();
+    canvas.drawPath(path, Paint()..color = color);
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final a = dark ? 0.20 : 0.24;
+    _glow(
+      canvas,
+      Offset(w * 1.02, -h * 0.02),
+      w * 0.85,
+      colors[0].withValues(alpha: a),
+    );
+    _glow(
+      canvas,
+      Offset(-w * 0.08, h * 0.96),
+      w * 0.9,
+      colors[1].withValues(alpha: a),
+    );
+    _glow(
+      canvas,
+      Offset(w * 1.05, h * 0.82),
+      w * 0.55,
+      colors[2].withValues(alpha: a * 0.7),
+    );
+    // A few small sparkles, only near the edges.
+    final s = dark ? 0.45 : 0.55;
+    _sparkle(
+      canvas,
+      Offset(w * 0.93, h * 0.135),
+      5,
+      colors[0].withValues(alpha: s),
+    );
+    _sparkle(
+      canvas,
+      Offset(w * 0.975, h * 0.30),
+      3.5,
+      colors[2].withValues(alpha: s),
+    );
+    _sparkle(
+      canvas,
+      Offset(w * 0.03, h * 0.62),
+      4,
+      colors[1].withValues(alpha: s),
+    );
+    _sparkle(
+      canvas,
+      Offset(w * 0.025, h * 0.40),
+      3,
+      colors[0].withValues(alpha: s),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_WumiiGlowPainter old) =>
+      old.dark != dark || old.colors != colors;
+}
+
+/// The theme's characters, shown under the last item of a list (friends,
+/// chats, settings) so they never sit behind text.
+class WumiiListFooter extends StatelessWidget {
+  /// Which three characters to show (1 to 6).
+  final List<int> characters;
+
+  const WumiiListFooter({super.key, required this.characters});
+
+  @override
+  Widget build(BuildContext context) {
+    final client = Matrix.of(context).client;
+    final set = WumiiChatThemes.characterSetFor(
+      client.applicationAccountConfig.wallpaperUrl,
+    );
+    return IgnorePointer(
+      child: ExcludeSemantics(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 28, 16, 20),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              for (var i = 0; i < characters.length; i++)
+                Padding(
+                  padding: EdgeInsets.only(
+                    left: i == 0 ? 0 : 6,
+                    bottom: i == 1 ? 14 : 0,
+                  ),
+                  child: Image.asset(
+                    'assets/themes/chars/${set}_${characters[i]}.webp',
+                    width: i == 1 ? 76 : 64,
+                    height: i == 1 ? 76 : 64,
+                    fit: BoxFit.contain,
+                    gaplessPlayback: true,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -257,12 +394,16 @@ class WumiiWallpaper extends StatelessWidget {
   final double? height;
   final bool isThumbnail;
 
+  /// How strongly the picture shows (1 = fully).
+  final double opacity;
+
   const WumiiWallpaper({
     super.key,
     required this.uri,
     this.width,
     this.height,
     this.isThumbnail = false,
+    this.opacity = 1,
   });
 
   @override
@@ -274,8 +415,21 @@ class WumiiWallpaper extends StatelessWidget {
         fit: BoxFit.cover,
         width: width,
         height: height,
+        // Painted with the picture itself: no extra layer.
+        opacity: opacity < 1 ? AlwaysStoppedAnimation(opacity) : null,
         gaplessPlayback: true,
         excludeFromSemantics: true,
+      );
+    }
+    if (opacity < 1) {
+      return Opacity(
+        opacity: opacity,
+        child: WumiiWallpaper(
+          uri: uri,
+          width: width,
+          height: height,
+          isThumbnail: isThumbnail,
+        ),
       );
     }
     return MxcImage(

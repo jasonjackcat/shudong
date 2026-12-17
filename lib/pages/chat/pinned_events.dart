@@ -8,6 +8,7 @@ import 'dart:async';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/pages/chat/chat.dart';
 import 'package:fluffychat/pages/chat/chat_app_bar_list_tile.dart';
+import 'package:fluffychat/shudong/shudong_strings.dart';
 import 'package:fluffychat/utils/matrix_sdk_extensions/matrix_locals.dart';
 import 'package:fluffychat/widgets/adaptive_dialogs/show_modal_action_popup.dart';
 import 'package:fluffychat/widgets/future_loading_dialog.dart';
@@ -37,7 +38,7 @@ class PinnedEvents extends StatelessWidget {
         ? events.single?.eventId
         : await showModalActionPopup<String>(
             context: context,
-            title: l10n.pin,
+            title: ShudongStrings.of(context).pinnedMessages,
             cancelLabel: l10n.cancel,
             actions: events
                 .whereType<Event>()
@@ -100,7 +101,7 @@ class PinnedEvents extends StatelessWidget {
             iconSize: 18,
             color: theme.colorScheme.onSurfaceVariant,
             icon: const Icon(Icons.push_pin),
-            tooltip: L10n.of(context).unpin,
+            tooltip: ShudongStrings.of(context).unpinMessage,
             onPressed: controller.room.canSendEvent(EventTypes.RoomPinnedEvents)
                 ? () => controller.unpinEvent(pinnedEventIds.last)
                 : null,

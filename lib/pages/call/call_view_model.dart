@@ -473,6 +473,14 @@ class CallViewModel extends ValueNotifier<CallViewModelState> {
     }
   }
 
+  /// Wumii: loudspeaker on/off from the voice call screen.
+  bool get speakerOn => lk.AudioManager.instance.isSpeakerOutputPreferred;
+
+  Future<void> toggleSpeaker() async {
+    await lk.AudioManager.instance.setSpeakerOutputPreferred(!speakerOn);
+    notifyListeners();
+  }
+
   Future<void> close(BuildContext context) async {
     _playLeaveSound();
     final liveKitRoom = value.room;

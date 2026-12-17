@@ -15,6 +15,7 @@ import 'package:fluffychat/config/app_config.dart';
 import 'package:fluffychat/config/setting_keys.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/main.dart';
+import 'package:fluffychat/shudong/wumii_calendar.dart';
 import 'package:fluffychat/utils/notifications/fcm.dart';
 import 'package:fluffychat/utils/notifications/notification_background_handler.dart';
 import 'package:fluffychat/utils/notifications/push_helper.dart';
@@ -109,6 +110,9 @@ class BackgroundPush {
         onDidReceiveBackgroundNotificationResponse: notificationTapBackground,
       );
       Logs().v('Flutter Local Notifications initialized');
+      for (final client in clients) {
+        WumiiCalendar.attach(client);
+      }
       firebase.setListeners(
         onMessage: (message) => pushHelper(
           PushNotification.fromJson(

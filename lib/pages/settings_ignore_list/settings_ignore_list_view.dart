@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:fluffychat/l10n/l10n.dart';
+import 'package:fluffychat/shudong/wumii_block.dart';
 import 'package:fluffychat/widgets/future_loading_dialog.dart';
 import 'package:fluffychat/widgets/layouts/max_width_body.dart';
 import 'package:material_ui/material_ui.dart';
@@ -84,8 +85,10 @@ class SettingsIgnoreListView extends StatelessWidget {
                         icon: const Icon(Icons.delete_outlined),
                         onPressed: () => showFutureLoadingDialog(
                           context: context,
-                          future: () =>
-                              client.unignoreUser(client.ignoredUsers[i]),
+                          future: () => WumiiBlock.unblock(
+                            client,
+                            client.ignoredUsers[i],
+                          ),
                         ),
                       ),
                     ),

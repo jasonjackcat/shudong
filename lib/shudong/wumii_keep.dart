@@ -454,6 +454,9 @@ class WumiiPlan {
   final int keepLimit;
   final int? dailyLimit;
 
+  /// Plans the app sells (from the server, so numbers follow wumii-plans.json).
+  final List<({String name, int keepLimit, int? dailyLimit})> offers;
+
   const WumiiPlan({
     required this.plan,
     required this.planName,
@@ -461,6 +464,7 @@ class WumiiPlan {
     required this.keepUsed,
     required this.keepLimit,
     required this.dailyLimit,
+    this.offers = const [],
   });
 
   /// Null when the server has no plans module (older server) or fails.
@@ -479,6 +483,15 @@ class WumiiPlan {
         keepUsed: (j['keep_used'] as num?)?.toInt() ?? 0,
         keepLimit: (j['keep_limit'] as num?)?.toInt() ?? 0,
         dailyLimit: (j['daily_limit'] as num?)?.toInt(),
+        offers: [
+          for (final o in (j['offers'] as List? ?? const []))
+            if (o is Map)
+              (
+                name: o['name'] as String? ?? o['id'] as String? ?? '',
+                keepLimit: (o['keep_bytes'] as num?)?.toInt() ?? 0,
+                dailyLimit: (o['daily_bytes'] as num?)?.toInt(),
+              ),
+        ],
       );
     } catch (e) {
       Logs().w('Could not load Wumii plan', e);

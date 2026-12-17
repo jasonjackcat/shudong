@@ -3,6 +3,8 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show CupertinoPageTransitionsBuilder;
 import 'package:fluffychat/config/app_config.dart';
 import 'package:fluffychat/config/setting_keys.dart';
 import 'package:flutter/services.dart';
@@ -84,14 +86,17 @@ abstract class FluffyThemes {
       // Wumii: pages are see-through so the starry background
       // (WumiiAppBackground) shows on every screen.
       scaffoldBackgroundColor: Colors.transparent,
-      // The zoom transition fades pages, so two see-through pages never
-      // show on top of each other for long (a sliding transition would).
+      // Wumii: every page paints its own background
+      // (AppRoutes.defaultPageBuilder), so pages can slide in cleanly
+      // without the page underneath showing through.
       pageTransitionsTheme: PageTransitionsTheme(
         builders: {
-          for (final platform in TargetPlatform.values)
-            platform: ZoomPageTransitionsBuilder(
-              backgroundColor: Colors.transparent,
-            ),
+          TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
+          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.linux: FadeForwardsPageTransitionsBuilder(),
+          TargetPlatform.windows: FadeForwardsPageTransitionsBuilder(),
+          TargetPlatform.fuchsia: FadeForwardsPageTransitionsBuilder(),
         },
       ),
       dividerColor: dividerColor,

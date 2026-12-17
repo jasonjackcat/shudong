@@ -33,6 +33,7 @@ import 'package:fluffychat/pages/settings_password/settings_password.dart';
 import 'package:fluffychat/pages/settings_security/settings_security.dart';
 import 'package:fluffychat/pages/settings_style/settings_style.dart';
 import 'package:fluffychat/pages/sign_in/sign_in_page.dart';
+import 'package:fluffychat/shudong/chat_theme.dart';
 import 'package:fluffychat/shudong/friends_page.dart';
 import 'package:fluffychat/shudong/shudong_home.dart';
 import 'package:fluffychat/widgets/config_viewer.dart';
@@ -556,7 +557,9 @@ abstract class AppRoutes {
         : MaterialPage(
             key: state.pageKey,
             restorationId: state.pageKey.value,
-            child: child,
+            // Wumii: an opaque background on every page, so the page
+            // underneath never shows through during the transition.
+            child: WumiiAppBackground(child: child),
           );
   }
 }
