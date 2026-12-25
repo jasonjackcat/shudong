@@ -151,6 +151,14 @@
             </intent-filter>
         </activity>
 
+        <!-- Wumii: the plugin marks its incoming-call screen noHistory, so it
+             is closed as soon as it stops (e.g. while the user unlocks the
+             phone) and the call screen is gone after unlocking. Keep it. -->
+        <activity
+          android:name="com.hiennv.flutter_callkit_incoming.CallkitIncomingActivity"
+          android:noHistory="false"
+          tools:replace="android:noHistory" />
+
         <service android:name=".FcmPushService"
           android:exported="false">
           <intent-filter>
@@ -203,6 +211,13 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+
+        <!-- Wumii: Impeller's OpenGL ES backend crashed (SIGSEGV on the raster
+             thread) when the screen was hidden, e.g. unlocking during an
+             incoming call on a Galaxy S20 FE. Use the Skia renderer instead. -->
+        <meta-data
+            android:name="io.flutter.embedding.android.EnableImpeller"
+            android:value="false" />
 
         <!-- Enables configuration via MDM -->
         <meta-data android:name="android.content.APP_RESTRICTIONS"

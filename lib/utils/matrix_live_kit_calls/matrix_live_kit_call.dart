@@ -356,6 +356,27 @@ extension MatrixRtcRoomExtension on Room {
       {},
     );
   }
+
+  /// Wumii: asks the server to remove our call membership by itself
+  /// [delay] after the last [DelayedEventAction.restart] (MSC4140). If the
+  /// app is killed during a call, the other side otherwise kept seeing us
+  /// "in the call" for hours and opening the chat joined an empty call.
+  /// Returns the delay id, or null if the server does not support it.
+  Future<String?> scheduleMatrixRtcLeave(Duration delay) async {
+    try {
+      await client.ensureNotSoftLoggedOut();
+      return await client.setRoomStateWithKeyWithDelay(
+        id,
+        MatrixRtcCallMember.eventType,
+        _ownMatrixRtcMembershipStateKey,
+        delay.inMilliseconds,
+        {},
+      );
+    } catch (e) {
+      Logs().w('Delayed call leave is not available', e);
+      return null;
+    }
+  }
 }
 
 class MatrixRtcCredentials {

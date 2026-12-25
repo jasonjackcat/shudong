@@ -296,6 +296,7 @@ class ShudongStrings {
   String get keepTooLarge =>
       _zh ? '檔案太大，Keep 單一檔案最大 50 MB' : 'File too large (max 50 MB)';
   String get keepSaveFailed => _zh ? '存到 Keep 失敗' : 'Could not save to Keep';
+  String get callNoAnswer => _zh ? '對方沒有接聽' : 'No answer';
   String get keepFileFailed =>
       _zh ? '讀取 Keep 檔案失敗' : 'Could not load this file';
   String get vipTitle => _zh ? '方案與升級' : 'Plan & upgrade';

@@ -16,6 +16,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Environment
+import android.os.PowerManager
 import android.provider.MediaStore
 import android.provider.OpenableColumns
 import android.telecom.CallAudioState
@@ -145,7 +146,7 @@ class MainActivity : FlutterFragmentActivity() {
             engine = eng
             registerDownloadsChannel(eng, context.applicationContext)
             registerCrashChannel(eng, context.applicationContext)
-            registerCallAudioChannel(eng)
+            registerCallAudioChannel(eng, context.applicationContext)
             installCrashCatcher(context.applicationContext)
             return eng
         }
@@ -156,9 +157,43 @@ class MainActivity : FlutterFragmentActivity() {
         // that the call screen asked for, so the person who answered heard
         // the other side much quieter than the caller did. The plugin's own
         // "setAudioRoute" does nothing on Android, so route it here.
-        private fun registerCallAudioChannel(eng: FlutterEngine) {
+        // Wumii: turns the screen off while the phone is held at the ear
+        // during a voice call on the earpiece, so the cheek cannot press
+        // buttons (like a normal phone call).
+        private var proximityLock: PowerManager.WakeLock? = null
+
+        private fun setProximityScreenOff(context: Context, on: Boolean) {
+            if (on) {
+                if (proximityLock?.isHeld == true) return
+                val pm = context.getSystemService(Context.POWER_SERVICE) as PowerManager
+                if (!pm.isWakeLockLevelSupported(PowerManager.PROXIMITY_SCREEN_OFF_WAKE_LOCK)) return
+                proximityLock = pm.newWakeLock(
+                    PowerManager.PROXIMITY_SCREEN_OFF_WAKE_LOCK, "wumii:call_proximity"
+                ).apply {
+                    setReferenceCounted(false)
+                    // Safety net in case the call screen never turns it off.
+                    acquire(4 * 60 * 60 * 1000L)
+                }
+            } else {
+                proximityLock?.let {
+                    if (it.isHeld) it.release(PowerManager.RELEASE_FLAG_WAIT_FOR_NO_PROXIMITY)
+                }
+                proximityLock = null
+            }
+        }
+
+        private fun registerCallAudioChannel(eng: FlutterEngine, context: Context) {
             MethodChannel(eng.dartExecutor.binaryMessenger, "com.jasonjackcat.wumii/call_audio")
                 .setMethodCallHandler { call, result ->
+                    if (call.method == "setProximityScreenOff") {
+                        try {
+                            setProximityScreenOff(context, call.argument<Boolean>("on") ?: false)
+                            result.success(true)
+                        } catch (e: Exception) {
+                            result.success(false)
+                        }
+                        return@setMethodCallHandler
+                    }
                     if (call.method != "setSpeaker" || Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
                         result.notImplemented()
                         return@setMethodCallHandler

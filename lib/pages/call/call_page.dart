@@ -13,11 +13,13 @@ import 'package:fluffychat/pages/call/call_tile.dart';
 import 'package:fluffychat/pages/call/call_view_model.dart';
 import 'package:fluffychat/pages/call/start_time.dart';
 import 'package:fluffychat/pages/call/utils/get_call_tiles.dart';
+import 'package:fluffychat/shudong/shudong_strings.dart';
 import 'package:fluffychat/shudong/wumii_voice_call_view.dart';
 import 'package:fluffychat/utils/localized_exception_extension.dart';
 import 'package:fluffychat/utils/matrix_live_kit_calls/matrix_live_kit_call.dart';
 import 'package:fluffychat/utils/platform_infos.dart';
 import 'package:fluffychat/widgets/avatar.dart';
+import 'package:fluffychat/widgets/fluffy_chat_app.dart';
 import 'package:fluffychat/widgets/future_loading_dialog.dart';
 import 'package:fluffychat/widgets/matrix.dart';
 import 'package:fluffychat/widgets/view_model_builder.dart';
@@ -38,8 +40,16 @@ class CallPage extends StatelessWidget {
       create: () => CallViewModel(room: room),
       builder: (context, viewModel, _) {
         if (viewModel.takeAutoHangUp()) {
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (context.mounted) viewModel.close(context);
+          WidgetsBinding.instance.addPostFrameCallback((_) async {
+            if (!context.mounted) return;
+            // Wumii: show "no answer" over the app after the call screen is
+            // gone (a snack bar went with the call screen, or into a page's
+            // own messenger where nobody saw it).
+            final noAnswer = viewModel.noAnswer
+                ? ShudongStrings.of(context).callNoAnswer
+                : null;
+            await viewModel.close(context);
+            if (noAnswer != null) _showCallToast(noAnswer);
           });
         }
         final liveKitRoom = viewModel.value.room;
@@ -553,4 +563,36 @@ class CallPage extends StatelessWidget {
       },
     );
   }
+}
+
+/// Wumii: a short message at the bottom of the app, shown on the app's main
+/// navigator so it stays after the call screen is closed.
+void _showCallToast(String text) {
+  final overlay =
+      FluffyChatApp.router.routerDelegate.navigatorKey.currentState?.overlay;
+  if (overlay == null) return;
+  final entry = OverlayEntry(
+    builder: (context) => Positioned(
+      left: 24,
+      right: 24,
+      bottom: 96,
+      child: IgnorePointer(
+        child: Center(
+          child: Material(
+            color: Colors.black87,
+            borderRadius: BorderRadius.circular(24),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              child: Text(
+                text,
+                style: const TextStyle(color: Colors.white, fontSize: 15),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+  overlay.insert(entry);
+  Future.delayed(const Duration(seconds: 3), entry.remove);
 }

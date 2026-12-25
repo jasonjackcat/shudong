@@ -55,6 +55,9 @@ class CallViewModel extends ValueNotifier<CallViewModelState> {
   /// Wumii: set once the other person of a one-to-one call has hung up, so
   /// the call screen can end the call here too.
   bool _otherSideHungUp = false;
+
+  /// Wumii: the call ended because nobody answered.
+  bool noAnswer = false;
   bool _autoHangUpTaken = false;
   String? callKitId;
 
@@ -221,9 +224,8 @@ class CallViewModel extends ValueNotifier<CallViewModelState> {
         defaultScreenShareCaptureOptions: lk.ScreenShareCaptureOptions(
           useiOSBroadcastExtension: PlatformInfos.isIOS,
         ),
-        defaultAudioOutputOptions: lk.AudioOutputOptions(
-          speakerOn: PlatformInfos.isMobile,
-        ),
+        // Wumii: no speakerOn here. LiveKit applies it on connect and it
+        // overrode the earpiece chosen for voice calls in connect().
         // Wumii: one-to-one calls, mostly on mobile data. The default sends
         // three copies of the camera (180p + 360p + 720p, about 2.3 Mbps),
         // which clogs the upload, so video stutters and the voice lags
@@ -381,13 +383,15 @@ class CallViewModel extends ValueNotifier<CallViewModelState> {
           room.getActiveMatrixRtcMembers().firstOrNull?.callIntent ??
           (value.localVideoTrack?.muted == false ? .video : .voice);
       if (PlatformInfos.isMobile) {
-        // Wumii: voice calls use the loudspeaker too. The earpiece was
-        // chosen for voice calls, but Wumii does not turn the screen off
-        // when the phone is at the ear, so people hold it in front of them
-        // and heard nothing (and phones or tablets without an earpiece stay
-        // silent). Wired and Bluetooth headsets still come first, and the
-        // earpiece can still be picked in the call menu.
-        await lk.AudioManager.instance.setSpeakerOutputPreferred(true);
+        // Wumii: voice calls start on the earpiece like a normal phone call
+        // (both for the caller and for the person who answers), video calls
+        // on the loudspeaker. The screen turns off at the ear, and the
+        // speaker button switches to the loudspeaker. Wired and Bluetooth
+        // headsets still come first.
+        await lk.AudioManager.instance.setSpeakerOutputPreferred(
+          intent == .video,
+        );
+        _updateProximity();
       }
 
       timeline = await room.getTimeline(onInsert: _onNewTimelineEvent);
@@ -439,17 +443,25 @@ class CallViewModel extends ValueNotifier<CallViewModelState> {
           intent: intent,
         );
       });
+      _keepDelayedLeave(intent);
       startTime = DateTime.now();
 
       if (PlatformInfos.isMobile) {
-        final activeCalls = await FlutterCallkitIncoming.activeCalls();
-        callKitId = activeCalls
-            .firstWhereOrNull(
+        // Wumii: a call left over from a crash can still be in this list
+        // for the same room, and picking it meant the speaker could not be
+        // switched on for the call that was really answered. Take the
+        // newest one, preferring a call that was answered.
+        final roomCalls = (await FlutterCallkitIncoming.activeCalls())
+            .where(
               (call) =>
                   call.extra?['roomId'] == room.id &&
                   call.extra?['clientName'] == room.client.clientName,
             )
-            ?.id;
+            .toList();
+        callKitId =
+            (roomCalls.lastWhereOrNull((call) => call.isAccepted) ??
+                    roomCalls.lastOrNull)
+                ?.id;
         if (callKitId == null) {
           final params = await buildFluffyChatCallKitParams(
             room,
@@ -462,6 +474,21 @@ class CallViewModel extends ValueNotifier<CallViewModelState> {
       if (playWaitingSound) {
         waitForOtherSide = true;
         _playWaitingSound();
+        // Wumii: the other phone stops ringing after the ring's lifetime
+        // (30 s), but the caller kept "calling" forever. Give up a little
+        // after that, like a normal phone.
+        Future.delayed(
+          RtcNotificationContent.defaultLifetime + const Duration(seconds: 5),
+          () {
+            if (!waitForOtherSide || value.room == null || _otherSideHungUp) {
+              return;
+            }
+            Logs().i('Nobody answered, ending the call');
+            noAnswer = true;
+            _otherSideHungUp = true;
+            notifyListeners();
+          },
+        );
       } else {
         final callKitId = this.callKitId;
         if (callKitId != null) {
@@ -491,7 +518,24 @@ class CallViewModel extends ValueNotifier<CallViewModelState> {
     final on = !speakerOn;
     await lk.AudioManager.instance.setSpeakerOutputPreferred(on);
     await _setTelecomSpeaker(on);
+    _updateProximity();
     notifyListeners();
+  }
+
+  bool _proximityOn = false;
+
+  /// Wumii: screen off at the ear while a voice call is on the earpiece.
+  void _updateProximity({bool callEnded = false}) {
+    if (!PlatformInfos.isAndroid) return;
+    final cameraOn =
+        value.room?.localParticipant?.isCameraEnabled() ??
+        (value.localVideoTrack?.muted == false);
+    final on = !callEnded && !speakerOn && !cameraOn;
+    if (on == _proximityOn) return;
+    _proximityOn = on;
+    _callAudioChannel
+        .invokeMethod('setProximityScreenOff', {'on': on})
+        .catchError((_) => null);
   }
 
   static const _callAudioChannel = MethodChannel(
@@ -528,6 +572,60 @@ class CallViewModel extends ValueNotifier<CallViewModelState> {
     } catch (e, s) {
       Logs().w('Unable to set the call audio route', e, s);
     }
+  }
+
+  /// Wumii: the server removes our call membership by itself if we stop
+  /// confirming that we are still here (the app was killed, the phone lost
+  /// its connection). Otherwise the other side kept seeing us in the call
+  /// for hours, and opening the chat joined an empty call.
+  static const _delayedLeaveAfter = Duration(seconds: 20);
+  static const _delayedLeaveRestartEvery = Duration(seconds: 6);
+  Timer? _delayedLeaveTimer;
+  String? _delayedLeaveId;
+  List<MatrixRtcFocusPreferred>? _ownFoci;
+
+  Future<void> _keepDelayedLeave(MatrixRtcCallIntent intent) async {
+    _delayedLeaveTimer?.cancel();
+    _delayedLeaveId = await room.scheduleMatrixRtcLeave(_delayedLeaveAfter);
+    if (_delayedLeaveId == null) return; // Server does not support it.
+    var busy = false;
+    _delayedLeaveTimer = Timer.periodic(_delayedLeaveRestartEvery, (_) async {
+      if (busy || value.room == null) return;
+      busy = true;
+      try {
+        final own = room.ownMatrixRtcMembership;
+        if (own != null) _ownFoci = own.fociPreferred;
+        final id = _delayedLeaveId;
+        if (id == null) return;
+        try {
+          await room.client.ensureNotSoftLoggedOut();
+          await room.client.manageDelayedEvent(id, DelayedEventAction.restart);
+        } catch (e) {
+          // The leave was already sent (e.g. the connection was gone for a
+          // while): join the call again and schedule a new one.
+          Logs().w('Restarting the delayed call leave failed', e);
+          final foci = _ownFoci;
+          if (value.room == null || foci == null) return;
+          await room.setMatrixRtcMembershipState(foci, intent: intent);
+          _delayedLeaveId = await room.scheduleMatrixRtcLeave(
+            _delayedLeaveAfter,
+          );
+        }
+      } finally {
+        busy = false;
+      }
+    });
+  }
+
+  void _stopDelayedLeave() {
+    _delayedLeaveTimer?.cancel();
+    _delayedLeaveTimer = null;
+    final id = _delayedLeaveId;
+    _delayedLeaveId = null;
+    if (id == null) return;
+    room.client
+        .manageDelayedEvent(id, DelayedEventAction.send)
+        .catchError((_) {});
   }
 
   /// Wumii: in a one-to-one call, end the call when the other person hung
@@ -567,6 +665,7 @@ class CallViewModel extends ValueNotifier<CallViewModelState> {
           }
           await liveKitRoom.dispose();
           value.room = null;
+          _stopDelayedLeave();
           if (room.ownMatrixRtcMembership != null) {
             await room.leaveMatrixRtcCall();
           }
@@ -579,7 +678,18 @@ class CallViewModel extends ValueNotifier<CallViewModelState> {
   }
 
   @override
+  void notifyListeners() {
+    if (!_disposed) _updateProximity();
+    super.notifyListeners();
+  }
+
+  bool _disposed = false;
+
+  @override
   void dispose() {
+    _disposed = true;
+    _updateProximity(callEnded: true);
+    _stopDelayedLeave();
     _onCallEncryptionKeysSub?.cancel();
     _onCallMembersChanged?.cancel();
     _resendCallMemberState?.cancel();

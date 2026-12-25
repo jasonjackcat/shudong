@@ -108,7 +108,7 @@ class ChatListController extends State<ChatList>
   Future<void> _onCallEvent(CallEvent? event) async {
     switch (event) {
       case CallEventActionCallAccept():
-        _joinCallWith(event.callKitParams);
+        _joinCallWith(event.callKitParams, answered: true);
         break;
       case CallEventActionCallEnded():
         final roomId = event.callKitParams.extra?.tryGet<String>('roomId');
@@ -353,19 +353,29 @@ class ChatListController extends State<ChatList>
     }
   }
 
-  void _joinCallWith(CallKitParams params) {
+  String? _lastJoinedCallId;
+
+  void _joinCallWith(CallKitParams params, {bool answered = false}) {
     final roomId = params.extra?.tryGet<String>('roomId');
     final clientName = params.extra?.tryGet<String>('clientName');
-    if (roomId != null) {
-      context.go('/rooms/$roomId?client=$clientName&action=call');
-      // Wumii: if this chat was already open at the same address, go()
-      // above changes nothing and the call never started after answering.
-      // Open the call directly as well.
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        Matrix.of(context).activeCallRoomId.value = roomId;
-      });
-    }
+    if (roomId == null) return;
+    // Wumii: the same answered call can arrive twice (from the accept event
+    // and from activeCalls() when the app was started by answering).
+    if (params.id == _lastJoinedCallId) return;
+    _lastJoinedCallId = params.id;
+    context.go('/rooms/$roomId?client=$clientName&action=call');
+    // Wumii: if this chat was already open at the same address, go()
+    // above changes nothing and the call never started after answering.
+    // Open the call directly as well. When a call screen for this room is
+    // still open from an earlier call (e.g. one that failed), close it
+    // first so answering starts a fresh call.
+    final activeCall = Matrix.of(context).activeCallRoomId;
+    final restart = answered && activeCall.value == roomId;
+    if (restart) activeCall.value = null;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      Matrix.of(context).activeCallRoomId.value = roomId;
+    });
   }
 
   StreamSubscription? _onRoomTagUpdate;
@@ -393,8 +403,11 @@ class ChatListController extends State<ChatList>
       lk.AudioManager.instance.setAudioSessionManagementMode(
         lk.AudioSessionManagementMode.externalCallSystem,
       );
+      // Wumii: only rejoin a call that was answered. A call that was still
+      // ringing when the app crashed or was killed stays in this list, and
+      // joining it on the next start opened a dead call screen.
       FlutterCallkitIncoming.activeCalls().then((calls) {
-        final params = calls.firstOrNull;
+        final params = calls.where((call) => call.isAccepted).firstOrNull;
         if (params == null) return;
         _joinCallWith(params);
       });
