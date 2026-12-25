@@ -9,6 +9,7 @@ import 'dart:ui';
 
 import 'package:collection/collection.dart';
 import 'package:fluffychat/config/app_config.dart';
+import 'package:fluffychat/shudong/wumii_incoming_share.dart';
 import 'package:fluffychat/utils/client_manager.dart';
 import 'package:fluffychat/utils/error_reporter.dart';
 import 'package:fluffychat/utils/notifications/background_push.dart';
@@ -153,6 +154,7 @@ Future<void> startGui(List<Client> clients, SharedPreferences store) async {
       store: store,
     ),
   );
+  WumiiIncomingShare.start();
 }
 
 /// Watches the lifecycle changes to start the application when it

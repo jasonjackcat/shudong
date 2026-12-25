@@ -8,7 +8,6 @@
 import 'dart:async';
 
 import 'package:collection/collection.dart';
-import 'package:cross_file/cross_file.dart';
 import 'package:fluffychat/config/app_config.dart';
 import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/l10n/l10n.dart';
@@ -20,14 +19,12 @@ import 'package:fluffychat/utils/error_reporter.dart';
 import 'package:fluffychat/utils/localized_exception_extension.dart';
 import 'package:fluffychat/utils/matrix_sdk_extensions/matrix_locals.dart';
 import 'package:fluffychat/utils/platform_infos.dart';
-import 'package:fluffychat/utils/show_scaffold_dialog.dart';
 import 'package:fluffychat/utils/show_update_snackbar.dart';
 import 'package:fluffychat/widgets/adaptive_dialogs/show_modal_action_popup.dart';
 import 'package:fluffychat/widgets/adaptive_dialogs/show_ok_cancel_alert_dialog.dart';
 import 'package:fluffychat/widgets/adaptive_dialogs/show_text_input_dialog.dart';
 import 'package:fluffychat/widgets/avatar.dart';
 import 'package:fluffychat/widgets/future_loading_dialog.dart';
-import 'package:fluffychat/widgets/share_scaffold_dialog.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_callkit_incoming/entities/entities.dart';
 import 'package:flutter_callkit_incoming/flutter_callkit_incoming.dart';
@@ -37,7 +34,6 @@ import 'package:livekit_client/livekit_client.dart' as lk;
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart' as sdk;
 import 'package:matrix/matrix.dart';
-import 'package:receive_sharing_intent/receive_sharing_intent.dart';
 
 import '../../../utils/account_bundles.dart';
 import '../../config/setting_keys.dart';
@@ -82,8 +78,6 @@ class ChatList extends StatefulWidget {
 class ChatListController extends State<ChatList>
     with TickerProviderStateMixin, RouteAware {
   StreamSubscription? _intentDataStreamSubscription;
-
-  StreamSubscription? _intentFileStreamSubscription;
 
   StreamSubscription? _callEventSubscription;
 
@@ -344,55 +338,9 @@ class ChatListController extends State<ChatList>
 
   String? get activeChat => widget.activeChat;
 
-  static bool _isContactLink(String text) {
-    final uri = Uri.tryParse(text.trim());
-    return uri != null &&
-        uri.scheme == 'https' &&
-        uri.host == ContactCard.linkHost &&
-        ContactCard.userIdFromLink(uri) != null;
-  }
-
-  void _processIncomingSharedMedia(List<SharedMediaFile> files) {
-    files.removeWhere(
-      (file) =>
-          file.path.startsWith(AppConfig.deepLinkPrefix) ||
-          Uri.tryParse(file.path)?.scheme == 'matrix' ||
-          // Wumii: a tapped contact card link (https://wumii.app/u/NAME) is
-          // opened by the router, not shared into a chat.
-          _isContactLink(file.path),
-    );
-    if (files.isEmpty) return;
-
-    showScaffoldDialog(
-      context: context,
-      builder: (context) => ShareScaffoldDialog(
-        items: files.map((file) {
-          if ({SharedMediaType.text, SharedMediaType.url}.contains(file.type)) {
-            return TextShareItem(file.path);
-          }
-          return FileShareItem(
-            XFile(
-              file.path.replaceFirst('file://', ''),
-              mimeType: file.mimeType,
-            ),
-          );
-        }).toList(),
-      ),
-    );
-  }
-
-  void _initReceiveSharingIntent() {
+  // Wumii: shares from other apps are handled in WumiiIncomingShare.
+  void _initShortcuts() {
     if (!PlatformInfos.isMobile) return;
-
-    // For sharing images coming from outside the app while the app is in the memory
-    _intentFileStreamSubscription = ReceiveSharingIntent.instance
-        .getMediaStream()
-        .listen(_processIncomingSharedMedia, onError: print);
-
-    // For sharing images coming from outside the app while the app is closed
-    ReceiveSharingIntent.instance.getInitialMedia().then(
-      _processIncomingSharedMedia,
-    );
 
     if (PlatformInfos.isAndroid) {
       final shortcuts = FlutterShortcuts();
@@ -410,6 +358,13 @@ class ChatListController extends State<ChatList>
     final clientName = params.extra?.tryGet<String>('clientName');
     if (roomId != null) {
       context.go('/rooms/$roomId?client=$clientName&action=call');
+      // Wumii: if this chat was already open at the same address, go()
+      // above changes nothing and the call never started after answering.
+      // Open the call directly as well.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        Matrix.of(context).activeCallRoomId.value = roomId;
+      });
     }
   }
 
@@ -426,7 +381,7 @@ class ChatListController extends State<ChatList>
 
   @override
   void initState() {
-    _initReceiveSharingIntent();
+    _initShortcuts();
 
     scrollController.addListener(_onScroll);
     _waitForFirstSync();
@@ -498,7 +453,6 @@ class ChatListController extends State<ChatList>
   @override
   void dispose() {
     _intentDataStreamSubscription?.cancel();
-    _intentFileStreamSubscription?.cancel();
     _callEventSubscription?.cancel();
     _onRoomTagUpdate?.cancel();
     scrollController.removeListener(_onScroll);

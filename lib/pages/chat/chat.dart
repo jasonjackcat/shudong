@@ -345,7 +345,9 @@ class ChatController extends State<ChatPageWithRoom>
   Future<void> _shareItems() async {
     final shareItems = widget.shareItems;
     if (shareItems == null || shareItems.isEmpty) return;
-    if (!room.otherPartyCanReceiveMessages) {
+    final canReceive = await room.waitOtherPartyCanReceiveMessages();
+    if (!mounted) return;
+    if (!canReceive) {
       final theme = Theme.of(context);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -475,6 +477,11 @@ class ChatController extends State<ChatPageWithRoom>
     _loadDraft();
     // Wumii: opening the room counts as seeing its notification.
     wumiiClearRoomNotification(widget.room.client, widget.room.id);
+    // Wumii: the input row shows "not logged in" until the device list is
+    // loaded; build it again once it is there.
+    widget.room.client.userDeviceKeysLoading?.then((_) {
+      if (mounted) setState(() {});
+    }, onError: (_) {});
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _shareItems();
       _checkMatrixRtcCallSupport();
@@ -813,6 +820,7 @@ class ChatController extends State<ChatPageWithRoom>
     final proceed = await showTrustUserInRoomDialog(context, room);
     if (!mounted || !proceed) return;
     if (sendController.text.trim().isEmpty) return;
+    if (_fixTypoInLastMessage()) return;
     _storeInputTimeoutTimer?.cancel();
     final prefs = Matrix.of(context).store;
     prefs.remove('draft_$roomId');
@@ -1771,15 +1779,15 @@ class ChatController extends State<ChatPageWithRoom>
     _startEditingEvent(selectedEvents.first, clearSelection: true);
   }
 
-  void _editLastSentMessage() {
+  Event? _lastOwnTextMessage() {
     final timeline = this.timeline;
-    if (timeline == null) return;
+    if (timeline == null) return null;
 
     final events = timeline.events.filterByVisibleInGui(
       threadId: activeThreadId,
     );
 
-    final lastOwnMessage = events.firstWhereOrNull(
+    return events.firstWhereOrNull(
       (e) =>
           e.type == EventTypes.Message &&
           e.messageType == MessageTypes.Text &&
@@ -1787,10 +1795,72 @@ class ChatController extends State<ChatPageWithRoom>
           !e.redacted &&
           currentRoomBundle.any((c) => c?.userID == e.senderId),
     );
+  }
 
+  void _editLastSentMessage() {
+    final lastOwnMessage = _lastOwnTextMessage();
     if (lastOwnMessage == null) return;
 
     _startEditingEvent(lastOwnMessage);
+  }
+
+  static final RegExp _typoFixPattern = RegExp(r'^s/([^/\n]+)/([^/\n]*)/?$');
+
+  /// Wumii: "s/錯字/正確字" fixes a typo in the last message you sent, the
+  /// way Telegram and Slack do. Returns true when the input was such a fix
+  /// (whether it worked or not), so it is not sent as a message.
+  bool _fixTypoInLastMessage() {
+    if (editEvent != null || replyEvent != null) return false;
+    final match = _typoFixPattern.firstMatch(sendController.text.trim());
+    if (match == null) return false;
+    final wrong = match[1]!;
+    final right = match[2]!;
+
+    final timeline = this.timeline;
+    final lastOwnMessage = _lastOwnTextMessage();
+    final messenger = ScaffoldMessenger.of(context);
+    if (timeline == null || lastOwnMessage == null) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('找不到你最近傳的文字訊息')),
+      );
+      return true;
+    }
+    final displayEvent = lastOwnMessage.getDisplayEvent(timeline);
+    final oldText = displayEvent.calcLocalizedBody(
+      MatrixLocals(L10n.of(context)),
+      hideReply: true,
+    );
+    if (!oldText.contains(wrong)) {
+      messenger.showSnackBar(
+        SnackBar(content: Text('上一則訊息裡沒有「$wrong」')),
+      );
+      return true;
+    }
+    final newText = oldText.replaceAll(wrong, right);
+    if (newText.trim().isEmpty) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('改完訊息會變成空白，所以沒有修改')),
+      );
+      return true;
+    }
+
+    _storeInputTimeoutTimer?.cancel();
+    Matrix.of(context).store.remove('draft_$roomId');
+    if (currentlyTyping) {
+      typingCoolDown?.cancel();
+      currentlyTyping = false;
+      room.setTyping(false);
+    }
+    // ignore: unawaited_futures
+    room.sendTextEvent(
+      newText,
+      editEventId: lastOwnMessage.eventId,
+      parseCommands: false,
+      threadRootEventId: activeThreadId,
+    );
+    sendController.clear();
+    setState(() => _inputTextIsEmpty = true);
+    return true;
   }
 
   Future<void> goToNewRoomAction() async {

@@ -37,6 +37,11 @@ class CallPage extends StatelessWidget {
     return ViewModelBuilder(
       create: () => CallViewModel(room: room),
       builder: (context, viewModel, _) {
+        if (viewModel.takeAutoHangUp()) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (context.mounted) viewModel.close(context);
+          });
+        }
         final liveKitRoom = viewModel.value.room;
         final localVideoTrack = viewModel.value.localVideoTrack;
         final localParticipant = liveKitRoom?.localParticipant;

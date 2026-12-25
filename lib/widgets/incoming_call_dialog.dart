@@ -46,15 +46,27 @@ class _IncomingCallDialogState extends State<IncomingCallDialog> {
 
   bool _closed = false;
   Timer? _checkTimer;
+  bool _sawActiveCall = false;
+  final DateTime _ringStarted = DateTime.now();
 
   void _check() {
     if (!mounted || _closed) return;
     final client = widget.event.room.client;
     final room = client.getRoomById(widget.event.roomId!) ?? widget.event.room;
     if (!room.hasActiveMatrixRtcCall) {
+      // Wumii: the caller's call member event can arrive after the ring, so
+      // only stop ringing once the call was seen, or after a grace period.
+      if (!_sawActiveCall &&
+          DateTime.now().difference(_ringStarted) <
+              const Duration(seconds: 15)) {
+        return;
+      }
       Logs().i('The other party has ended the call');
       _close();
-    } else if (room.getActiveMatrixRtcMembers().any(
+      return;
+    }
+    _sawActiveCall = true;
+    if (room.getActiveMatrixRtcMembers().any(
       (member) =>
           member.senderId == client.userID &&
           member.deviceId != client.deviceID,

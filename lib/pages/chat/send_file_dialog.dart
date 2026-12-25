@@ -126,7 +126,7 @@ class SendFileDialogState extends State<SendFileDialog> {
       );
     }
     try {
-      if (!widget.room.otherPartyCanReceiveMessages) {
+      if (!await widget.room.waitOtherPartyCanReceiveMessages()) {
         throw OtherPartyCanNotReceiveMessages();
       }
       if (!mounted) return;
@@ -258,7 +258,8 @@ class SendFileDialogState extends State<SendFileDialog> {
           );
         }
       }
-    } catch (e) {
+    } catch (e, s) {
+      Logs().w('Unable to send file', e, s);
       // ZUPI: the dialog is already closed here, so show why sending failed
       // (for example an image over 5 MB) instead of failing silently.
       if (!widget.outerContext.mounted) rethrow;

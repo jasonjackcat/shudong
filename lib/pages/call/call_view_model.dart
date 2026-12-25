@@ -20,6 +20,7 @@ import 'package:fluffychat/utils/position_from_build_context.dart';
 import 'package:fluffychat/widgets/future_loading_dialog.dart';
 import 'package:fluffychat/widgets/matrix.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_callkit_incoming/flutter_callkit_incoming.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart' as rtc;
 import 'package:just_audio/just_audio.dart';
@@ -50,6 +51,11 @@ class CallViewModel extends ValueNotifier<CallViewModelState> {
   StreamSubscription? _onCallEncryptionKeysSub, _onCallMembersChanged;
   Timer? _resendCallMemberState;
   bool waitForOtherSide = false;
+
+  /// Wumii: set once the other person of a one-to-one call has hung up, so
+  /// the call screen can end the call here too.
+  bool _otherSideHungUp = false;
+  bool _autoHangUpTaken = false;
   String? callKitId;
 
   Set<String> _lastSharedParticipants = {};
@@ -248,11 +254,15 @@ class CallViewModel extends ValueNotifier<CallViewModelState> {
         if (callKitId != null) {
           await FlutterCallkitIncoming.setCallConnected(callKitId);
         }
+        _keepTelecomOnSpeaker();
       }
       _playJoinSound();
     });
 
-    liveKitRoom.events.on<lk.ParticipantDisconnectedEvent>(_playLeaveSound);
+    liveKitRoom.events.on<lk.ParticipantDisconnectedEvent>((event) {
+      _playLeaveSound();
+      _hangUpWhenOtherSideLeft();
+    });
 
     liveKitRoom.events.on<lk.TrackE2EEStateEvent>((event) {
       if (event.state == .kOk || event.state == .kNew) {
@@ -457,6 +467,7 @@ class CallViewModel extends ValueNotifier<CallViewModelState> {
         if (callKitId != null) {
           await FlutterCallkitIncoming.setCallConnected(callKitId);
         }
+        _keepTelecomOnSpeaker();
         _playJoinSound();
       }
 
@@ -477,8 +488,70 @@ class CallViewModel extends ValueNotifier<CallViewModelState> {
   bool get speakerOn => lk.AudioManager.instance.isSpeakerOutputPreferred;
 
   Future<void> toggleSpeaker() async {
-    await lk.AudioManager.instance.setSpeakerOutputPreferred(!speakerOn);
+    final on = !speakerOn;
+    await lk.AudioManager.instance.setSpeakerOutputPreferred(on);
+    await _setTelecomSpeaker(on);
     notifyListeners();
+  }
+
+  static const _callAudioChannel = MethodChannel(
+    'com.jasonjackcat.wumii/call_audio',
+  );
+
+  /// Wumii: an answered call is an Android Telecom call, and Telecom moves
+  /// its sound to the earpiece once it is connected, so the person who
+  /// answered heard the other side much quieter than the caller. Move it
+  /// back to the loudspeaker (a headset or Bluetooth stays as it is).
+  /// Telecom may switch a moment later, so check again a few times.
+  void _keepTelecomOnSpeaker() {
+    if (!PlatformInfos.isAndroid) return;
+    for (final delay in const [0, 800, 2000, 4000]) {
+      Future.delayed(Duration(milliseconds: delay), () {
+        if (callKitId == null || !speakerOn) return;
+        _setTelecomSpeaker(true, onlyFromEarpiece: true);
+      });
+    }
+  }
+
+  Future<void> _setTelecomSpeaker(
+    bool on, {
+    bool onlyFromEarpiece = false,
+  }) async {
+    final callKitId = this.callKitId;
+    if (!PlatformInfos.isAndroid || callKitId == null) return;
+    try {
+      await _callAudioChannel.invokeMethod('setSpeaker', {
+        'callId': callKitId,
+        'on': on,
+        'onlyFromEarpiece': onlyFromEarpiece,
+      });
+    } catch (e, s) {
+      Logs().w('Unable to set the call audio route', e, s);
+    }
+  }
+
+  /// Wumii: in a one-to-one call, end the call when the other person hung
+  /// up. Before, the person left behind stayed alone in the call until they
+  /// pressed hang up themselves. Wait a moment first, because a participant
+  /// who only lost the connection briefly comes back on their own.
+  void _hangUpWhenOtherSideLeft() {
+    if (!room.isDirectChat) return;
+    Future.delayed(const Duration(seconds: 1), () {
+      final liveKitRoom = value.room;
+      if (liveKitRoom == null || startTime == null || _otherSideHungUp) return;
+      if (liveKitRoom.remoteParticipants.isNotEmpty) return;
+      Logs().i('The other side hung up, ending the call');
+      _otherSideHungUp = true;
+      notifyListeners();
+    });
+  }
+
+  /// True once, when the call screen should end the call because the other
+  /// person hung up.
+  bool takeAutoHangUp() {
+    if (!_otherSideHungUp || _autoHangUpTaken) return false;
+    _autoHangUpTaken = true;
+    return true;
   }
 
   Future<void> close(BuildContext context) async {
@@ -557,7 +630,7 @@ class CallViewModel extends ValueNotifier<CallViewModelState> {
 
   Future<void> _playJoinSound() => _playSoundIndex(_joinSource);
 
-  Future<void> _playLeaveSound([_]) => _playSoundIndex(_leaveSource);
+  Future<void> _playLeaveSound() => _playSoundIndex(_leaveSource);
 
   Future<void> _playRaiseHandSound() => _playSoundIndex(_raiseHandSource);
 
@@ -666,6 +739,7 @@ class CallViewModel extends ValueNotifier<CallViewModelState> {
       );
       if (toggle == null) return;
       await lk.AudioManager.instance.setSpeakerOutputPreferred(!preferSpeaker);
+      await _setTelecomSpeaker(!preferSpeaker);
       return;
     }
     final source = await _selectMediaDevice(

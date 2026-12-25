@@ -584,6 +584,12 @@ Future<void> _showIncomingCall(Event event, L10n l10n) async {
   final timeoutDateTime = DateTime.now().add(timeout);
   await FlutterCallkitIncoming.showCallkitIncoming(params);
 
+  // Wumii: right after the ring arrives, the caller's call member event may
+  // not be here yet, so "no active call" does not mean the caller hung up.
+  // Only end the ringing once the call was seen, or after a grace period.
+  var sawActiveCall = false;
+  final ringStarted = DateTime.now();
+
   while (DateTime.now().isBefore(timeoutDateTime)) {
     try {
       // Short syncs, so answering on another device ends the ringing here
@@ -596,10 +602,18 @@ Future<void> _showIncomingCall(Event event, L10n l10n) async {
     }
     final room = event.room.client.getRoomById(event.room.id) ?? event.room;
     if (!room.hasActiveMatrixRtcCall) {
+      if (!sawActiveCall &&
+          DateTime.now().difference(ringStarted) <
+              const Duration(seconds: 15)) {
+        Logs().d('Call not visible yet while ringing, checking again');
+        await Future.delayed(const Duration(seconds: 1));
+        continue;
+      }
       Logs().i('The other party has ended the call');
       await FlutterCallkitIncoming.endCall(params.id);
       break;
     }
+    sawActiveCall = true;
     if (room.ownMatrixRtcMembership != null) {
       Logs().d('User has joined the call.');
       break;

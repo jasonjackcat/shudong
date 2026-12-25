@@ -11,15 +11,90 @@ import android.app.Notification
 import android.app.NotificationManager
 import android.content.ContentValues
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.os.Build
+import android.os.Bundle
 import android.os.Environment
 import android.provider.MediaStore
+import android.provider.OpenableColumns
+import android.telecom.CallAudioState
+import com.hiennv.flutter_callkit_incoming.CallkitConnection
+import android.webkit.MimeTypeMap
+import java.io.File
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterFragmentActivity() {
 
     override fun attachBaseContext(base: Context) {
         super.attachBaseContext(base)
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        prepareSharedFiles(intent)
+        super.onCreate(savedInstanceState)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        prepareSharedFiles(intent)
+        super.onNewIntent(intent)
+    }
+
+    // Wumii: copies files shared from other apps into our own cache before the
+    // share plugin sees them. The plugin opens files from the "Files" app by
+    // their path, which Android does not allow, and crashes the app when a
+    // file can not be read.
+    private fun prepareSharedFiles(intent: Intent?) {
+        if (intent == null) return
+        if (intent.action != Intent.ACTION_SEND && intent.action != Intent.ACTION_SEND_MULTIPLE) return
+        // Reopened from the recent apps list: that share was handled already.
+        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) {
+            intent.action = Intent.ACTION_MAIN
+            return
+        }
+        @Suppress("DEPRECATION")
+        val uris: List<Uri> = if (intent.action == Intent.ACTION_SEND) {
+            listOfNotNull(intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM))
+        } else {
+            intent.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM).orEmpty()
+        }
+        if (uris.isEmpty()) return
+
+        val folder = File(cacheDir, "wumii_shared")
+        val dayAgo = System.currentTimeMillis() - 86_400_000
+        folder.listFiles()?.filter { it.lastModified() < dayAgo }?.forEach { it.deleteRecursively() }
+
+        val copies = ArrayList(uris.mapIndexedNotNull { i, uri -> copySharedFile(uri, folder, i) })
+        when {
+            intent.action == Intent.ACTION_SEND_MULTIPLE && copies.isNotEmpty() ->
+                intent.putParcelableArrayListExtra(Intent.EXTRA_STREAM, copies)
+            copies.isNotEmpty() -> intent.putExtra(Intent.EXTRA_STREAM, copies.first())
+            // Nothing readable, but there may still be text to share.
+            intent.action == Intent.ACTION_SEND && intent.hasExtra(Intent.EXTRA_TEXT) ->
+                intent.removeExtra(Intent.EXTRA_STREAM)
+            else -> intent.action = Intent.ACTION_MAIN
+        }
+    }
+
+    private fun copySharedFile(uri: Uri, folder: File, index: Int): Uri? = try {
+        // Only content from other apps, never a path into our own files.
+        require(uri.scheme == "content")
+        var name = contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+            ?.use { if (it.moveToFirst()) it.getString(0) else null }
+            ?.let { File(it).name }
+            ?.takeIf { it.isNotBlank() && it != "." && it != ".." } ?: "file"
+        if (!name.contains('.')) {
+            MimeTypeMap.getSingleton().getExtensionFromMimeType(contentResolver.getType(uri))
+                ?.let { name = "$name.$it" }
+        }
+        val target = File(File(folder, "${System.currentTimeMillis()}_$index").apply { mkdirs() }, name)
+        contentResolver.openInputStream(uri)!!.use { input ->
+            target.outputStream().use { input.copyTo(it) }
+        }
+        Uri.fromFile(target)
+    } catch (e: Exception) {
+        android.util.Log.w("Wumii", "Unable to read a shared file", e)
+        null
     }
 
 
@@ -70,8 +145,49 @@ class MainActivity : FlutterFragmentActivity() {
             engine = eng
             registerDownloadsChannel(eng, context.applicationContext)
             registerCrashChannel(eng, context.applicationContext)
+            registerCallAudioChannel(eng)
             installCrashCatcher(context.applicationContext)
             return eng
+        }
+
+        // Wumii: an answered call is a self-managed Android Telecom call
+        // (flutter_callkit_incoming). Telecom routes such a voice call to the
+        // earpiece when it becomes active, which overrides the loudspeaker
+        // that the call screen asked for, so the person who answered heard
+        // the other side much quieter than the caller did. The plugin's own
+        // "setAudioRoute" does nothing on Android, so route it here.
+        private fun registerCallAudioChannel(eng: FlutterEngine) {
+            MethodChannel(eng.dartExecutor.binaryMessenger, "com.jasonjackcat.wumii/call_audio")
+                .setMethodCallHandler { call, result ->
+                    if (call.method != "setSpeaker" || Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
+                        result.notImplemented()
+                        return@setMethodCallHandler
+                    }
+                    val callId = call.argument<String>("callId")
+                    val on = call.argument<Boolean>("on") ?: true
+                    val onlyFromEarpiece = call.argument<Boolean>("onlyFromEarpiece") ?: false
+                    try {
+                        val conn = callId?.let { CallkitConnection.find(it) }
+                        if (conn == null) {
+                            result.success(false)
+                            return@setMethodCallHandler
+                        }
+                        @Suppress("DEPRECATION")
+                        val route = conn.callAudioState?.route
+                        if (onlyFromEarpiece && route != null && route != CallAudioState.ROUTE_EARPIECE) {
+                            // A headset, Bluetooth or the loudspeaker is already in use.
+                            result.success(false)
+                            return@setMethodCallHandler
+                        }
+                        @Suppress("DEPRECATION")
+                        conn.setAudioRoute(
+                            if (on) CallAudioState.ROUTE_SPEAKER else CallAudioState.ROUTE_WIRED_OR_EARPIECE
+                        )
+                        result.success(true)
+                    } catch (e: Exception) {
+                        result.success(false)
+                    }
+                }
         }
 
         // Wumii: saves a small text file (the recovery key) into the public
